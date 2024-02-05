@@ -1,4 +1,4 @@
-package com.mygdx.kidsmanager.view;
+package com.mygdx.kidsmanager.domain;
 
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;

@@ -1,6 +1,8 @@
 package com.mygdx.kidsmanager.Screen;
 
 import com.badlogic.gdx.*;
+import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Input;
 import com.badlogic.gdx.graphics.*;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
@@ -17,7 +19,7 @@ import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.mygdx.kidsmanager.domain.Kid;
-import com.mygdx.kidsmanager.view.KidsHolder;
+import com.mygdx.kidsmanager.domain.KidsHolder;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -37,13 +39,16 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
     BitmapFont font;
     private float speedMultiplier = 1;
     Table upperTable;
+    private boolean isMouseOverKid = false;
+    private Kid lastHoveredKid;
+    private Dialog popup;
 
 
     public KidsManagerPlayScreen() {
         // Initialize the all the dependencies
         batch = new SpriteBatch();
         camera = new OrthographicCamera();
-        viewport = new FitViewport(1200f, 800f);
+        viewport = new FitViewport(1200f, 720f);
         viewport.apply();
         camera.position.set(camera.viewportWidth / 2, camera.viewportHeight / 2, 0);
         camera.update();
@@ -94,7 +99,7 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         float frameHeight = 130;
         float padding = 7;
         float xoffset = 40;
-        float yoffset = 60;
+        float yoffset = -20;
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 8; j++) {
@@ -206,6 +211,11 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         randomBabyBorn();
     }
 
+//    public boolean touchDown(int screenX, int screenY, int pointer, int button) {
+//        System.out.println("x: " + Gdx.input.getX());
+//        System.out.println("y: " + Gdx.input.getY());
+//        return false;
+//    }
     @Override
     public void render(float delta) {
         Gdx.gl.glClearColor(0, 0, 0, 1); // Set the clear color to black
@@ -220,6 +230,17 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
 
         // Update the Label
         timeLabel.setText("Date: " + currentDate.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
+
+        Vector2 mouseScreenPosition = new Vector2(Gdx.input.getX(),Gdx.graphics.getHeight() - Gdx.input.getY());
+        if (lastHoveredKid != null && lastHoveredKid.hit(mouseScreenPosition.x, mouseScreenPosition.y , false) != null) {
+            isMouseOverKid = true;
+        } else {
+            isMouseOverKid = false;
+        }
+
+//        System.out.println("x: " + Gdx.input.getX());
+//        System.out.println("y: " + Gdx.input.getY());
+
         batch.begin();
         batch.draw(background, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
         batch.end();
@@ -234,59 +255,40 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         }
     }
 
+
     private void randomBabyBorn() {
         boolean kidBorn = false; // This flag will be set to true when a new Kid is born
         System.out.println("randomBabyBorn called");
+
         for (int i = 0; i < 3 && !kidBorn; i++) { // The loop will exit if kidBorn is true
             for (int j = 0; j < 8 && !kidBorn; j++) { // The loop will exit if kidBorn is true
                 if (kidsHolders[i][j].kid == null) {
-                    System.out.println("Kid born at " + i + " " + j);
                     float frameImageX = kidsHolders[i][j].getX();
                     float frameImageY = kidsHolders[i][j].getY();
+                    System.out.println("Kid born at " + frameImageX + " " + frameImageY);
                     Kid newKid = new Kid(frameImageX, frameImageY);
                     kidsHolders[i][j].setKid(newKid);
 
                     kidBorn = true; // Set the flag to true to exit the loops
 
 
-                    newKid.setPosition(frameImageX, frameImageY);
-
                     newKid.addListener(new ClickListener() {
+
                         @Override
                         public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-                            super.enter(event, x, y, pointer, fromActor);
-                            System.out.println("enter called pointer" + pointer);
-                            Actor hoveredActor = event.getListenerActor();
-                            if (hoveredActor instanceof Kid) {
-                                Kid hoveredKid = (Kid) hoveredActor;
-                                if (!hoveredKid.isPopupVisible) {
-                                    System.out.println("showPopup called");
-                                    showPopup(hoveredKid);
-                                    hoveredKid.isPopupVisible = true;
-                                }
-                            } else {
-                                System.out.println("Not a kid on enter");
-                            }
+//                            Kid hoveredKid = (Kid) event.getListenerActor();
+//                            lastHoveredKid = hoveredKid;
+//                            showPopup(hoveredKid);
+//                            isMouseOverKid = true;
+                            System.out.println("enter");
                         }
                         @Override
                         public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
-                            super.exit(event, x, y, pointer, toActor);
-                            Actor hoveredActor = event.getListenerActor();
-                            System.out.println("exit called" + hoveredActor);
-
-                            if (hoveredActor instanceof Kid) {
-                                Kid kid = (Kid) hoveredActor;
-                                // Convert the screen coordinates to the actor's local coordinates
-                                Vector2 localCoords = kid.screenToLocalCoordinates(new Vector2(Gdx.input.getX(), Gdx.input.getY()));
-                                // Check if the mouse is outside the actor
-                                if (kid.hit(localCoords.x, localCoords.y, false) == null) {
-                                    if (kid.isPopupVisible) {
-                                        System.out.println("exit called");
-                                        hidePopup();
-                                        kid.isPopupVisible = false;
-                                    }
-                                }
-                            }
+//                            if (!isMouseOverKid) {
+//                                hidePopup();
+//                                isMouseOverKid = false;
+//                            }
+                            System.out.println("exit");
                         }
                     });
                     stage.addActor(newKid);
@@ -296,29 +298,28 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         }
     }
 
+
     private void showPopup(Kid hoveredKid) {
+        System.out.println("showPopup called");
         // Create a new Dialog or Window object
         Window.WindowStyle windowStyle = new Window.WindowStyle();
         windowStyle.titleFont = font;
-        Dialog popup = new Dialog(hoveredKid.name, windowStyle);
+        popup = new Dialog(hoveredKid.name, windowStyle);
+        popup.setColor(Color.WHITE);
 
         // Set the position of the popup to the current mouse position
-        popup.setPosition(Gdx.input.getX(), Gdx.graphics.getHeight() - Gdx.input.getY());
+        popup.setPosition(Gdx.input.getX() + 40, Gdx.graphics.getHeight() - Gdx.input.getY() + 10);
+
+        // Set the name of the popup to the kid's name
+        popup.setName(hoveredKid.name);
 
         // Add the popup to the stage
         stage.addActor(popup);
     }
 
+
     private void hidePopup() {
         System.out.println("hidePopup called");
-        // Remove all Dialog or Window objects from the stage
-        for (Actor actor : stage.getActors()) {
-            if (actor instanceof Dialog || actor instanceof Window) {
-                actor.remove();
-            }
-        }
+        popup.remove();
     }
-
-
-
 }
