@@ -53,7 +53,7 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         myLabelStyle = new Label.LabelStyle(font, Color.WHITE);
 
         stage = new Stage(viewport, batch);
-        stage.setDebugAll(true);
+        stage.setDebugUnderMouse(true);
         background = new Texture(Gdx.files.internal("room.png"));
 
         Table mainTable = getMainTable();
@@ -78,7 +78,7 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         Table lowertable = buildLowerTable(blue);
 
         // Create a Pixmap for the upper table and set its color
-        TextureRegionDrawable green = getColorPixel(Color.GREEN);
+        TextureRegionDrawable green = getColorPixel(Color.BLACK);
 
         Table upperTable = buildUpperTable(green);
 
@@ -99,12 +99,12 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 8; j++) {
                 Texture frameTexture = new Texture(Gdx.files.internal("frame.png"));
-                Image frameImage = new Image(frameTexture);
+
                 float x = j * (frameWidth + padding) + xoffset;
                 float y = Gdx.graphics.getHeight() - ((i + 1) * (frameHeight + padding)) + yoffset;
-                KidsHolder kidsHolder = new KidsHolder(frameImage,x,y);
+                KidsHolder kidsHolder = new KidsHolder(frameTexture,x,y);
                 kidsHolders[i][j] = kidsHolder;
-                kidsHolder.setPosition(x, y);
+
                 stage.addActor(kidsHolder);
             }
         }
@@ -241,10 +241,15 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
             for (int j = 0; j < 8 && !kidBorn; j++) { // The loop will exit if kidBorn is true
                 if (kidsHolders[i][j].kid == null) {
                     System.out.println("Kid born at " + i + " " + j);
-                    Kid newKid = new Kid();
+                    float frameImageX = kidsHolders[i][j].getX();
+                    float frameImageY = kidsHolders[i][j].getY();
+                    Kid newKid = new Kid(frameImageX, frameImageY);
                     kidsHolders[i][j].setKid(newKid);
 
                     kidBorn = true; // Set the flag to true to exit the loops
+
+
+                    newKid.setPosition(frameImageX, frameImageY);
 
                     newKid.addListener(new ClickListener() {
                         @Override
@@ -284,11 +289,6 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
                             }
                         }
                     });
-                    float frameImageX = kidsHolders[i][j].frameImages.getX();
-                    float frameImageY = kidsHolders[i][j].frameImages.getY();
-
-                    newKid.setPosition(frameImageX, frameImageY);
-
                     stage.addActor(newKid);
                     break;
                 }

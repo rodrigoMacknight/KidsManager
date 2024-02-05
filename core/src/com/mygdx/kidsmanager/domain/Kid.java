@@ -13,11 +13,12 @@ public class Kid extends Actor {
     public int age;
     public Texture kidTexture;
     public boolean isPopupVisible = false;
-    public Kid() {
+    public Kid(float x, float y) {
         this.name = getRandomName();
         this.age = 0;
         this.kidTexture = getRandomBabyTexture();
         this.setSize(130, 130);
+        this.setPosition(x, y);
     }
 
     private String getRandomName() {

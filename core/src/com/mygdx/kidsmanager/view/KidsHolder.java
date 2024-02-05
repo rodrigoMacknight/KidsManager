@@ -1,33 +1,32 @@
 package com.mygdx.kidsmanager.view;
 
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.mygdx.kidsmanager.domain.Kid;
 
 public class KidsHolder extends Actor {
-    public Image frameImages;
+    public Texture frameImages;
     public Kid kid;
 
-
-    public KidsHolder(Image kidPhoto, float x, float y) {
+    public KidsHolder(Texture kidPhoto, float x, float y) {
         this.kid = null;
         this.frameImages = kidPhoto;
-        this.frameImages.setSize(130, 130);
-        this.frameImages.setPosition(x, y);
-
+        this.setSize(127   , 127);
         this.setPosition(x,y);
     }
 
     @Override
     public void draw(Batch batch, float parentAlpha) {
-        frameImages.draw(batch, parentAlpha);
+        // Apply the actor's position and scaling to the batch
+        batch.draw(frameImages, getX(), getY(), getWidth(), getHeight());
     }
 
     public void setKid(Kid kid) {
         this.kid = kid;
-        this.frameImages =  new Image(kid.kidTexture);
-        this.frameImages.setSize(130, 130);
-        this.frameImages.setPosition(this.getX(), this.getY());
+        //this.frameImages =  kid.kidTexture;
+
     }
 }
