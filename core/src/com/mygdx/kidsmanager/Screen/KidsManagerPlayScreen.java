@@ -42,7 +42,7 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
     private boolean isMouseOverKid = false;
     private Kid lastHoveredKid;
     private Dialog popup;
-
+    private Label[] cellLabels = new Label[5];
 
     public KidsManagerPlayScreen() {
         // Initialize the all the dependencies
@@ -129,10 +129,60 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         lowertable.setBackground(blue);
         lowertable.pad(10);
 
+        // Create a Pixmap for each section and set its color
+        Pixmap pixmapLeft = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmapLeft.setColor(Color.RED);
+        pixmapLeft.fill();
+
+        Pixmap pixmapCenter = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmapCenter.setColor(Color.GREEN);
+        pixmapCenter.fill();
+
+        Pixmap pixmapRight = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmapRight.setColor(Color.BLUE);
+        pixmapRight.fill();
+
+        // Create a TextureRegionDrawable from each Pixmap
+        TextureRegionDrawable drawableLeft = new TextureRegionDrawable(new TextureRegion(new Texture(pixmapLeft)));
+        TextureRegionDrawable drawableCenter = new TextureRegionDrawable(new TextureRegion(new Texture(pixmapCenter)));
+        TextureRegionDrawable drawableRight = new TextureRegionDrawable(new TextureRegion(new Texture(pixmapRight)));
+
+        // Create the left, center, and right section tables and set their background colors
+        Table leftSection = new Table();
+        leftSection.setBackground(drawableLeft);
+        leftSection.add(new Label("Left", new Label.LabelStyle(new BitmapFont(), Color.BLACK)));
+
+
+        // Add 5 cells to the left section
+        for (int i = 0; i < 5; i++) {
+            leftSection.row();
+            cellLabels[i] = new Label("cell" + i, new Label.LabelStyle(new BitmapFont(), Color.BLACK));
+            leftSection.add(cellLabels[i]).expand().fill();
+        }
+
+        Table centerSection = new Table();
+        centerSection.setBackground(drawableCenter);
+        centerSection.add(new Label("Center", new Label.LabelStyle(new BitmapFont(), Color.BLACK)));
+
+        Table rightSection = new Table();
+        rightSection.setBackground(drawableRight);
+
+
+        // Add the sections to the lower table with the specified width ratios
+        lowertable.add(leftSection).width(Gdx.graphics.getWidth() / 5).expand().fillY();
+        lowertable.add(centerSection).width((Gdx.graphics.getWidth() * 3) / 5).expand().fillY();
+        lowertable.add(rightSection).width(Gdx.graphics.getWidth() / 5).expand().fillY();
+
+        // Rest of your code...
+        buildTimeMenu(rightSection);
+        return lowertable;
+    }
+
+    private void buildTimeMenu(Table lowertable) {
         // Create a TextButtonStyle
         timeLabel = new Label("Time: 0", new Label.LabelStyle(new BitmapFont(), Color.WHITE));
         timeLabel.setStyle(myLabelStyle);
-        lowertable.add(timeLabel).expand().top().right();
+        lowertable.add(timeLabel).expand().top();
 
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
         pixmap.setColor(Color.GRAY); // Set the color to gray
@@ -194,8 +244,6 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
                 speedMultiplier = 8; // Set the speed multiplier to 4 when the _4x button is clicked
             }
         });
-
-        return lowertable;
     }
 
     private static TextureRegionDrawable getColorPixel(Color blue) {
@@ -211,11 +259,7 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         randomBabyBorn();
     }
 
-//    public boolean touchDown(int screenX, int screenY, int pointer, int button) {
-//        System.out.println("x: " + Gdx.input.getX());
-//        System.out.println("y: " + Gdx.input.getY());
-//        return false;
-//    }
+
     @Override
     public void render(float delta) {
         Gdx.gl.glClearColor(0, 0, 0, 1); // Set the clear color to black
@@ -229,7 +273,7 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         }
 
         // Update the Label
-        timeLabel.setText("Date: " + currentDate.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
+       timeLabel.setText("Date: " + currentDate.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
 
         Vector2 mouseScreenPosition = new Vector2(Gdx.input.getX(),Gdx.graphics.getHeight() - Gdx.input.getY());
         if (lastHoveredKid != null && lastHoveredKid.hit(mouseScreenPosition.x, mouseScreenPosition.y , false) != null) {
@@ -237,9 +281,6 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         } else {
             isMouseOverKid = false;
         }
-
-//        System.out.println("x: " + Gdx.input.getX());
-//        System.out.println("y: " + Gdx.input.getY());
 
         batch.begin();
         batch.draw(background, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -276,18 +317,35 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
 
                         @Override
                         public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-//                            Kid hoveredKid = (Kid) event.getListenerActor();
-//                            lastHoveredKid = hoveredKid;
-//                            showPopup(hoveredKid);
-//                            isMouseOverKid = true;
+//                            if (popup == null || !popup.isVisible()) {
+//                                Kid hoveredKid = (Kid) event.getListenerActor();
+//                                lastHoveredKid = hoveredKid;
+//                                showPopup(hoveredKid);
+//                                isMouseOverKid = true;
+//                            }
+                            Kid hoveredKid = (Kid) event.getListenerActor();
+                            cellLabels[0].setText("Name: " + hoveredKid.name);
+                            cellLabels[1].setText("Age: " + hoveredKid.age);
+                            cellLabels[2].setText("Hunger: " + hoveredKid.hunger);
+                            cellLabels[3].setText("Happiness: " + hoveredKid.happiness);
+                            cellLabels[4].setText("Health: " + hoveredKid.health);
                             System.out.println("enter");
                         }
                         @Override
                         public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
-//                            if (!isMouseOverKid) {
-//                                hidePopup();
-//                                isMouseOverKid = false;
-//                            }
+                            cellLabels[0].setText("Name: " + "select");
+                            cellLabels[1].setText("Age: " + "select");
+                            cellLabels[2].setText("Hunger: " + "select");
+                            cellLabels[3].setText("Happiness: " + "select");
+                            cellLabels[4].setText("Health: " + "select");
+                            if (!isMouseOverKid && popup != null && popup.isVisible()) {
+                                Gdx.app.postRunnable(new Runnable() {
+                                    @Override
+                                    public void run() {
+
+                                    }
+                                });
+                            }
                             System.out.println("exit");
                         }
                     });
@@ -305,10 +363,20 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         Window.WindowStyle windowStyle = new Window.WindowStyle();
         windowStyle.titleFont = font;
         popup = new Dialog(hoveredKid.name, windowStyle);
-        popup.setColor(Color.WHITE);
+
+        // Create a white Pixmap
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.WHITE);
+        pixmap.fill();
+
+        // Create a TextureRegionDrawable from the Pixmap
+        TextureRegionDrawable drawable = new TextureRegionDrawable(new TextureRegion(new Texture(pixmap)));
+
+        // Set the background of the popup to the created drawable
+        popup.setBackground(drawable);
 
         // Set the position of the popup to the current mouse position
-        popup.setPosition(Gdx.input.getX() + 40, Gdx.graphics.getHeight() - Gdx.input.getY() + 10);
+        popup.setPosition(40, 45);
 
         // Set the name of the popup to the kid's name
         popup.setName(hoveredKid.name);
@@ -321,5 +389,6 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
     private void hidePopup() {
         System.out.println("hidePopup called");
         popup.remove();
+        popup = null;
     }
 }

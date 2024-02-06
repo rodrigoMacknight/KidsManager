@@ -12,6 +12,9 @@ public class Kid extends Actor {
     public String name;
     public int age;
     public Texture kidTexture;
+    public int hunger = 100;
+    public int happiness = 100;
+    public int health = 100;
     public boolean isPopupVisible = false;
     public Kid(float x, float y) {
         this.name = getRandomName();
