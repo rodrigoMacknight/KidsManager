@@ -1,31 +1,23 @@
 package com.mygdx.kidsmanager.domain;
 
-public class Actions {
-    public boolean bath = false;
-    public boolean play = false;
-    public boolean food = false;
-    public float money = 20000;
+import com.mygdx.kidsmanager.Screen.KidsManagerPlayScreen;
 
-    public void takeBath() {
-        if (bath) {
-            bath = false;
-            money -= 200;
-            System.out.println("$-200");
-        }
+public class Actions {
+
+    public void takeBath(Kid selectedKid) {
+        selectedKid.health -= 20;
+        KidsManagerPlayScreen.player.kidsBalance -= 200;
+        System.out.println("$-200");
     }
-    public void giveFood() {
-        if (food) {
-            food = false;
-            money -= 200;
-            System.out.println("$-200");
-        }
+    public void giveFood(Kid selectedKid) {
+        selectedKid.hunger -= 20;
+        KidsManagerPlayScreen.player.kidsBalance -= 200;
+        System.out.println("$-200");
     }
-    public void playWith() {
-        if (play) {
-            play = false;
-            money -= 200;
-            System.out.println("$-200");
-        }
+    public void playWith(Kid selectedKid) {
+        selectedKid.happiness -= 20;
+        KidsManagerPlayScreen.player.kidsBalance -= 200;
+        System.out.println("$-200");
     }
 
 }

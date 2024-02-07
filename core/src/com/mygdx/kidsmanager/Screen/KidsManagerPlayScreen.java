@@ -20,6 +20,7 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import com.mygdx.kidsmanager.domain.Actions;
 import com.mygdx.kidsmanager.domain.Kid;
 import com.mygdx.kidsmanager.domain.KidsHolder;
+import com.mygdx.kidsmanager.domain.Player;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -46,6 +47,8 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
     private Kid lastHoveredKid;
     private Dialog popup;
     private Label[] leftCellLabels = new Label[5];
+    private Kid selectedKid;
+    public static Player player;
 
     public KidsManagerPlayScreen() {
         // Initialize the all the dependencies
@@ -53,6 +56,7 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         camera = new OrthographicCamera();
         viewport = new FitViewport(1200f, 720f);
         actions = new Actions();
+        player = new Player();
         viewport.apply();
         camera.position.set(camera.viewportWidth / 2, camera.viewportHeight / 2, 0);
         camera.update();
@@ -278,7 +282,7 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
 
         // Update the Label and money
         timeLabel.setText("Date: " + currentDate.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
-        totalMoney.setText("Money: " + actions.money);
+        totalMoney.setText("Money: " + player.balance);
 
         Vector2 mouseScreenPosition = new Vector2(Gdx.input.getX(),Gdx.graphics.getHeight() - Gdx.input.getY());
         if (lastHoveredKid != null && lastHoveredKid.hit(mouseScreenPosition.x, mouseScreenPosition.y , false) != null) {
@@ -337,26 +341,34 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("bath");
-                actions.bath = true;
-                actions.takeBath();
+                actions.takeBath(selectedKid);
+                refreshKidsStats(selectedKid);
             }
         });
         food.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("food");
-                actions.food = true;
-                actions.giveFood();
+                actions.giveFood(selectedKid);
+                refreshKidsStats(selectedKid);
             }
         });
         play.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("play");
-                actions.play = true;
-                actions.playWith();
+                actions.playWith(selectedKid);
+                refreshKidsStats(selectedKid);
             }
         });
+    }
+
+    private void refreshKidsStats(Kid selectedKid) {
+        leftCellLabels[0].setText("Name: " + selectedKid.name);
+        leftCellLabels[1].setText("Age: " + selectedKid.age);
+        leftCellLabels[2].setText("Hunger: " + selectedKid.hunger);
+        leftCellLabels[3].setText("Happiness: " + selectedKid.happiness);
+        leftCellLabels[4].setText("Health: " + selectedKid.health);
     }
 
     private void randomBabyBorn() {
@@ -376,7 +388,12 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
 
 
                     newKid.addListener(new ClickListener() {
-
+                        @Override
+                        public void clicked(InputEvent event, float x, float y) {
+                            System.out.println("play");
+                            selectedKid = (Kid) event.getListenerActor();
+                            refreshKidsStats(selectedKid);
+                        }
                         @Override
                         public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
 //                            if (popup == null || !popup.isVisible()) {
@@ -385,21 +402,10 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
 //                                showPopup(hoveredKid);
 //                                isMouseOverKid = true;
 //                            }
-                            Kid hoveredKid = (Kid) event.getListenerActor();
-                            leftCellLabels[0].setText("Name: " + hoveredKid.name);
-                            leftCellLabels[1].setText("Age: " + hoveredKid.age);
-                            leftCellLabels[2].setText("Hunger: " + hoveredKid.hunger);
-                            leftCellLabels[3].setText("Happiness: " + hoveredKid.happiness);
-                            leftCellLabels[4].setText("Health: " + hoveredKid.health);
                             System.out.println("enter");
                         }
                         @Override
                         public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
-                            leftCellLabels[0].setText("Name: " + "select");
-                            leftCellLabels[1].setText("Age: " + "select");
-                            leftCellLabels[2].setText("Hunger: " + "select");
-                            leftCellLabels[3].setText("Happiness: " + "select");
-                            leftCellLabels[4].setText("Health: " + "select");
                             if (!isMouseOverKid && popup != null && popup.isVisible()) {
                                 Gdx.app.postRunnable(new Runnable() {
                                     @Override
