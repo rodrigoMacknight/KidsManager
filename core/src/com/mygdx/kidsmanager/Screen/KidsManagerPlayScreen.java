@@ -42,11 +42,12 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
     BitmapFont font;
     private float speedMultiplier = 1;
 
-    Table upperTable;
+    Table leftTable;
+    Table rightTable;
     private boolean isMouseOverKid = false;
     private Kid lastHoveredKid;
     private Dialog popup;
-    private Label[] leftCellLabels = new Label[5];
+    private Label[] statusCellLabels = new Label[5];
     private Kid selectedKid;
     public static Player player;
 
@@ -80,25 +81,19 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
 
     private Table getMainTable() {
         TextureRegionDrawable blue = getColorPixel(Color.BLUE);
-        TextureRegionDrawable red = getColorPixel(Color.BLACK);
+        TextureRegionDrawable black = getColorPixel(Color.BLACK);
 
         // Create the main table
         Table mainTable = new Table();
         mainTable.setFillParent(true);
-        mainTable.setBackground(red);
 
-        // Create the right table and set its background color to blue
-        Table lowertable = buildLowerTable(blue);
+        Table leftTable = buildLeftTable(black);
+        Table rightTable = buildRightTable(blue);
 
-        // Create a Pixmap for the upper table and set its color
-        TextureRegionDrawable green = getColorPixel(Color.GRAY);
+        mainTable.add(leftTable).left().expandY().expandX().fillY().width(1000);
+        mainTable.add(rightTable).right().expandY().expandX().fillY().width(200);
+//      mainTable.add(rightTable).height((float) (Gdx.graphics.getHeight() * 2) / 3).expandX().width(200).pad(28).fillY();
 
-        Table upperTable = buildUpperTable(green);
-
-        mainTable.add(upperTable).height((float) (Gdx.graphics.getHeight() * 2) / 3).expandX().fillX().pad(28);
-        mainTable.row();
-
-        mainTable.add(lowertable).expand().fill();
         return mainTable;
     }
 
@@ -110,7 +105,7 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         float yoffset = -20;
 
         for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 8; j++) {
+            for (int j = 0; j < 6; j++) {
                 Texture frameTexture = new Texture(Gdx.files.internal("frame.png"));
 
                 float x = j * (frameWidth + padding) + xoffset;
@@ -123,67 +118,70 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         }
     }
 
-    private Table buildUpperTable(TextureRegionDrawable green) {
-        upperTable = new Table();
-        upperTable.setBackground(green);
-        upperTable.pad(10);
-        upperTable.align(Align.topLeft);
-
-        return upperTable;
-    }
-
-    private Table buildLowerTable(TextureRegionDrawable blue) {
-        Table lowertable = new Table();
-        lowertable.setBackground(blue);
-        lowertable.pad(10).padTop(10).padBottom(50);
-
-        // Create a Pixmap for each section and set its color
-        Pixmap pixmapLeft = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmapLeft.setColor(Color.RED);
-        pixmapLeft.fill();
-
-        Pixmap pixmapCenter = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmapCenter.setColor(Color.GREEN);
-        pixmapCenter.fill();
+    private Table buildLeftTable(TextureRegionDrawable colour) {
+        leftTable = new Table();
+        leftTable.setBackground(colour);
+        leftTable.pad(0);
+        leftTable.align(Align.bottomLeft);
 
         Pixmap pixmapRight = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmapRight.setColor(Color.BLUE);
+        pixmapRight.setColor(Color.GREEN);
         pixmapRight.fill();
 
-        // Create a TextureRegionDrawable from each Pixmap
-        TextureRegionDrawable drawableLeft = new TextureRegionDrawable(new TextureRegion(new Texture(pixmapLeft)));
-        TextureRegionDrawable drawableCenter = new TextureRegionDrawable(new TextureRegion(new Texture(pixmapCenter)));
-        TextureRegionDrawable drawableRight = new TextureRegionDrawable(new TextureRegion(new Texture(pixmapRight)));
+        Pixmap pixmapLeft = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmapLeft.setColor(Color.WHITE);
+        pixmapLeft.fill();
 
-        // Create the left, center, and right section tables and set their background colors
+        TextureRegionDrawable drawableRight = new TextureRegionDrawable(new TextureRegion(new Texture(pixmapRight)));
+        TextureRegionDrawable drawableLeft = new TextureRegionDrawable(new TextureRegion(new Texture(pixmapLeft)));
+
         Table leftSection = new Table();
         leftSection.setBackground(drawableLeft);
-        leftSection.add(new Label("Left", new Label.LabelStyle(new BitmapFont(), Color.BLACK)));
-
-        // Add 5 cells to the left section
-        for (int i = 0; i < 5; i++) {
-            leftSection.row();
-            leftCellLabels[i] = new Label("cell" + i, new Label.LabelStyle(new BitmapFont(), Color.BLACK));
-            leftSection.add(leftCellLabels[i]).expand().fill().pad(10);
-        }
-
-        Table centerSection = new Table();
-        centerSection.setBackground(drawableCenter);
-        centerSection.add(new Label("Center", new Label.LabelStyle(new BitmapFont(), Color.BLACK)));
 
         Table rightSection = new Table();
         rightSection.setBackground(drawableRight);
+        rightSection.add(new Label("status", new Label.LabelStyle(new BitmapFont(), Color.BLACK)));
+        for (int i = 0; i < 5; i++) {
+            rightSection.row();
+            statusCellLabels[i] = new Label("cell" + i, new Label.LabelStyle(new BitmapFont(), Color.BLACK));
+            rightSection.add(statusCellLabels[i]).expand().fill().pad(10);
+        }
 
+        leftTable.add(leftSection).width(Gdx.graphics.getWidth() / 5).bottom().left().expand();
+        leftTable.add(rightSection).width((Gdx.graphics.getWidth() / 5) * 3).bottom().expand().right();
 
-        // Add the sections to the lower table with the specified width ratios
-        lowertable.add(leftSection).width(Gdx.graphics.getWidth() / 5).expand().fillY().pad(-10);
-        lowertable.add(centerSection).width((Gdx.graphics.getWidth() * 3) / 5).expand().fillY().pad(-10);
-        lowertable.add(rightSection).width(Gdx.graphics.getWidth() / 5).expand().fillY().pad(-10);
+        buildTimeMenu(leftSection);
 
-        // Rest of your code...
-        buildTimeMenu(rightSection);
-        buildActions(centerSection);
-        return lowertable;
+        return leftTable;
+    }
+
+    private Table buildRightTable(TextureRegionDrawable colour) {
+//        leftTable = new Table();
+//        leftTable.setBackground(colour);
+//        leftTable.pad(0);
+//        leftTable.align(Align.bottomLeft);
+        Table rightTable = new Table();
+        rightTable.setBackground(colour);
+        rightTable.align(Align.topLeft);
+
+        // Create a Pixmap for each section and set its color
+        Pixmap pixmapBottom = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmapBottom.setColor(Color.RED);
+        pixmapBottom.fill();
+
+        // Create a TextureRegionDrawable from each Pixmap
+        TextureRegionDrawable drawableTop = new TextureRegionDrawable(new TextureRegion(new Texture(pixmapBottom)));
+
+        Table topSection = new Table();
+        topSection.add(new Label("actions", new Label.LabelStyle(new BitmapFont(), Color.BLACK)));
+        rightTable.add(topSection).width(200).expand().fillY();
+
+        Table bottomSection = new Table();
+        bottomSection.setBackground(drawableTop);
+        rightTable.add(bottomSection).height(200).width(200).expand().bottom();
+
+        buildActions(topSection);
+        return rightTable;
     }
 
     private void buildTimeMenu(Table lowertable) {
@@ -207,19 +205,19 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         // Create a TextButton
         TextButton normalSpeed = new TextButton("Normal Speed", textButtonStyle);
         lowertable.row();
-        lowertable.add(normalSpeed).expand().top().right();
+        lowertable.add(normalSpeed).expand().top().center();
 
         TextButton _2x = new TextButton("2x", textButtonStyle);
         lowertable.row().padTop(2);
-        lowertable.add(_2x).expand().top().right();
+        lowertable.add(_2x).expand().top().center();
 
         TextButton _4x = new TextButton("4x", textButtonStyle);
         lowertable.row().padTop(2);
-        lowertable.add(_4x).expand().top().right();
+        lowertable.add(_4x).expand().top().center();
 
         TextButton _8x = new TextButton("8x", textButtonStyle);
         lowertable.row().padTop(2);
-        lowertable.add(_8x).expand().top().right();
+        lowertable.add(_8x).expand().top().center();
 
         normalSpeed.addListener(new ClickListener() {
             @Override
@@ -305,11 +303,12 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         }
     }
 
-    private void buildActions(Table lowertable) {
+    private void buildActions(Table topTable) {
+
         // money
         totalMoney = new Label("Money: $20000", new Label.LabelStyle(new BitmapFont(), Color.WHITE));
         totalMoney.setStyle(myLabelStyle);
-        lowertable.add(totalMoney).expand().right().padRight(20);
+        topTable.add(totalMoney).expand().top();
 
         // actions
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
@@ -326,49 +325,55 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
 
         // Create a TextButton
         TextButton bath = new TextButton("Bath the child", textButtonStyle);
-        lowertable.row();
-        lowertable.add(bath).expand().top().left().padLeft(10);
+        topTable.row();
+        topTable.add(bath).expand().top().center().padLeft(0);
 
         TextButton food = new TextButton("Give food to the child", textButtonStyle);
-        lowertable.row().padTop(2);
-        lowertable.add(food).expand().top().left().padLeft(10);
+        topTable.row().padTop(2);
+        topTable.add(food).expand().top().center().padLeft(0);
 
         TextButton play = new TextButton("Play with the child", textButtonStyle);
-        lowertable.row().padTop(2);
-        lowertable.add(play).expand().top().left().padLeft(10);
+        topTable.row().padTop(2);
+        topTable.add(play).expand().top().center().padLeft(0);
 
         bath.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("bath");
-                actions.takeBath(selectedKid);
-                refreshKidsStats(selectedKid);
+                if (selectedKid != null) {
+                    actions.takeBath(selectedKid);
+                    refreshKidsStats(selectedKid);
+                }
             }
         });
         food.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("food");
-                actions.giveFood(selectedKid);
-                refreshKidsStats(selectedKid);
+                if (selectedKid != null) {
+                    actions.giveFood(selectedKid);
+                    refreshKidsStats(selectedKid);
+                }
             }
         });
         play.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("play");
-                actions.playWith(selectedKid);
-                refreshKidsStats(selectedKid);
+                if (selectedKid != null) {
+                    actions.playWith(selectedKid);
+                    refreshKidsStats(selectedKid);
+                }
             }
         });
     }
 
     private void refreshKidsStats(Kid selectedKid) {
-        leftCellLabels[0].setText("Name: " + selectedKid.name);
-        leftCellLabels[1].setText("Age: " + selectedKid.age);
-        leftCellLabels[2].setText("Hunger: " + selectedKid.hunger);
-        leftCellLabels[3].setText("Happiness: " + selectedKid.happiness);
-        leftCellLabels[4].setText("Health: " + selectedKid.health);
+        statusCellLabels[0].setText("Name: " + selectedKid.name);
+        statusCellLabels[1].setText("Age: " + selectedKid.age);
+        statusCellLabels[2].setText("Hunger: " + selectedKid.hunger);
+        statusCellLabels[3].setText("Happiness: " + selectedKid.happiness);
+        statusCellLabels[4].setText("Health: " + selectedKid.health);
     }
 
     private void randomBabyBorn() {
@@ -376,7 +381,7 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
         System.out.println("randomBabyBorn called");
 
         for (int i = 0; i < 3 && !kidBorn; i++) { // The loop will exit if kidBorn is true
-            for (int j = 0; j < 8 && !kidBorn; j++) { // The loop will exit if kidBorn is true
+            for (int j = 0; j < 6 && !kidBorn; j++) { // The loop will exit if kidBorn is true
                 if (kidsHolders[i][j].kid == null) {
                     float frameImageX = kidsHolders[i][j].getX();
                     float frameImageY = kidsHolders[i][j].getY();
@@ -386,13 +391,19 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
 
                     kidBorn = true; // Set the flag to true to exit the loops
 
-
                     newKid.addListener(new ClickListener() {
                         @Override
                         public void clicked(InputEvent event, float x, float y) {
                             System.out.println("play");
-                            selectedKid = (Kid) event.getListenerActor();
-                            refreshKidsStats(selectedKid);
+                            Kid clickedKid = (Kid) event.getListenerActor();
+                            if (selectedKid == clickedKid) {
+                                selectedKid = null;
+                            } else {
+                                selectedKid = clickedKid;
+                            }
+                            if (selectedKid != null) {
+                                refreshKidsStats(selectedKid);
+                            }
                         }
                         @Override
                         public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
