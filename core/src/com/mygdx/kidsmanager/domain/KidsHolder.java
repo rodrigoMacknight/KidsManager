@@ -14,7 +14,7 @@ public class KidsHolder extends Actor {
     public KidsHolder(Texture kidPhoto, float x, float y) {
         this.kid = null;
         this.frameImages = kidPhoto;
-        this.setSize(127   , 127);
+        this.setSize(127, 127);
         this.setPosition(x,y);
     }
 

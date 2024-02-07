@@ -20,8 +20,8 @@ public class Kid extends Actor {
         this.name = getRandomName();
         this.age = 0;
         this.kidTexture = getRandomBabyTexture();
-        this.setSize(130, 130);
-        this.setPosition(x, y);
+        this.setSize(75, 95);
+        this.setPosition(x + 25, y + 10);
     }
 
     private String getRandomName() {
