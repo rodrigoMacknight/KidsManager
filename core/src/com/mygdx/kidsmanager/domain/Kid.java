@@ -15,7 +15,7 @@ public class Kid extends Actor {
     public int hunger = 100;
     public int happiness = 100;
     public int health = 100;
-    public boolean isPopupVisible = false;
+    public boolean isSelected = false;
     public Kid(float x, float y) {
         this.name = getRandomName();
         this.age = 0;

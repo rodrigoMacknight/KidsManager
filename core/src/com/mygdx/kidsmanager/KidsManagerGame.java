@@ -8,6 +8,6 @@ public class KidsManagerGame extends Game {
     @Override
     public void create() {
         // Set the initial screen to your MainMenuScreen (previously KidsManager)
-        this.setScreen(new KidsManagerLayout());
+        this.setScreen(new MainMenuScreen(this));
     }
 }

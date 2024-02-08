@@ -367,7 +367,6 @@ public class KidsManagerPlayScreen extends ScreenAdapter {
             }
         });
     }
-
     private void refreshKidsStats(Kid selectedKid) {
         statusCellLabels[0].setText("Name: " + selectedKid.name);
         statusCellLabels[1].setText("Age: " + selectedKid.age);

@@ -65,7 +65,7 @@ public class MainMenuScreen extends ScreenAdapter {
 			@Override
 			public void clicked(InputEvent event, float x, float y) {
 				// Replace `YourGameScreen.class` with your actual game screen class
-				game.setScreen(new KidsManagerPlayScreen());
+				game.setScreen(new PlayScreen());
 			}
 		});
 

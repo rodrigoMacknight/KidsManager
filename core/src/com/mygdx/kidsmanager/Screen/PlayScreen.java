@@ -7,14 +7,13 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.math.Vector2;
+import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-import com.badlogic.gdx.utils.Align;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.mygdx.kidsmanager.domain.Actions;
@@ -32,25 +31,23 @@ public class PlayScreen extends ScreenAdapter {
     private Stage stage;
     private Camera camera;
     private Viewport viewport;
-
-    //private Image[][] frameImages = new Image[3][8];
-    private Actions actions;
-    private Label totalMoney;
+    private Texture background;
+    private static Actions actions;
+    private static Label totalMoney;
     private KidsHolder[][] kidsHolders = new KidsHolder[3][8];
-    private Label timeLabel;
+    private static Label timeLabel;
     private float elapsedTime = 0;
     private LocalDate currentDate;
-    Label.LabelStyle myLabelStyle;
-    BitmapFont font;
-    private float speedMultiplier = 1;
+    static Label.LabelStyle myLabelStyle;
+    static BitmapFont font;
+    private static float speedMultiplier = 1;
 
-    Table leftTable;
     private boolean isMouseOverKid = false;
 
-    private Dialog popup;
-    private Label[] statusCellLabels = new Label[5];
-    private Kid selectedKid;
+    private static Label[] statusCellLabels = new Label[5];
+    private static Kid selectedKid;
     public static Player player;
+    private ShapeRenderer shapeRenderer;
 
     public PlayScreen() {
         // Initialize the all the dependencies
@@ -71,28 +68,17 @@ public class PlayScreen extends ScreenAdapter {
         stage = new Stage(viewport, batch);
         stage.setDebugUnderMouse(true);
 
+        kidsManagerLayout = new KidsManagerLayout(this);
+        shapeRenderer = new ShapeRenderer();
+
+        totalMoney = new Label("Money: " + player.balance, myLabelStyle);
+        kidsManagerLayout.getMainTable().add(totalMoney).expand().top().right().padRight(20); // Adjust the parameters accordingly
+
         stage.addActor(kidsManagerLayout.getMainTable());
         buildFrames();
         currentDate = LocalDate.of(2000, 1, 1);
 
-    }
-
-    private Table getMainTable() {
-        TextureRegionDrawable blue = getColorPixel(Color.BLUE);
-        TextureRegionDrawable black = getColorPixel(Color.BLACK);
-
-        // Create the main table
-        Table mainTable = new Table();
-        mainTable.setFillParent(true);
-
-        Table leftTable = buildLeftTable(black);
-        Table rightTable = buildRightTable(blue);
-
-        mainTable.add(leftTable).left().expandY().expandX().fillY().width(1000);
-        mainTable.add(rightTable).right().expandY().expandX().fillY().width(200);
-//      mainTable.add(rightTable).height((float) (Gdx.graphics.getHeight() * 2) / 3).expandX().width(200).pad(28).fillY();
-
-        return mainTable;
+        background = new Texture(Gdx.files.internal("room.png"));
     }
 
     private void buildFrames() {
@@ -116,73 +102,7 @@ public class PlayScreen extends ScreenAdapter {
         }
     }
 
-    private Table buildLeftTable(TextureRegionDrawable colour) {
-        leftTable = new Table();
-        leftTable.setBackground(colour);
-        leftTable.pad(0);
-        leftTable.align(Align.bottomLeft);
-
-        Pixmap pixmapRight = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmapRight.setColor(Color.GREEN);
-        pixmapRight.fill();
-
-        Pixmap pixmapLeft = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmapLeft.setColor(Color.WHITE);
-        pixmapLeft.fill();
-
-        TextureRegionDrawable drawableRight = new TextureRegionDrawable(new TextureRegion(new Texture(pixmapRight)));
-        TextureRegionDrawable drawableLeft = new TextureRegionDrawable(new TextureRegion(new Texture(pixmapLeft)));
-
-        Table leftSection = new Table();
-        leftSection.setBackground(drawableLeft);
-
-        Table rightSection = new Table();
-        rightSection.setBackground(drawableRight);
-        rightSection.add(new Label("status", new Label.LabelStyle(new BitmapFont(), Color.BLACK)));
-        for (int i = 0; i < 5; i++) {
-            rightSection.row();
-            statusCellLabels[i] = new Label("cell" + i, new Label.LabelStyle(new BitmapFont(), Color.BLACK));
-            rightSection.add(statusCellLabels[i]).expand().fill().pad(10);
-        }
-
-        leftTable.add(leftSection).width(Gdx.graphics.getWidth() / 5).bottom().left().expand();
-        leftTable.add(rightSection).width((Gdx.graphics.getWidth() / 5) * 3).bottom().expand().right();
-
-        buildTimeMenu(leftSection);
-
-        return leftTable;
-    }
-
-    private Table buildRightTable(TextureRegionDrawable colour) {
-//        leftTable = new Table();
-//        leftTable.setBackground(colour);
-//        leftTable.pad(0);
-//        leftTable.align(Align.bottomLeft);
-        Table rightTable = new Table();
-        rightTable.setBackground(colour);
-        rightTable.align(Align.topLeft);
-
-        // Create a Pixmap for each section and set its color
-        Pixmap pixmapBottom = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmapBottom.setColor(Color.RED);
-        pixmapBottom.fill();
-
-        // Create a TextureRegionDrawable from each Pixmap
-        TextureRegionDrawable drawableTop = new TextureRegionDrawable(new TextureRegion(new Texture(pixmapBottom)));
-
-        Table topSection = new Table();
-        topSection.add(new Label("actions", new Label.LabelStyle(new BitmapFont(), Color.BLACK)));
-        rightTable.add(topSection).width(200).expand().fillY();
-
-        Table bottomSection = new Table();
-        bottomSection.setBackground(drawableTop);
-        rightTable.add(bottomSection).height(200).width(200).expand().bottom();
-
-        buildActions(topSection);
-        return rightTable;
-    }
-
-    private void buildTimeMenu(Table lowertable) {
+    public static void buildTimeMenu(Table lowertable) {
         // Create a TextButtonStyle
         timeLabel = new Label("Time: 0", new Label.LabelStyle(new BitmapFont(), Color.WHITE));
         timeLabel.setStyle(myLabelStyle);
@@ -250,20 +170,6 @@ public class PlayScreen extends ScreenAdapter {
         });
     }
 
-    private static TextureRegionDrawable getColorPixel(Color blue) {
-        Pixmap bgPixmap = new Pixmap(1, 1, Pixmap.Format.RGB565);
-        bgPixmap.setColor(blue);
-        bgPixmap.fill();
-        return new TextureRegionDrawable(new TextureRegion(new Texture(bgPixmap)));
-    }
-
-    @Override
-    public void show() {
-        Gdx.input.setInputProcessor(stage);
-        randomBabyBorn();
-    }
-
-
     @Override
     public void render(float delta) {
         Gdx.gl.glClearColor(0, 0, 0, 1); // Set the clear color to black
@@ -280,15 +186,24 @@ public class PlayScreen extends ScreenAdapter {
         timeLabel.setText("Date: " + currentDate.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
         totalMoney.setText("Money: " + player.balance);
 
-        Vector2 mouseScreenPosition = new Vector2(Gdx.input.getX(),Gdx.graphics.getHeight() - Gdx.input.getY());
-        if (lastHoveredKid != null && lastHoveredKid.hit(mouseScreenPosition.x, mouseScreenPosition.y , false) != null) {
-            isMouseOverKid = true;
-        } else {
-            isMouseOverKid = false;
-        }
-
         batch.begin();
         batch.draw(background, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+
+        if (selectedKid != null) {
+            float borderWidth = 2f;
+            float x = selectedKid.getX() - borderWidth;
+            float y = selectedKid.getY() - borderWidth;
+            float width = selectedKid.getWidth() + 2 * borderWidth;
+            float height = selectedKid.getHeight() + 2 * borderWidth;
+
+            shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix());
+            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
+            shapeRenderer.setColor(Color.GREEN);
+            shapeRenderer.rect(x, y, width, height);
+            shapeRenderer.end();
+        }
+
+
         batch.end();
 
         stage.act();
@@ -301,12 +216,12 @@ public class PlayScreen extends ScreenAdapter {
         }
     }
 
-    private void buildActions(Table topTable) {
+    static void buildActions(Table table) {
 
         // money
         totalMoney = new Label("Money: $20000", new Label.LabelStyle(new BitmapFont(), Color.WHITE));
         totalMoney.setStyle(myLabelStyle);
-        topTable.add(totalMoney).expand().top();
+        table.add(totalMoney).expand().top();
 
         // actions
         Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
@@ -323,50 +238,18 @@ public class PlayScreen extends ScreenAdapter {
 
         // Create a TextButton
         TextButton bath = new TextButton("Bath the child", textButtonStyle);
-        topTable.row();
-        topTable.add(bath).expand().top().center().padLeft(0);
+        table.row();
+        table.add(bath).expand().top().center().padLeft(0);
 
-        TextButton food = new TextButton("Give food to the child", textButtonStyle);
-        topTable.row().padTop(2);
-        topTable.add(food).expand().top().center().padLeft(0);
-
-        TextButton play = new TextButton("Play with the child", textButtonStyle);
-        topTable.row().padTop(2);
-        topTable.add(play).expand().top().center().padLeft(0);
-
-        bath.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                System.out.println("bath");
-                if (selectedKid != null) {
-                    actions.takeBath(selectedKid);
-                    refreshKidsStats(selectedKid);
-                }
-            }
-        });
-        food.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                System.out.println("food");
-                if (selectedKid != null) {
-                    actions.giveFood(selectedKid);
-                    refreshKidsStats(selectedKid);
-                }
-            }
-        });
-        play.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                System.out.println("play");
-                if (selectedKid != null) {
-                    actions.playWith(selectedKid);
-                    refreshKidsStats(selectedKid);
-                }
-            }
-        });
     }
-
-    private void refreshKidsStats(Kid selectedKid) {
+    static void buildStatus(Table table){
+        for (int i = 0; i < 5; i++) {
+            table.row();
+            statusCellLabels[i] = new Label("cell" + i, new Label.LabelStyle(new BitmapFont(), Color.BLACK));
+            table.add(statusCellLabels[i]).expand().fill().pad(10);
+        }
+    }
+    private static void refreshKidsStats(Kid selectedKid) {
         statusCellLabels[0].setText("Name: " + selectedKid.name);
         statusCellLabels[1].setText("Age: " + selectedKid.age);
         statusCellLabels[2].setText("Hunger: " + selectedKid.hunger);
@@ -405,67 +288,23 @@ public class PlayScreen extends ScreenAdapter {
                         }
                         @Override
                         public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-//                            if (popup == null || !popup.isVisible()) {
-//                                Kid hoveredKid = (Kid) event.getListenerActor();
-//                                lastHoveredKid = hoveredKid;
-//                                showPopup(hoveredKid);
-//                                isMouseOverKid = true;
-//                            }
                             System.out.println("enter");
                         }
                         @Override
                         public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
-                            if (!isMouseOverKid && popup != null && popup.isVisible()) {
-                                Gdx.app.postRunnable(new Runnable() {
-                                    @Override
-                                    public void run() {
-
-                                    }
-                                });
-                            }
                             System.out.println("exit");
                         }
                     });
+
                     stage.addActor(newKid);
                     break;
                 }
             }
         }
     }
-
-
-    private void showPopup(Kid hoveredKid) {
-        System.out.println("showPopup called");
-        // Create a new Dialog or Window object
-        Window.WindowStyle windowStyle = new Window.WindowStyle();
-        windowStyle.titleFont = font;
-        popup = new Dialog(hoveredKid.name, windowStyle);
-
-        // Create a white Pixmap
-        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmap.setColor(Color.WHITE);
-        pixmap.fill();
-
-        // Create a TextureRegionDrawable from the Pixmap
-        TextureRegionDrawable drawable = new TextureRegionDrawable(new TextureRegion(new Texture(pixmap)));
-
-        // Set the background of the popup to the created drawable
-        popup.setBackground(drawable);
-
-        // Set the position of the popup to the current mouse position
-        popup.setPosition(40, 45);
-
-        // Set the name of the popup to the kid's name
-        popup.setName(hoveredKid.name);
-
-        // Add the popup to the stage
-        stage.addActor(popup);
-    }
-
-
-    private void hidePopup() {
-        System.out.println("hidePopup called");
-        popup.remove();
-        popup = null;
+    @Override
+    public void show() {
+        Gdx.input.setInputProcessor(stage);
+        randomBabyBorn();
     }
 }
