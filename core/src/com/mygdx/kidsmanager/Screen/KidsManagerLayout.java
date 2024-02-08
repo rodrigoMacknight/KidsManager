@@ -7,8 +7,10 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -18,8 +20,9 @@ public class KidsManagerLayout extends ScreenAdapter {
     private Stage stage;
     private Camera camera;
     private Viewport viewport;
-    BitmapFont font;
-    private PlayScreen playScreen;
+    static BitmapFont font;
+    private static Label totalMoney;
+    private static Label.LabelStyle myLabelStyle;
     public KidsManagerLayout(PlayScreen playScreen) {
         // Initialize the all the dependencies
         batch = new SpriteBatch();
@@ -31,17 +34,22 @@ public class KidsManagerLayout extends ScreenAdapter {
         camera.update();
 
         font = new BitmapFont(Gdx.files.internal("kids.fnt"));
+        myLabelStyle = new Label.LabelStyle(font, Color.WHITE);
 
         stage = new Stage(viewport, batch);
         stage.setDebugUnderMouse(true);
 
-        Table mainTable = getMainTable();
-
+        Table mainTable = buildMainTable();
+        totalMoney = new Label("", myLabelStyle);
         stage.addActor(mainTable);
-        this.playScreen = playScreen;
+//        this.playScreen = playScreen;
     }
 
-    public Table getMainTable() {
+    public static void setTotalValue(String totalMoneyText) {
+        totalMoney.setText(totalMoneyText);
+    }
+
+    public Table buildMainTable() {
 
         // Create the main table
         Table mainTable = new Table();
@@ -77,7 +85,7 @@ public class KidsManagerLayout extends ScreenAdapter {
         Table menuTable = new Table();
         TextureRegionDrawable red = getColorPixel(Color.RED);
         menuTable.setBackground(red);
-        PlayScreen.buildActions(menuTable);
+        buildActionButtons(menuTable);
         return menuTable;
     }
 
@@ -164,5 +172,31 @@ public class KidsManagerLayout extends ScreenAdapter {
         bgPixmap.setColor(blue);
         bgPixmap.fill();
         return new TextureRegionDrawable(new TextureRegion(new Texture(bgPixmap)));
+    }
+    public static TextButton[] buildActionButtons(Table table) {
+        TextButton[] buttons = new TextButton[3];
+
+        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+        pixmap.setColor(Color.GRAY);
+        pixmap.fill();
+
+        TextureRegionDrawable drawable = new TextureRegionDrawable(new TextureRegion(new Texture(pixmap)));
+        TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
+        textButtonStyle.font = font;
+        textButtonStyle.up = drawable;
+
+        buttons[0] = new TextButton("Bath the child", textButtonStyle);
+        table.row();
+        table.add(buttons[0]).expand().top().center().padLeft(0);
+
+        buttons[1] = new TextButton("Give food to the child", textButtonStyle);
+        table.row().padTop(2);
+        table.add(buttons[1]).expand().top().center().padLeft(0);
+
+        buttons[2] = new TextButton("Play with the child", textButtonStyle);
+        table.row().padTop(2);
+        table.add(buttons[2]).expand().top().center().padLeft(0);
+
+        return buttons;
     }
 }

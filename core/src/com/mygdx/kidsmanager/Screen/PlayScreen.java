@@ -32,7 +32,6 @@ public class PlayScreen extends ScreenAdapter {
     private Viewport viewport;
     private Texture background;
     private static Actions actions;
-    private static Label totalMoney;
     private KidsHolder[][] kidsHolders = new KidsHolder[3][8];
     private static Label timeLabel;
     private float elapsedTime = 0;
@@ -40,12 +39,11 @@ public class PlayScreen extends ScreenAdapter {
     static Label.LabelStyle myLabelStyle;
     static BitmapFont font;
     private static float speedMultiplier = 1;
-
     private boolean isMouseOverKid = false;
-
     private static Label[] statusCellLabels = new Label[5];
     private static Kid selectedKid;
     public static Player player;
+    private TextButton[] actionButtons = new TextButton[3];
 
     public PlayScreen() {
         // Initialize the all the dependencies
@@ -67,11 +65,12 @@ public class PlayScreen extends ScreenAdapter {
         stage.setDebugUnderMouse(true);
 
         kidsManagerLayout = new KidsManagerLayout(this);
+        Table mainTable = kidsManagerLayout.buildMainTable();
+        stage.addActor(mainTable);
 
-        totalMoney = new Label("Money: " + player.balance, myLabelStyle);
-        kidsManagerLayout.getMainTable().add(totalMoney).expand().top().right().padRight(20); // Adjust the parameters accordingly
+        actionButtons = KidsManagerLayout.buildActionButtons(mainTable);
+        setupActionButtons();
 
-        stage.addActor(kidsManagerLayout.getMainTable());
         buildFrames();
         currentDate = LocalDate.of(2000, 1, 1);
 
@@ -181,7 +180,7 @@ public class PlayScreen extends ScreenAdapter {
 
         // Update the Label and money
         timeLabel.setText("Date: " + currentDate.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
-        totalMoney.setText("Money: " + player.balance);
+        KidsManagerLayout.setTotalValue(String.valueOf(player.balance));
 
         batch.begin();
         batch.draw(background, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -197,31 +196,38 @@ public class PlayScreen extends ScreenAdapter {
         }
     }
 
-    static void buildActions(Table table) {
+    public void setupActionButtons() {
 
-        // money
-        totalMoney = new Label("Money: $20000", new Label.LabelStyle(new BitmapFont(), Color.WHITE));
-        totalMoney.setStyle(myLabelStyle);
-        table.add(totalMoney).expand().top();
+        actionButtons[0].addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                System.out.println("bath");
+                if (selectedKid != null) {
+                    actions.takeBath(selectedKid, player);
+                    refreshKidsStats(selectedKid);
+                }
+            }
+        });
 
-        // actions
-        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmap.setColor(Color.GRAY); // Set the color to gray
-        pixmap.fill();
+        actionButtons[1].addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                System.out.println("food");
+                if (selectedKid != null) {
+                    actions.giveFood(selectedKid, player);
+                    refreshKidsStats(selectedKid);
+                }
+            }
+        });
 
-        // Create a TextureRegionDrawable from the Pixmap
-        TextureRegionDrawable drawable = new TextureRegionDrawable(new TextureRegion(new Texture(pixmap)));
-
-        // Create a TextButtonStyle
-        TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
-        textButtonStyle.font = font;
-        textButtonStyle.up = drawable; // Set the up drawable to the created drawable
-
-        // Create a TextButton
-        TextButton bath = new TextButton("Bath the child", textButtonStyle);
-        table.row();
-        table.add(bath).expand().top().center().padLeft(0);
-
+        actionButtons[2].addListener(new ClickListener() {
+            public void clicked(InputEvent event, float x, float y) {
+                System.out.println("play");
+                if (selectedKid != null) {
+                    actions.playWith(selectedKid, player);
+                    refreshKidsStats(selectedKid);
+                }
+            }
+        });
     }
     static void buildStatus(Table table){
         for (int i = 0; i < 5; i++) {
@@ -258,14 +264,16 @@ public class PlayScreen extends ScreenAdapter {
                         public void clicked(InputEvent event, float x, float y) {
                             System.out.println("play");
                             Kid clickedKid = (Kid) event.getListenerActor();
-                            if (selectedKid == clickedKid) {
-                                selectedKid = null;
-                            } else {
-                                selectedKid = clickedKid;
-                            }
-                            if (selectedKid != null) {
-                                refreshKidsStats(selectedKid);
-                            }
+                            selectedKid = clickedKid;
+                            refreshKidsStats(selectedKid);
+//                            if (selectedKid == clickedKid) {
+//                                selectedKid = null;
+//                            } else {
+//                                selectedKid = clickedKid;
+//                            }
+//                            if (selectedKid != null) {
+//                                refreshKidsStats(selectedKid);
+//                            }
                         }
                         @Override
                         public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
@@ -287,4 +295,5 @@ public class PlayScreen extends ScreenAdapter {
         Gdx.input.setInputProcessor(stage);
         randomBabyBorn();
     }
+
 }
