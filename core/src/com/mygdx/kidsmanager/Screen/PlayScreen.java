@@ -7,7 +7,6 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.graphics.glutils.ShapeRenderer;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -47,7 +46,6 @@ public class PlayScreen extends ScreenAdapter {
     private static Label[] statusCellLabels = new Label[5];
     private static Kid selectedKid;
     public static Player player;
-    private ShapeRenderer shapeRenderer;
 
     public PlayScreen() {
         // Initialize the all the dependencies
@@ -69,7 +67,6 @@ public class PlayScreen extends ScreenAdapter {
         stage.setDebugUnderMouse(true);
 
         kidsManagerLayout = new KidsManagerLayout(this);
-        shapeRenderer = new ShapeRenderer();
 
         totalMoney = new Label("Money: " + player.balance, myLabelStyle);
         kidsManagerLayout.getMainTable().add(totalMoney).expand().top().right().padRight(20); // Adjust the parameters accordingly
@@ -188,22 +185,6 @@ public class PlayScreen extends ScreenAdapter {
 
         batch.begin();
         batch.draw(background, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
-
-        if (selectedKid != null) {
-            float borderWidth = 2f;
-            float x = selectedKid.getX() - borderWidth;
-            float y = selectedKid.getY() - borderWidth;
-            float width = selectedKid.getWidth() + 2 * borderWidth;
-            float height = selectedKid.getHeight() + 2 * borderWidth;
-
-            shapeRenderer.setProjectionMatrix(batch.getProjectionMatrix());
-            shapeRenderer.begin(ShapeRenderer.ShapeType.Line);
-            shapeRenderer.setColor(Color.GREEN);
-            shapeRenderer.rect(x, y, width, height);
-            shapeRenderer.end();
-        }
-
-
         batch.end();
 
         stage.act();
@@ -295,7 +276,6 @@ public class PlayScreen extends ScreenAdapter {
                             System.out.println("exit");
                         }
                     });
-
                     stage.addActor(newKid);
                     break;
                 }
