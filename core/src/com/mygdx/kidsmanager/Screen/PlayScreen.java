@@ -6,13 +6,11 @@ import com.badlogic.gdx.graphics.*;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
-import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.mygdx.kidsmanager.domain.Actions;
@@ -22,6 +20,7 @@ import com.mygdx.kidsmanager.domain.Player;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
+import java.util.ArrayList;
 
 public class PlayScreen extends ScreenAdapter {
 
@@ -29,8 +28,10 @@ public class PlayScreen extends ScreenAdapter {
     private final Batch batch;
     private final Stage stage;
     private final Texture background;
-    private static Actions actions;
-    private final KidsHolder[][] kidsHolders = new KidsHolder[3][8];
+    private final Actions actions;
+    private final KidsHolder[][] kidsHolders = new KidsHolder[3][6];
+
+    java.util.List<Kid> kids;
 
     private float elapsedTime = 0;
     private LocalDate currentDate;
@@ -41,6 +42,7 @@ public class PlayScreen extends ScreenAdapter {
     public Player player;
 
     public PlayScreen() {
+
         // Initialize all dependencies
         batch = new SpriteBatch();
         Camera camera = new OrthographicCamera();
@@ -64,6 +66,7 @@ public class PlayScreen extends ScreenAdapter {
         currentDate = LocalDate.of(2000, 1, 1);
 
         background = new Texture(Gdx.files.internal("room.png"));
+        this.kids = new ArrayList<>();
         setupActionButtons();
     }
 
@@ -100,11 +103,12 @@ public class PlayScreen extends ScreenAdapter {
             currentDate = currentDate.plusDays(1);
             elapsedTime = 0;
             updateDay();
+            updateMonth();
         }
 
         // Update the Label and money
         kidsManagerLayout.setDate(currentDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
-        KidsManagerLayout.setTotalValue(String.valueOf(player.balance));
+        kidsManagerLayout.setTotalValue(String.valueOf(player.balance));
 
         batch.begin();
         batch.draw(background, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -114,17 +118,27 @@ public class PlayScreen extends ScreenAdapter {
         stage.draw();
     }
 
+    private void updateMonth() {
+        if (currentDate.getDayOfMonth() == 1) {
+           for (Kid kid: kids) {
+               kid.monthAge++;
+               if (kid.monthAge == 12) {
+                   kid.monthAge = 0;
+                   kid.age++;
+               }
+               if (kid.age == 2) {
+                   kid.grown();
+               }
+
+           }
+        }
+    }
+
     private void updateDay() {
         if (currentDate.getDayOfMonth() == 1 && currentDate.getMonthValue() % 2 == 0) {
             randomBabyBorn(); // Replace with your row, col and newFramePath
         }
     }
-    private void updateYear() {
-        if (currentDate.getYear() == 1 && currentDate.getYear() % 2 == 0) {
-            kidAge(); // Replace with your row, col and newFramePath
-        }
-    }
-
     public void setupActionButtons() {
         System.out.println("buttons");
 
@@ -166,17 +180,7 @@ public class PlayScreen extends ScreenAdapter {
         kidsManagerLayout.refreshKidsStats(selectedKid);
 
     }
-    private void kidAge() {
-        for (int i = 0; i < 3; i++) {
-            for (int j = 0; j < 6; j++) {
-                if (kidsHolders[i][j].kid != null) {
-                    kidsHolders[i][j].kid.age += 1;
-                    System.out.println("grown");
-                    kidsHolders[i][j].kidsAge();
-                }
-            }
-        }
-    }
+
     private void randomBabyBorn() {
         boolean kidBorn = false; // This flag will be set to true when a new Kid is born
         System.out.println("randomBabyBorn called");
@@ -189,6 +193,7 @@ public class PlayScreen extends ScreenAdapter {
                     System.out.println("Kid born at " + frameImageX + " " + frameImageY);
                     Kid newKid = new Kid(frameImageX, frameImageY);
                     kidsHolders[i][j].setKid(newKid);
+                    kids.add(newKid);
 
                     kidBorn = true; // Set the flag to true to exit the loops
 
@@ -200,14 +205,7 @@ public class PlayScreen extends ScreenAdapter {
                             refreshKidsStats(selectedKid);
 
                         }
-                        @Override
-                        public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
-                            System.out.println("enter");
-                        }
-                        @Override
-                        public void exit(InputEvent event, float x, float y, int pointer, Actor toActor) {
-                            System.out.println("exit");
-                        }
+
                     });
                     stage.addActor(newKid);
                     break;

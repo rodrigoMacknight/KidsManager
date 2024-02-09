@@ -29,12 +29,7 @@ public class KidsHolder extends Actor {
 
     public void setKid(Kid kid) {
         this.kid = kid;
-        //this.frameImages =  kid.kidTexture;
+
     }
-    public void kidsAge() {
-        if (kid != null && kid.age > 1 && !kid.isGrown()) {
-            kid.kidsAge();  // Assuming this method modifies the Kid object
-            kid.kidsFirstGrowth();  // Assuming this method modifies the Kid object
-        }
-    }
+
 }

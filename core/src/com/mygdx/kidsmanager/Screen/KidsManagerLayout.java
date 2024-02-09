@@ -24,10 +24,9 @@ public class KidsManagerLayout extends ScreenAdapter {
     private  Label timeLabel;
 
     BitmapFont font;
-    private static Label totalMoney;
-    private static Label.LabelStyle myLabelStyle;
-    private Table menuTable;
-    private static Label[] statusCellLabels = new Label[5];
+    private final Label totalMoney;
+    private final Label.LabelStyle myLabelStyle;
+    private final Label[] statusCellLabels = new Label[5];
     Table leftTable;
 
     public KidsManagerLayout(Stage stage) {
@@ -200,36 +199,26 @@ public class KidsManagerLayout extends ScreenAdapter {
         // Create a TextButtonStyle
         timeLabel = new Label("Time: 0", new Label.LabelStyle(new BitmapFont(), Color.WHITE));
         timeLabel.setStyle(myLabelStyle);
-        lowertable.add(timeLabel).expand().top();
-
-        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmap.setColor(Color.GRAY); // Set the color to gray
-        pixmap.fill();
-
-        // Create a TextureRegionDrawable from the Pixmap
-        TextureRegionDrawable drawable = new TextureRegionDrawable(new TextureRegion(new Texture(pixmap)));
+        lowertable.add(timeLabel).expandX().top();
+        lowertable.row();
 
         // Create a TextButtonStyle
         TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
         textButtonStyle.font = font;
-        textButtonStyle.up = drawable; // Set the up drawable to the created drawable
+        textButtonStyle.up = getColorPixel(Color.GRAY);; // Set the up drawable to the created drawable
 
         // Create a TextButton
-        TextButton normalSpeed = new TextButton("Normal Speed", textButtonStyle);
-        lowertable.row();
-        lowertable.add(normalSpeed).expand().top().center();
+        TextButton normalSpeed = new TextButton("1x", textButtonStyle);
+        lowertable.add(normalSpeed).center();
 
         TextButton _2x = new TextButton("2x", textButtonStyle);
-        lowertable.row().padTop(2);
-        lowertable.add(_2x).expand().top().center();
+        lowertable.add(_2x).center();
 
         TextButton _4x = new TextButton("4x", textButtonStyle);
-        lowertable.row().padTop(2);
-        lowertable.add(_4x).expand().top().center();
+        lowertable.add(_4x).center();
 
         TextButton _8x = new TextButton("8x", textButtonStyle);
-        lowertable.row().padTop(2);
-        lowertable.add(_8x).expand().top().center();
+        lowertable.add(_8x).center();
 
         normalSpeed.addListener(new ClickListener() {
             @Override
@@ -271,7 +260,7 @@ public class KidsManagerLayout extends ScreenAdapter {
         statusCellLabels[4].setText("Health: " + selectedKid.health);
     }
 
-    public static void setTotalValue(String totalMoneyText) {
+    public void setTotalValue(String totalMoneyText) {
         totalMoney.setText(totalMoneyText);
     }
 

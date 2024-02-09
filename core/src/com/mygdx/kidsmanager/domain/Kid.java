@@ -10,13 +10,12 @@ import java.util.Random;
 public class Kid extends Actor {
     public String name;
     public int age;
+    public int monthAge;
     public Texture kidTexture;
     public int hunger = 100;
     public int happiness = 100;
     public int health = 100;
-    public boolean isSelected = false;
-    public boolean grown = false;
-
+    public String textureName;
     public Kid(float x, float y) {
         this.name = getRandomName();
         this.age = 0;
@@ -29,33 +28,19 @@ public class Kid extends Actor {
         return "Kid";
     }
 
-
     private Texture getRandomBabyTexture() {
         String[] babyImages = {"kids/baby1.png", "kids/baby2.png", "kids/baby3.png", "kids/baby4.png"};
         Random random = new Random();
         int index = random.nextInt(babyImages.length);
-        return new Texture(Gdx.files.internal(babyImages[index]));
+        this.textureName = babyImages[index];
+        return new Texture(Gdx.files.internal(textureName));
     }
 
     @Override
     public void draw(Batch batch, float parentAlpha) {
         batch.draw(kidTexture, getX(), getY(), getWidth(), getHeight());
     }
-    void kidsAge() {
-        String[] grownPower = {"Super power", "Super health"};
-        Random random = new Random();
-        int index = random.nextInt(grownPower.length);
-        // Do something with the grownPower, e.g., modify the Kid's attributes
-        grown = true;
-    }
-
-    void kidsFirstGrowth() {
-        String[] babyImages = {"kids/child1.png", "kids/child2.png", "kids/child3.png", "kids/child4.png"};
-        Random random = new Random();
-        int index = random.nextInt(babyImages.length);
-        kidTexture = new Texture(Gdx.files.internal(babyImages[index]));
-    }
-    public boolean isGrown() {
-        return grown;
+    public void grown() {
+        this.kidTexture = new Texture(Gdx.files.internal("kids/child1.png"));
     }
 }
