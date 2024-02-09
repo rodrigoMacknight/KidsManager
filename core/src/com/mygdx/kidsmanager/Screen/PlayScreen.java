@@ -25,44 +25,38 @@ import java.time.format.DateTimeFormatter;
 
 public class PlayScreen extends ScreenAdapter {
 
-    private KidsManagerLayout kidsManagerLayout;
-    private Batch batch;
-    private Stage stage;
-    private Camera camera;
-    private Viewport viewport;
-    private Texture background;
+    private final KidsManagerLayout kidsManagerLayout;
+    private final Batch batch;
+    private final Stage stage;
+    private final Texture background;
     private static Actions actions;
-    private KidsHolder[][] kidsHolders = new KidsHolder[3][8];
-    private static Label timeLabel;
+    private final KidsHolder[][] kidsHolders = new KidsHolder[3][8];
+
     private float elapsedTime = 0;
     private LocalDate currentDate;
-    static Label.LabelStyle myLabelStyle;
-    static BitmapFont font;
-    private static float speedMultiplier = 1;
-    private boolean isMouseOverKid = false;
-    private static Label[] statusCellLabels = new Label[5];
-    private static Kid selectedKid;
-    public static Player player;
+    Label.LabelStyle myLabelStyle;
+    BitmapFont font;
+    public static float speedMultiplier = 1;
+    private Kid selectedKid;
+    public Player player;
 
     public PlayScreen() {
         // Initialize all dependencies
         batch = new SpriteBatch();
-        camera = new OrthographicCamera();
-        viewport = new FitViewport(1200f, 720f);
+        Camera camera = new OrthographicCamera();
+        Viewport viewport = new FitViewport(1200f, 720f);
         actions = new Actions();
         player = new Player();
         viewport.apply();
         camera.position.set(camera.viewportWidth / 2, camera.viewportHeight / 2, 0);
         camera.update();
+        stage = new Stage(viewport, batch);
+        kidsManagerLayout = new KidsManagerLayout(stage);
 
         font = new BitmapFont(Gdx.files.internal("kids.fnt"));
 
         myLabelStyle = new Label.LabelStyle(font, Color.WHITE);
-
-        stage = new Stage(viewport, batch);
         stage.setDebugUnderMouse(true);
-
-        kidsManagerLayout = new KidsManagerLayout(this);
         Table mainTable = kidsManagerLayout.buildMainTable();
         stage.addActor(mainTable);
 
@@ -94,73 +88,7 @@ public class PlayScreen extends ScreenAdapter {
         }
     }
 
-    public static void buildTimeMenu(Table lowertable) {
-        // Create a TextButtonStyle
-        timeLabel = new Label("Time: 0", new Label.LabelStyle(new BitmapFont(), Color.WHITE));
-        timeLabel.setStyle(myLabelStyle);
-        lowertable.add(timeLabel).expand().top();
 
-        Pixmap pixmap = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-        pixmap.setColor(Color.GRAY); // Set the color to gray
-        pixmap.fill();
-
-        // Create a TextureRegionDrawable from the Pixmap
-        TextureRegionDrawable drawable = new TextureRegionDrawable(new TextureRegion(new Texture(pixmap)));
-
-        // Create a TextButtonStyle
-        TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
-        textButtonStyle.font = font;
-        textButtonStyle.up = drawable; // Set the up drawable to the created drawable
-
-        // Create a TextButton
-        TextButton normalSpeed = new TextButton("Normal Speed", textButtonStyle);
-        lowertable.row();
-        lowertable.add(normalSpeed).expand().top().center();
-
-        TextButton _2x = new TextButton("2x", textButtonStyle);
-        lowertable.row().padTop(2);
-        lowertable.add(_2x).expand().top().center();
-
-        TextButton _4x = new TextButton("4x", textButtonStyle);
-        lowertable.row().padTop(2);
-        lowertable.add(_4x).expand().top().center();
-
-        TextButton _8x = new TextButton("8x", textButtonStyle);
-        lowertable.row().padTop(2);
-        lowertable.add(_8x).expand().top().center();
-
-        normalSpeed.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                System.out.println("Normal speed");
-                speedMultiplier = 1; // Set the speed multiplier to 1 when the normalSpeed button is clicked
-            }
-        });
-
-        _2x.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                System.out.println("2x");
-                speedMultiplier = 2; // Set the speed multiplier to 2 when the _2x button is clicked
-            }
-        });
-
-        _4x.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                System.out.println("4x");
-                speedMultiplier = 4; // Set the speed multiplier to 4 when the _4x button is clicked
-            }
-        });
-
-        _8x.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                System.out.println("8x");
-                speedMultiplier = 24; // Set the speed multiplier to 4 when the _4x button is clicked
-            }
-        });
-    }
 
     @Override
     public void render(float delta) {
@@ -175,7 +103,7 @@ public class PlayScreen extends ScreenAdapter {
         }
 
         // Update the Label and money
-        timeLabel.setText("Date: " + currentDate.format(DateTimeFormatter.ofPattern("dd-MM-yyyy")));
+        kidsManagerLayout.setDate(currentDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         KidsManagerLayout.setTotalValue(String.valueOf(player.balance));
 
         batch.begin();
@@ -233,19 +161,10 @@ public class PlayScreen extends ScreenAdapter {
             }
         });
     }
-    static void buildStatus(Table table){
-        for (int i = 0; i < 5; i++) {
-            table.row();
-            statusCellLabels[i] = new Label("cell" + i, new Label.LabelStyle(new BitmapFont(), Color.BLACK));
-            table.add(statusCellLabels[i]).expand().fill().pad(10);
-        }
-    }
-    private static void refreshKidsStats(Kid selectedKid) {
-        statusCellLabels[0].setText("Name: " + selectedKid.name);
-        statusCellLabels[1].setText("Age: " + selectedKid.age);
-        statusCellLabels[2].setText("Hunger: " + selectedKid.hunger);
-        statusCellLabels[3].setText("Happiness: " + selectedKid.happiness);
-        statusCellLabels[4].setText("Health: " + selectedKid.health);
+
+    private void refreshKidsStats(Kid selectedKid) {
+        kidsManagerLayout.refreshKidsStats(selectedKid);
+
     }
     private void kidAge() {
         for (int i = 0; i < 3; i++) {
@@ -277,17 +196,9 @@ public class PlayScreen extends ScreenAdapter {
                         @Override
                         public void clicked(InputEvent event, float x, float y) {
                             System.out.println("selected");
-                            Kid clickedKid = (Kid) event.getListenerActor();
-                            selectedKid = clickedKid;
+                            selectedKid = (Kid) event.getListenerActor();
                             refreshKidsStats(selectedKid);
-//                            if (selectedKid == clickedKid) {
-//                                selectedKid = null;
-//                            } else {
-//                                selectedKid = clickedKid;
-//                            }
-//                            if (selectedKid != null) {
-//                                refreshKidsStats(selectedKid);
-//                            }
+
                         }
                         @Override
                         public void enter(InputEvent event, float x, float y, int pointer, Actor fromActor) {
