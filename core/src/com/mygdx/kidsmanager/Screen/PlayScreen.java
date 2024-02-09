@@ -43,10 +43,9 @@ public class PlayScreen extends ScreenAdapter {
     private static Label[] statusCellLabels = new Label[5];
     private static Kid selectedKid;
     public static Player player;
-    private TextButton[] actionButtons = new TextButton[3];
 
     public PlayScreen() {
-        // Initialize the all the dependencies
+        // Initialize all dependencies
         batch = new SpriteBatch();
         camera = new OrthographicCamera();
         viewport = new FitViewport(1200f, 720f);
@@ -55,7 +54,6 @@ public class PlayScreen extends ScreenAdapter {
         viewport.apply();
         camera.position.set(camera.viewportWidth / 2, camera.viewportHeight / 2, 0);
         camera.update();
-
 
         font = new BitmapFont(Gdx.files.internal("kids.fnt"));
 
@@ -68,13 +66,11 @@ public class PlayScreen extends ScreenAdapter {
         Table mainTable = kidsManagerLayout.buildMainTable();
         stage.addActor(mainTable);
 
-        actionButtons = KidsManagerLayout.buildActionButtons(mainTable);
-        setupActionButtons();
-
         buildFrames();
         currentDate = LocalDate.of(2000, 1, 1);
 
         background = new Texture(Gdx.files.internal("room.png"));
+        setupActionButtons();
     }
 
     private void buildFrames() {
@@ -161,7 +157,7 @@ public class PlayScreen extends ScreenAdapter {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("8x");
-                speedMultiplier = 8; // Set the speed multiplier to 4 when the _4x button is clicked
+                speedMultiplier = 24; // Set the speed multiplier to 4 when the _4x button is clicked
             }
         });
     }
@@ -195,10 +191,16 @@ public class PlayScreen extends ScreenAdapter {
             randomBabyBorn(); // Replace with your row, col and newFramePath
         }
     }
+    private void updateYear() {
+        if (currentDate.getYear() == 1 && currentDate.getYear() % 2 == 0) {
+            kidAge(); // Replace with your row, col and newFramePath
+        }
+    }
 
     public void setupActionButtons() {
+        System.out.println("buttons");
 
-        actionButtons[0].addListener(new ClickListener() {
+        kidsManagerLayout.getBathBottom().addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("bath");
@@ -209,7 +211,8 @@ public class PlayScreen extends ScreenAdapter {
             }
         });
 
-        actionButtons[1].addListener(new ClickListener() {
+        kidsManagerLayout.getFoodBottom().addListener(new ClickListener() {
+            @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("food");
                 if (selectedKid != null) {
@@ -219,7 +222,8 @@ public class PlayScreen extends ScreenAdapter {
             }
         });
 
-        actionButtons[2].addListener(new ClickListener() {
+        kidsManagerLayout.getPlayBottom().addListener(new ClickListener() {
+            @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("play");
                 if (selectedKid != null) {
@@ -243,7 +247,17 @@ public class PlayScreen extends ScreenAdapter {
         statusCellLabels[3].setText("Happiness: " + selectedKid.happiness);
         statusCellLabels[4].setText("Health: " + selectedKid.health);
     }
-
+    private void kidAge() {
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 6; j++) {
+                if (kidsHolders[i][j].kid != null) {
+                    kidsHolders[i][j].kid.age += 1;
+                    System.out.println("grown");
+                    kidsHolders[i][j].kidsAge();
+                }
+            }
+        }
+    }
     private void randomBabyBorn() {
         boolean kidBorn = false; // This flag will be set to true when a new Kid is born
         System.out.println("randomBabyBorn called");
@@ -262,7 +276,7 @@ public class PlayScreen extends ScreenAdapter {
                     newKid.addListener(new ClickListener() {
                         @Override
                         public void clicked(InputEvent event, float x, float y) {
-                            System.out.println("play");
+                            System.out.println("selected");
                             Kid clickedKid = (Kid) event.getListenerActor();
                             selectedKid = clickedKid;
                             refreshKidsStats(selectedKid);
