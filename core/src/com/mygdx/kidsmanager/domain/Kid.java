@@ -11,11 +11,18 @@ public class Kid extends Actor {
     public String name;
     public int age;
     public int monthAge;
-    public Texture kidTexture;
-    public int hunger = 100;
+
+    public int hunger = 10;
     public int happiness = 100;
     public int health = 100;
+
+    public int higiene = 100;
+    public  int energy = 100;
+    public  int social = 50;
+    public  int education = 50;
+
     public String textureName;
+    public Texture kidTexture;
     public  Texture[] kidsTextures = new Texture[4];
     public Kid(float x, float y) {
         this.name = getRandomName();
@@ -69,6 +76,25 @@ public class Kid extends Actor {
         else if (this.textureName.contains("teen")) {
             this.kidTexture = this.kidsTextures[3];
             this.textureName = "adult" + this.textureName.charAt(textureName.length() -1);
+        }
+
+    }
+
+    public void passDay() {
+        this.hunger += 2;
+        this.happiness -= 1;
+        this.higiene -= 2;
+        this.energy -= 2;
+        this.social -= 2;
+        this.education -= 1;
+
+        if (this.hunger > 80) {
+            this.happiness -= 5;
+            this.health = -5;
+        }
+        if (this.higiene < 20) {
+            this.happiness -= 5;
+            this.health -= 5;
         }
 
     }

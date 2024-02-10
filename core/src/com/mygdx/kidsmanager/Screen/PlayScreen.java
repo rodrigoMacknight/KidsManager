@@ -36,8 +36,7 @@ public class PlayScreen extends ScreenAdapter {
 
     private float elapsedTime = 0;
     private LocalDate currentDate;
-    Label.LabelStyle myLabelStyle;
-    BitmapFont font;
+
     public static float speedMultiplier = 1;
     private Kid selectedKid;
     public Player player;
@@ -56,12 +55,9 @@ public class PlayScreen extends ScreenAdapter {
         stage = new Stage(viewport, batch);
         kidsManagerLayout = new KidsManagerLayout(stage);
 
-        font = new BitmapFont(Gdx.files.internal("kids.fnt"));
-        stage.setDebugTableUnderMouse(true);
-        myLabelStyle = new Label.LabelStyle(font, Color.WHITE);
         stage.setDebugUnderMouse(true);
         Table mainTable = kidsManagerLayout.buildMainTable();
-        mainTable.debugCell();
+
         stage.addActor(mainTable);
 
         buildFrames();
@@ -141,6 +137,14 @@ public class PlayScreen extends ScreenAdapter {
         if (currentDate.getDayOfMonth() == 1 && currentDate.getMonthValue() % 6 == 0) {
             randomBabyBorn(); // Replace with your row, col and newFramePath
         }
+
+        for (Kid kid: kids) {
+            kid.passDay();
+        }
+        if (selectedKid != null) {
+            refreshKidsStats(selectedKid);
+        }
+
     }
 
     private void refreshKidsStats(Kid selectedKid) {
