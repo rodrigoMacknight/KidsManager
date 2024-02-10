@@ -24,6 +24,7 @@ import java.util.ArrayList;
 
 public class PlayScreen extends ScreenAdapter {
 
+    public static final int GROWTH_PERIOD = 3;
     private final KidsManagerLayout kidsManagerLayout;
     private final Batch batch;
     private final Stage stage;
@@ -56,10 +57,11 @@ public class PlayScreen extends ScreenAdapter {
         kidsManagerLayout = new KidsManagerLayout(stage);
 
         font = new BitmapFont(Gdx.files.internal("kids.fnt"));
-
+        stage.setDebugTableUnderMouse(true);
         myLabelStyle = new Label.LabelStyle(font, Color.WHITE);
         stage.setDebugUnderMouse(true);
         Table mainTable = kidsManagerLayout.buildMainTable();
+        mainTable.debugCell();
         stage.addActor(mainTable);
 
         buildFrames();
@@ -67,7 +69,7 @@ public class PlayScreen extends ScreenAdapter {
 
         background = new Texture(Gdx.files.internal("room.png"));
         this.kids = new ArrayList<>();
-        setupActionButtons();
+        //setupActionButtons();
     }
 
     private void buildFrames() {
@@ -126,8 +128,9 @@ public class PlayScreen extends ScreenAdapter {
                    kid.monthAge = 0;
                    kid.age++;
                }
-               if (kid.age == 2) {
-                   kid.grown();
+               //check if kids should grow
+               if (kid.age != 0 && kid.age % GROWTH_PERIOD == 0 && kid.monthAge == 0) {
+                   kid.grownTexture();
                }
 
            }
@@ -135,45 +138,9 @@ public class PlayScreen extends ScreenAdapter {
     }
 
     private void updateDay() {
-        if (currentDate.getDayOfMonth() == 1 && currentDate.getMonthValue() % 2 == 0) {
+        if (currentDate.getDayOfMonth() == 1 && currentDate.getMonthValue() % 6 == 0) {
             randomBabyBorn(); // Replace with your row, col and newFramePath
         }
-    }
-    public void setupActionButtons() {
-        System.out.println("buttons");
-
-        kidsManagerLayout.getBathBottom().addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                System.out.println("bath");
-                if (selectedKid != null) {
-                    actions.takeBath(selectedKid, player);
-                    refreshKidsStats(selectedKid);
-                }
-            }
-        });
-
-        kidsManagerLayout.getFoodBottom().addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                System.out.println("food");
-                if (selectedKid != null) {
-                    actions.giveFood(selectedKid, player);
-                    refreshKidsStats(selectedKid);
-                }
-            }
-        });
-
-        kidsManagerLayout.getPlayBottom().addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                System.out.println("play");
-                if (selectedKid != null) {
-                    actions.playWith(selectedKid, player);
-                    refreshKidsStats(selectedKid);
-                }
-            }
-        });
     }
 
     private void refreshKidsStats(Kid selectedKid) {
@@ -190,20 +157,16 @@ public class PlayScreen extends ScreenAdapter {
                 if (kidsHolders[i][j].kid == null) {
                     float frameImageX = kidsHolders[i][j].getX();
                     float frameImageY = kidsHolders[i][j].getY();
-                    System.out.println("Kid born at " + frameImageX + " " + frameImageY);
+
                     Kid newKid = new Kid(frameImageX, frameImageY);
                     kidsHolders[i][j].setKid(newKid);
                     kids.add(newKid);
-
                     kidBorn = true; // Set the flag to true to exit the loops
-
                     newKid.addListener(new ClickListener() {
                         @Override
                         public void clicked(InputEvent event, float x, float y) {
-                            System.out.println("selected");
-                            selectedKid = (Kid) event.getListenerActor();
-                            refreshKidsStats(selectedKid);
-
+                        selectedKid = (Kid) event.getListenerActor();
+                        refreshKidsStats(selectedKid);
                         }
 
                     });
