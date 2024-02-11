@@ -18,8 +18,10 @@ public class Kid extends Actor {
 
     public int higiene = 100;
     public  int energy = 100;
+    public int fitness = 50;
     public  int social = 50;
     public  int education = 50;
+    public int intelligence = 50;
 
     public String textureName;
     public Texture kidTexture;

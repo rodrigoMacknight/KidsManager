@@ -27,12 +27,14 @@ public class KidsManagerLayout extends ScreenAdapter {
     public ImageButton socializeButton;
     private boolean isActionMenuActive = true;
     private boolean isHireMenuActive = false;
+    public ImageButton exerciseButton;
+    public ImageButton studyButton;
     private  Label timeLabel;
     BitmapFont font12;
     BitmapFont font10;
-    private Label salary;
-    private Label kidsBalance;
-    private Label kidsIncome;
+    private  Label salary;
+    private  Label kidsBalance;
+    private  Label kidsIncome;
     private Label playerBalance;
     private final Label.LabelStyle myLabelStyle;
     private final Label.LabelStyle myLabelStyle2;
@@ -269,7 +271,7 @@ public class KidsManagerLayout extends ScreenAdapter {
     public void buildActionMenu(Table table) {
         TextureRegionDrawable grayTexture = getColorPixel(Color.GRAY);
         TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
-        textButtonStyle.font = font12;
+        textButtonStyle.font = font16;
         textButtonStyle.up = grayTexture;
 
         bathButton = buildActionButton("buttons/bathBtn.png" );

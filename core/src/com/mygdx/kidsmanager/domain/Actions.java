@@ -92,5 +92,25 @@ public class Actions {
             }
         });
 
+        kidsManagerLayout.exerciseButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (selectedKid != null) {
+                    selectedKid.energy -= 5;
+                    selectedKid.happiness += 2;
+                    selectedKid.fitness += 5;
+                }
+            }
+        });
+
+        kidsManagerLayout.studyButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (selectedKid != null) {
+                    selectedKid.energy -= 5;
+                    selectedKid.intelligence += 5;
+                }
+            }
+        });
     }
 }
