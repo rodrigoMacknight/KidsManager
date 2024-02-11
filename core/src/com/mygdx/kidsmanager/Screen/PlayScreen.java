@@ -155,11 +155,10 @@ public class PlayScreen extends ScreenAdapter {
 
     }
     private void randomBabyBorn() {
-        boolean kidBorn = false; // This flag will be set to true when a new Kid is born
-        System.out.println("randomBabyBorn called");
+        boolean kidBorn = false;
 
-        for (int i = 0; i < 3 && !kidBorn; i++) { // The loop will exit if kidBorn is true
-            for (int j = 0; j < 6 && !kidBorn; j++) { // The loop will exit if kidBorn is true
+        for (int i = 0; i < 3 && !kidBorn; i++) {
+            for (int j = 0; j < 6 && !kidBorn; j++) {
                 if (kidsHolders[i][j].kid == null) {
                     float frameImageX = kidsHolders[i][j].getX();
                     float frameImageY = kidsHolders[i][j].getY();
@@ -167,21 +166,29 @@ public class PlayScreen extends ScreenAdapter {
                     Kid newKid = new Kid(frameImageX, frameImageY);
                     kidsHolders[i][j].setKid(newKid);
                     kids.add(newKid);
-                    kidBorn = true; // Set the flag to true to exit the loops
+
+                    // Set the first kid as the selected kid
+                    if (selectedKid == null) {
+                        selectedKid = newKid;
+                        refreshKidsStats(selectedKid);
+                    }
+
+                    kidBorn = true;
                     newKid.addListener(new ClickListener() {
                         @Override
                         public void clicked(InputEvent event, float x, float y) {
-                        selectedKid = (Kid) event.getListenerActor();
-                        refreshKidsStats(selectedKid);
+                            selectedKid = (Kid) event.getListenerActor();
+                            refreshKidsStats(selectedKid);
                         }
-
                     });
+
                     stage.addActor(newKid);
                     break;
                 }
             }
         }
     }
+
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);

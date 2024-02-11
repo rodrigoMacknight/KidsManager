@@ -28,12 +28,12 @@ public class KidsManagerLayout extends ScreenAdapter {
     private boolean isActionMenuActive = true;
     private boolean isHireMenuActive = false;
     private  Label timeLabel;
-    BitmapFont font16;
+    BitmapFont font12;
     BitmapFont font10;
-    private final Label salary;
-    private final Label kidsBalance;
-    private final Label kidsIncome;
-    private final Label playerBalance;
+    private Label salary;
+    private Label kidsBalance;
+    private Label kidsIncome;
+    private Label playerBalance;
     private final Label.LabelStyle myLabelStyle;
     private final Label.LabelStyle myLabelStyle2;
     private final List<Label> statusCellLabels = new ArrayList<>();
@@ -41,16 +41,11 @@ public class KidsManagerLayout extends ScreenAdapter {
 
     public KidsManagerLayout(Stage stage) {
         // Create  bitmapFont
-        font16 = new BitmapFont(Gdx.files.internal("pressStart12.fnt"));
-        myLabelStyle = new Label.LabelStyle(font16, Color.WHITE);
+        font12 = new BitmapFont(Gdx.files.internal("pressStart12.fnt"));
+        myLabelStyle = new Label.LabelStyle(font12, Color.WHITE);
 
         font10 = new BitmapFont(Gdx.files.internal("pressStart10.fnt"));
         myLabelStyle2 = new Label.LabelStyle(font10, Color.WHITE);
-
-        salary = new Label("Salary: \n2000", myLabelStyle);
-        kidsBalance = new Label("Kids $: \n8000", myLabelStyle);
-        kidsIncome = new Label("Kids Income: \n4000", myLabelStyle);
-        playerBalance = new Label("Player $: \n0", myLabelStyle);
 
         this.stage = stage;
     }
@@ -65,7 +60,6 @@ public class KidsManagerLayout extends ScreenAdapter {
         Table leftTable = buildLeftTable();
         Table rightTable = buildRightTable();
 
-        rightTable.setWidth((Gdx.graphics.getWidth() * 3) / 12);
         mainTable.add(leftTable).left().expandY().fillY().width(leftTable.getWidth());
         mainTable.add(rightTable).right().expandY().fillY().width(rightTable.getWidth());
 
@@ -81,11 +75,11 @@ public class KidsManagerLayout extends ScreenAdapter {
         Table rightTable = new Table();
         rightTable.setName("menuTable");
         TextureRegionDrawable blue = getColorPixel(Color.BLUE);
+        rightTable.setBackground(blue);
+        rightTable.setWidth((Gdx.graphics.getWidth() * 3) / 12);
 
         Table menu;
         Table menuSelector = buildMenuSelector();
-
-        rightTable.setBackground(blue);
 
         if (isHireMenuActive) {
             menu = buildHiresMenu();
@@ -177,19 +171,22 @@ public class KidsManagerLayout extends ScreenAdapter {
     }
 
     public void buildTimeMenu(Table lowertable) {
+        buildGoldStatus();
         lowertable.top().left();
 
-        timeLabel = new Label("Time: 0", new Label.LabelStyle(font16, Color.WHITE));
+        timeLabel = new Label("Time: 0", new Label.LabelStyle(font12, Color.WHITE));
         timeLabel.setStyle(myLabelStyle);
+        Label multiplierText = new Label("Time multiplier", new Label.LabelStyle(font10, Color.WHITE));
+        multiplierText.setStyle(myLabelStyle2);
 
         lowertable.row().top().left();
         lowertable.add(playerBalance).fill().height((Gdx.graphics.getHeight() * 2) / 28).padTop(5).padLeft(10);
-        lowertable.add(timeLabel).fill().right();
+        lowertable.add(timeLabel).right().padTop(20).padRight(15);
         lowertable.row();
 
         // Multiplier buttonStyle
         TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
-        textButtonStyle.font = font16;
+        textButtonStyle.font = font12;
         textButtonStyle.up = getColorPixel(Color.GRAY); // Set the up drawable to the created drawable
 
         TextButton normalSpeed = new TextButton("1x", textButtonStyle);
@@ -211,7 +208,12 @@ public class KidsManagerLayout extends ScreenAdapter {
         multiplierTable.add(_4x).expandX().left().padRight(8);
         multiplierTable.add(_8x).expandX().left();
 
-        lowertable.add(multiplierTable).expandX().right().fill();
+        Table multiplierTable2 = new Table();
+        multiplierTable2.add(multiplierText).fill().right().bottom().padBottom(10);
+        multiplierTable2.row();
+        multiplierTable2.add(multiplierTable).fill().right();
+
+        lowertable.add(multiplierTable2).expandX().right().fill();
 
         normalSpeed.addListener(new ClickListener() {
             @Override
@@ -245,7 +247,12 @@ public class KidsManagerLayout extends ScreenAdapter {
             }
         });
     }
-
+    private  void buildGoldStatus() {
+        salary = new Label("Salary: \n2000", myLabelStyle2);
+        kidsBalance = new Label("Kids $: \n8000", myLabelStyle2);
+        kidsIncome = new Label("Kids Income: \n4000", myLabelStyle2);
+        playerBalance = new Label("Player $: \n0", myLabelStyle2);
+    }
     private static TextureRegionDrawable getColorPixel(Color blue) {
         Pixmap bgPixmap = new Pixmap(1, 1, Pixmap.Format.RGB565);
         bgPixmap.setColor(blue);
@@ -257,15 +264,12 @@ public class KidsManagerLayout extends ScreenAdapter {
         menuTable.clearChildren();
 
         Table updatedRightTable = buildRightTable();
-        menuTable.add(updatedRightTable);
-
-        stage.act(Gdx.graphics.getDeltaTime());
-        stage.draw();
+        menuTable.add(updatedRightTable).width(updatedRightTable.getWidth());
     }
     public void buildActionMenu(Table table) {
         TextureRegionDrawable grayTexture = getColorPixel(Color.GRAY);
         TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
-        textButtonStyle.font = font16;
+        textButtonStyle.font = font12;
         textButtonStyle.up = grayTexture;
 
         bathButton = buildActionButton("buttons/bathBtn.png" );
@@ -318,16 +322,16 @@ public class KidsManagerLayout extends ScreenAdapter {
         for (int i = 0; i < 11; i++) {
             Label newLabel = new Label("cell" + i, myLabelStyle2);
             statusCellLabels.add(newLabel);
-            table.add(newLabel).expand().fill().padLeft(20).padBottom(20);
+            table.add(newLabel).expand().fill().padLeft(20).padBottom(10).padTop(10);
             if (i != 0) { // If it's not the first row
                 // Add two more statusCellLabels to the row
                 Label newLabel1 = new Label("cell" + (++i), myLabelStyle2);
                 statusCellLabels.add(newLabel1);
-                table.add(newLabel1).expand().fill().padLeft(20).padBottom(20);
+                table.add(newLabel1).expand().fill().padLeft(20).padBottom(10).padTop(10);
 
                 Label newLabel2 = new Label("cell" + (++i), myLabelStyle2);
                 statusCellLabels.add(newLabel2);
-                table.add(newLabel2).expand().fill().padLeft(20).padBottom(20);
+                table.add(newLabel2).expand().fill().padLeft(20).padBottom(10).padTop(10);
             }
             table.row();
         }
@@ -337,7 +341,7 @@ public class KidsManagerLayout extends ScreenAdapter {
     private void buildMenuSelectorButtons(Table table) {
         TextureRegionDrawable grayTexture = getColorPixel(Color.GRAY);
         TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
-        textButtonStyle.font = font16;
+        textButtonStyle.font = font12;
         textButtonStyle.up = grayTexture;
 
         TextButton button1 = new TextButton("Actions", textButtonStyle);
