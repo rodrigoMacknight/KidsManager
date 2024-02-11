@@ -77,8 +77,8 @@ public class KidsManagerLayout extends ScreenAdapter {
     private Table buildRightTable() {
         Table rightTable = new Table();
         rightTable.setName("menuTable");
-        TextureRegionDrawable blue = getColorPixel(Color.BLUE);
-        rightTable.setBackground(blue);
+//        TextureRegionDrawable blue = getColorPixel(Color.BLUE);
+//        rightTable.setBackground(blue);
         rightTable.setWidth((Gdx.graphics.getWidth() * 3) / 12);
 
         Table menu;
@@ -98,9 +98,10 @@ public class KidsManagerLayout extends ScreenAdapter {
     }
 
     private Table buildLeftTable() {
-        TextureRegionDrawable green = getColorPixel(Color.GREEN);
         Table leftTable = new Table();
-        leftTable.setBackground(green);
+//        TextureRegionDrawable green = getColorPixel(Color.GREEN);
+//        leftTable.setBackground(green);
+
         leftTable.setWidth((Gdx.graphics. getWidth() * 9) / 12);
 
         Table kidsPlace = buildKidsPlace();
@@ -114,15 +115,15 @@ public class KidsManagerLayout extends ScreenAdapter {
     }
     private Table buildKidsPlace() {
         Table kidsPlaceTable = new Table();
-        TextureRegionDrawable orange = getColorPixel(Color.ORANGE);
-        kidsPlaceTable.setBackground(orange);
+//        TextureRegionDrawable orange = getColorPixel(Color.ORANGE);
+//        kidsPlaceTable.setBackground(orange);
         return kidsPlaceTable;
     }
 
     private Table buildLowerMenu(Table leftTable) {
         Table lowerMenuTable = new Table();
-        TextureRegionDrawable purple = getColorPixel(Color.PURPLE);
-        lowerMenuTable.setBackground(purple);
+//        TextureRegionDrawable purple = getColorPixel(Color.PURPLE);
+//        lowerMenuTable.setBackground(purple);
 
         Table speedMenu = buildSpeedMenu();
         Table statsMenu = buildStatsMenu();
@@ -134,40 +135,40 @@ public class KidsManagerLayout extends ScreenAdapter {
     }
     private Table buildActionsMenu() {
         Table menuTable = new Table();
-        TextureRegionDrawable red = getColorPixel(Color.RED);
-        menuTable.setBackground(red);
+//        TextureRegionDrawable red = getColorPixel(Color.RED);
+//        menuTable.setBackground(red);
         buildActionMenu(menuTable);
         return menuTable;
     }
 
     private Table buildHiresMenu() {
         Table menuTable = new Table();
-        TextureRegionDrawable red = getColorPixel(Color.RED);
-        menuTable.setBackground(red);
+//        TextureRegionDrawable red = getColorPixel(Color.RED);
+//        menuTable.setBackground(red);
         buildHireMenu(menuTable);
         return menuTable;
     }
 
     private Table buildMenuSelector() {
         Table menuSelectorTable = new Table();
-        TextureRegionDrawable yellow = getColorPixel(Color.YELLOW);
-        menuSelectorTable.setBackground(yellow);
+//        TextureRegionDrawable yellow = getColorPixel(Color.YELLOW);
+//        menuSelectorTable.setBackground(yellow);
         buildMenuSelectorButtons(menuSelectorTable);
         return menuSelectorTable;
     }
 
     private Table buildStatsMenu() {
         Table mainMenuTable = new Table();
-        TextureRegionDrawable white = getColorPixel(Color.WHITE);
-        mainMenuTable.setBackground(white);
+//        TextureRegionDrawable white = getColorPixel(Color.WHITE);
+//        mainMenuTable.setBackground(white);
         buildStatus(mainMenuTable);
         return mainMenuTable;
     }
 
     private Table buildSpeedMenu() {
         Table speedMenuTable = new Table();
-        TextureRegionDrawable cyan = getColorPixel(Color.CYAN);
-        speedMenuTable.setBackground(cyan);
+//        TextureRegionDrawable cyan = getColorPixel(Color.CYAN);
+//        speedMenuTable.setBackground(cyan);
 
         buildTimeMenu(speedMenuTable);
         return speedMenuTable;

@@ -16,7 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.*;
 
 public class MainMenuScreen extends ScreenAdapter {
-	private static final float WORLD_WIDTH = 1600f;
+	private static final float WORLD_WIDTH = 1280f;
 	private static final float WORLD_HEIGHT = 720f;
 	private Game game;
 	private SpriteBatch batch;

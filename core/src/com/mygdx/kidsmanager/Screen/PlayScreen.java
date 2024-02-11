@@ -46,7 +46,7 @@ public class PlayScreen extends ScreenAdapter {
         // Initialize all dependencies
         batch = new SpriteBatch();
         Camera camera = new OrthographicCamera();
-        Viewport viewport = new FitViewport(1200f, 720f);
+        Viewport viewport = new FitViewport(1280f, 720f);
         actions = new Actions();
         player = new Player();
         viewport.apply();
@@ -59,8 +59,6 @@ public class PlayScreen extends ScreenAdapter {
         Table mainTable = kidsManagerLayout.buildMainTable();
 
         stage.addActor(mainTable);
-
-        buildFrames();
         currentDate = LocalDate.of(2000, 1, 1);
 
         Actions actions = new Actions();
@@ -68,6 +66,7 @@ public class PlayScreen extends ScreenAdapter {
 
         background = new Texture(Gdx.files.internal("room.png"));
         this.kids = new ArrayList<>();
+        buildFrames();
     }
 
     private void buildFrames() {
@@ -83,15 +82,15 @@ public class PlayScreen extends ScreenAdapter {
 
                 float x = j * (frameWidth + padding) + xoffset;
                 float y = Gdx.graphics.getHeight() - ((i + 1) * (frameHeight + padding)) + yoffset;
-                KidsHolder kidsHolder = new KidsHolder(frameTexture,x,y);
+
+                KidsHolder kidsHolder = new KidsHolder(frameTexture, x, y);
+                kidsHolder.setKid(null);
                 kidsHolders[i][j] = kidsHolder;
 
                 stage.addActor(kidsHolder);
             }
         }
     }
-
-
 
     @Override
     public void render(float delta) {
@@ -113,7 +112,6 @@ public class PlayScreen extends ScreenAdapter {
         if (selectedKid != null) {
             refreshKidsStats(selectedKid);
         }
-
 
         batch.begin();
         batch.draw(background, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());

@@ -114,6 +114,6 @@ public class Kid extends Actor {
         this.energy = 0;
         this.social = 0;
         this.education = 0;
-        this.kidTexture = new Texture(Gdx.files.internal("deadKids/deathKid.png"));
+        this.kidTexture = new Texture(Gdx.files.internal("deadKids/grave.png"));
     }
 }
