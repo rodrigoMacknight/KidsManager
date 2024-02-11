@@ -26,20 +26,26 @@ public class KidsManagerLayout extends ScreenAdapter {
     public ImageButton sleepBottom;
     public ImageButton socializeBottom;
     private  Label timeLabel;
-    BitmapFont font;
+
+    BitmapFont font16;
+    BitmapFont font10;
+   // private final Label totalMoney;
     private final Label salary;
     private final Label kidsBalance;
     private final Label kidsIncome;
     private final Label playerBalance;
     private final Label.LabelStyle myLabelStyle;
+    private final Label.LabelStyle myLabelStyle2;
     private final List<Label> statusCellLabels = new ArrayList<>();
     Table leftTable;
 
     public KidsManagerLayout(Stage stage) {
-        // Initialize all the dependencies
+        // Create  bitmapFont
+        font16 = new BitmapFont(Gdx.files.internal("pressStart12.fnt"));
+        myLabelStyle = new Label.LabelStyle(font16, Color.WHITE);
 
-        font = new BitmapFont(Gdx.files.internal("kids.fnt"));
-        myLabelStyle = new Label.LabelStyle(font, Color.WHITE);
+        font10 = new BitmapFont(Gdx.files.internal("pressStart10.fnt"));
+        myLabelStyle2 = new Label.LabelStyle(font10, Color.WHITE);
 
         salary = new Label("Salary: 2000", myLabelStyle);
         kidsBalance = new Label("Kids $: 8000", myLabelStyle);
@@ -53,8 +59,13 @@ public class KidsManagerLayout extends ScreenAdapter {
         // Create the main table
         Table mainTable = new Table();
         mainTable.setFillParent(true);
+        mainTable.setHeight(Gdx.graphics.getHeight());
+        mainTable.setWidth(Gdx.graphics.getWidth());
 
-        leftTable = buildLeftTable();
+        System.out.println("mainTable height: " + mainTable.getHeight());
+        System.out.println("mainTable width: " + mainTable.getWidth());
+
+        Table leftTable = buildLeftTable();
         Table rightTable = buildRightTable();
 
         rightTable.setWidth((Gdx.graphics.getWidth() * 3) / 12);
@@ -98,12 +109,12 @@ public class KidsManagerLayout extends ScreenAdapter {
 
     private Table buildLeftTable() {
         TextureRegionDrawable green = getColorPixel(Color.GREEN);
-        leftTable = new Table();
+        Table leftTable = new Table();
         leftTable.setBackground(green);
         leftTable.setWidth((Gdx.graphics. getWidth() * 9) / 12);
 
         Table kidsPlace = buildKidsPlace();
-        Table lowerMenu = buildLowerMenu();
+        Table lowerMenu = buildLowerMenu(leftTable);
 
         leftTable.add(kidsPlace).expand().fill().height((Gdx.graphics.getHeight() * 14) / 20);
         leftTable.row();
@@ -132,16 +143,24 @@ public class KidsManagerLayout extends ScreenAdapter {
     }
 
     public void buildTimeMenu(Table lowertable) {
-        lowertable.debugTable();
-        // Create a TextButtonStyle
-        timeLabel = new Label("Time: 0", new Label.LabelStyle(font, Color.WHITE));
+//        lowertable.debugTable();
+
+        lowertable.top().left();
+
+
+        // Time label
+        timeLabel = new Label("Time: 0", new Label.LabelStyle(font16, Color.WHITE));
         timeLabel.setStyle(myLabelStyle);
-        lowertable.add(timeLabel).expandX().top();
+
+        // First row for playerBalance and timeLabel
+        lowertable.row().top().left();
+        lowertable.add(playerBalance).pad(2).top().left();
+        lowertable.add(timeLabel).expandX().top().left();
         lowertable.row();
 
-        // Create a TextButtonStyle
+        // Multiplier buttonStyle
         TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
-        textButtonStyle.font = font;
+        textButtonStyle.font = font16;
         textButtonStyle.up = getColorPixel(Color.GRAY);; // Set the up drawable to the created drawable
 
         // Create a TextButton
@@ -150,10 +169,6 @@ public class KidsManagerLayout extends ScreenAdapter {
         TextButton _4x = new TextButton("4x", textButtonStyle);
         TextButton _8x = new TextButton("8x", textButtonStyle);
 
-        lowertable.add(normalSpeed).top().center();
-        lowertable.add(_2x).top().left();
-        lowertable.add(_4x).top().left();
-        lowertable.add(_8x).top().left();
 
         lowertable.row();
         lowertable.add(kidsBalance).pad(2);
@@ -162,7 +177,11 @@ public class KidsManagerLayout extends ScreenAdapter {
         lowertable.row();
         lowertable.add(salary).pad(2);
         lowertable.row();
-        lowertable.add(playerBalance).pad(2);
+
+        lowertable.add(normalSpeed).bottom();
+        lowertable.add(_2x).bottom();
+        lowertable.add(_4x).bottom();
+        lowertable.add(_8x).bottom();
 
         normalSpeed.addListener(new ClickListener() {
             @Override
@@ -204,19 +223,23 @@ public class KidsManagerLayout extends ScreenAdapter {
         return kidsPlaceTable;
     }
 
-    private Table buildLowerMenu() {
+    private Table buildLowerMenu(Table leftTable) {
         Table lowerMenuTable = new Table();
         TextureRegionDrawable purple = getColorPixel(Color.PURPLE);
         lowerMenuTable.setBackground(purple);
 
         Table speedMenu = buildSpeedMenu();
         Table statsMenu = buildStatsMenu();
+
+        System.out.println("speedMenuTable width: " + speedMenu.getWidth());
+        System.out.println("statsMenuTable width: " + statsMenu.getWidth());
         System.out.println("leftTable.getWidth() " + leftTable.getWidth());
         //speedMenu.setFillParent(true);
         //3 of 12 is the right table
 
         lowerMenuTable.add(statsMenu).left().expandY().fillY().width((leftTable.getWidth() * 8) / 12);
         lowerMenuTable.add(speedMenu).right().expandY().fillY().width((leftTable.getWidth() * 4) / 12);
+
         return lowerMenuTable;
     }
 
@@ -229,8 +252,7 @@ public class KidsManagerLayout extends ScreenAdapter {
     public void buildActionButtons(Table table) {
         TextureRegionDrawable grayTexture = getColorPixel(Color.GRAY);
         TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
-
-        textButtonStyle.font = font;
+        textButtonStyle.font = font16;
         textButtonStyle.up = grayTexture;
 
         bathBottom = buildButton("buttons/bathBtn.png" );
@@ -292,25 +314,25 @@ public class KidsManagerLayout extends ScreenAdapter {
         return button1;
     }
 
-    private void buildStatus(Table table){
+    private void buildStatus(Table table) {
         for (int i = 0; i < 11; i++) {
-            table.row();
-            Label newLabel = new Label("cell" + i, new Label.LabelStyle(new BitmapFont(), Color.BLACK));
+            Label newLabel = new Label("cell" + i, myLabelStyle2);
             statusCellLabels.add(newLabel);
             table.add(newLabel).expand().fill().pad(10);
             if (i != 0) { // If it's not the first row
                 // Add two more statusCellLabels to the row
-                Label newLabel1 = new Label("cell" + (++i), new Label.LabelStyle(new BitmapFont(), Color.BLACK));
+                Label newLabel1 = new Label("cell" + (++i), myLabelStyle2);
                 statusCellLabels.add(newLabel1);
                 table.add(newLabel1).expand().fill().pad(10);
-                Label newLabel2 = new Label("cell" + (++i), new Label.LabelStyle(new BitmapFont(), Color.BLACK));
+                Label newLabel2 = new Label("cell" + (++i), myLabelStyle2);
                 statusCellLabels.add(newLabel2);
                 table.add(newLabel2).expand().fill().pad(10);
-
             }
+            table.row();
         }
         System.out.println("statusCellLabels" + statusCellLabels.size());
     }
+
     public ImageButton getBathBottom() {
         return bathBottom;
     }
@@ -329,7 +351,7 @@ public class KidsManagerLayout extends ScreenAdapter {
         statusCellLabels.get(2).setText("Hunger: " + selectedKid.hunger);
         statusCellLabels.get(3).setText("Happiness: " + selectedKid.happiness);
         statusCellLabels.get(4).setText("Health: " + selectedKid.health);
-        statusCellLabels.get(5).setText("Hygiene: " + selectedKid.higiene);
+        statusCellLabels.get(5).setText("Higiene: " + selectedKid.higiene);
         statusCellLabels.get(6).setText("Energy: " + selectedKid.energy);
         statusCellLabels.get(7).setText("Social: " + selectedKid.social);
         statusCellLabels.get(8).setText("Education: " + selectedKid.education);
