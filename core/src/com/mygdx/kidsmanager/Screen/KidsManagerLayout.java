@@ -271,7 +271,7 @@ public class KidsManagerLayout extends ScreenAdapter {
     public void buildActionMenu(Table table) {
         TextureRegionDrawable grayTexture = getColorPixel(Color.GRAY);
         TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
-        textButtonStyle.font = font16;
+        textButtonStyle.font = font12;
         textButtonStyle.up = grayTexture;
 
         bathButton = buildActionButton("buttons/bathBtn.png" );
@@ -283,14 +283,8 @@ public class KidsManagerLayout extends ScreenAdapter {
         sleepButton = buildActionButton("buttons/napBtn.png");
 
         socializeButton = buildActionButton("buttons/socializeBtn.png");
-
-        TextButton button8 = new TextButton("Btn 8", textButtonStyle);
-        TextButton button9 = new TextButton("Btn 9", textButtonStyle);
-
-        float buttonSize = 75f;
-
-        button8.setSize(buttonSize, buttonSize);
-        button9.setSize(buttonSize, buttonSize);
+        exerciseButton = buildActionButton("buttons/exerciseBtn.png");
+        studyButton = buildActionButton("buttons/studyBtn.png");
 
         table.row();
         table.add(bathButton).expand().top().center().padTop(5);
@@ -304,8 +298,8 @@ public class KidsManagerLayout extends ScreenAdapter {
 
         table.row();
         table.add(socializeButton).expand().top().center();
-        table.add(button8).expand().top().center();
-        table.add(button9).expand().top().center();
+        table.add(exerciseButton).expand().top().center();
+        table.add(studyButton).expand().top().center();
     }
 
     private ImageButton buildActionButton(String path) {
