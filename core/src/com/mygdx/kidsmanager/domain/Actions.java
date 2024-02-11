@@ -19,6 +19,7 @@ public class Actions {
             selectedKid.hunger = 0;
         }
         player.kidsBalance -= 20;
+        System.out.println("Kids balance: " + player.kidsBalance);
     }
 
     public void playWith(Kid selectedKid) {

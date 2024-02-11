@@ -13,6 +13,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.mygdx.kidsmanager.domain.Kid;
+import com.mygdx.kidsmanager.domain.Player;
 
 import java.util.ArrayList;
 import java.util.List;
@@ -249,11 +250,18 @@ public class KidsManagerLayout extends ScreenAdapter {
             }
         });
     }
-    private  void buildGoldStatus() {
-        salary = new Label("Salary: \n2000", myLabelStyle2);
-        kidsBalance = new Label("Kids $: \n8000", myLabelStyle2);
-        kidsIncome = new Label("Kids Income: \n4000", myLabelStyle2);
-        playerBalance = new Label("Player $: \n0", myLabelStyle2);
+    public void buildGoldStatus() {
+        salary = new Label("Salary: \n" + PlayScreen.player.salary, myLabelStyle2);
+        kidsBalance = new Label("Kids $: \n" + PlayScreen.player.kidsBalance, myLabelStyle2);
+        kidsIncome = new Label("Kids Income: \n" + PlayScreen.player.kidsSalary, myLabelStyle2);
+        playerBalance = new Label("Player $: \n" + PlayScreen.player.balance, myLabelStyle2);
+    }
+
+    public void updateGoldStatus(Player player) {
+        salary.setText("Salary: \n" + player.salary);
+        kidsBalance.setText("Kids $: \n" + player.kidsBalance);
+        kidsIncome.setText("Kids Income: \n" + player.kidsSalary);
+        playerBalance.setText("Player $: \n" + player.balance);
     }
     private static TextureRegionDrawable getColorPixel(Color blue) {
         Pixmap bgPixmap = new Pixmap(1, 1, Pixmap.Format.RGB565);

@@ -108,7 +108,12 @@ public class PlayScreen extends ScreenAdapter {
 
         // Update the Label and money
         kidsManagerLayout.setDate(currentDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
-        kidsManagerLayout.setTotalValue(String.valueOf("Kids $: \n8000" + player.balance));
+        kidsManagerLayout.updateGoldStatus(player);
+
+        if (selectedKid != null) {
+            refreshKidsStats(selectedKid);
+        }
+
 
         batch.begin();
         batch.draw(background, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -132,6 +137,9 @@ public class PlayScreen extends ScreenAdapter {
                }
 
            }
+
+           player.kidsBalance += player.kidsSalary;
+           player.balance += player.salary;
         }
     }
 
@@ -144,15 +152,11 @@ public class PlayScreen extends ScreenAdapter {
             kid.passDay();
         }
 
-        if (selectedKid != null) {
-            refreshKidsStats(selectedKid);
-        }
 
     }
 
     private void refreshKidsStats(Kid selectedKid) {
         kidsManagerLayout.refreshKidsStats(selectedKid);
-
     }
     private void randomBabyBorn() {
         boolean kidBorn = false;

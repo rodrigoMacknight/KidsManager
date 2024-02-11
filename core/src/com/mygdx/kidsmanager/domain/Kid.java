@@ -93,11 +93,11 @@ public class Kid extends Actor {
 
         if (this.hunger > 80) {
             this.happiness -= 5;
-            this.health -= 5;
+            this.health -= 3;
         }
         if (this.higiene < 20) {
             this.happiness -= 5;
-            this.health -= 5;
+            this.health -= 1;
         }
 
         if (this.health <= 0) {
