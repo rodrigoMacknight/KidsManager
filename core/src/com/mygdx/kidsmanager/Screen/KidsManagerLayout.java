@@ -18,14 +18,15 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class KidsManagerLayout extends ScreenAdapter {
-    private ImageButton bathBottom;
+    public ImageButton bathBottom;
     public ImageButton foodBottom;
     public ImageButton playBottom;
-
+    public ImageButton diapersBottom;
+    public ImageButton medicBottom;
+    public ImageButton sleepBottom;
+    public ImageButton socializeBottom;
     private  Label timeLabel;
-
     BitmapFont font;
-   // private final Label totalMoney;
     private final Label salary;
     private final Label kidsBalance;
     private final Label kidsIncome;
@@ -33,10 +34,6 @@ public class KidsManagerLayout extends ScreenAdapter {
     private final Label.LabelStyle myLabelStyle;
     private final List<Label> statusCellLabels = new ArrayList<>();
     Table leftTable;
-    private ImageButton diapersBottom;
-    private ImageButton medicBottom;
-    private ImageButton napBottom;
-    private ImageButton socializeBottom;
 
     public KidsManagerLayout(Stage stage) {
         // Initialize all the dependencies
@@ -230,8 +227,9 @@ public class KidsManagerLayout extends ScreenAdapter {
         return new TextureRegionDrawable(new TextureRegion(new Texture(bgPixmap)));
     }
     public void buildActionButtons(Table table) {
-        TextureRegionDrawable grayTexture =getColorPixel(Color.GRAY);
+        TextureRegionDrawable grayTexture = getColorPixel(Color.GRAY);
         TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
+
         textButtonStyle.font = font;
         textButtonStyle.up = grayTexture;
 
@@ -241,7 +239,7 @@ public class KidsManagerLayout extends ScreenAdapter {
 
         diapersBottom = buildButton("buttons/diapersBtn.png");
         medicBottom = buildButton("buttons/medicBtn.png");
-        napBottom = buildButton("buttons/napBtn.png");
+        sleepBottom = buildButton("buttons/napBtn.png");
 
         socializeBottom = buildButton("buttons/socializeBtn.png");
 
@@ -264,7 +262,7 @@ public class KidsManagerLayout extends ScreenAdapter {
         table.row().padTop(2);
         table.add(diapersBottom).expand().top().center().padLeft(0);
         table.add(medicBottom).expand().top().center().padLeft(0);
-        table.add(napBottom).expand().top().center().padLeft(0);
+        table.add(sleepBottom).expand().top().center().padLeft(0);
 
         table.row().padTop(2);
         table.add(socializeBottom).expand().top().center().padLeft(0);
@@ -331,7 +329,7 @@ public class KidsManagerLayout extends ScreenAdapter {
         statusCellLabels.get(2).setText("Hunger: " + selectedKid.hunger);
         statusCellLabels.get(3).setText("Happiness: " + selectedKid.happiness);
         statusCellLabels.get(4).setText("Health: " + selectedKid.health);
-        statusCellLabels.get(5).setText("Higiene: " + selectedKid.higiene);
+        statusCellLabels.get(5).setText("Hygiene: " + selectedKid.higiene);
         statusCellLabels.get(6).setText("Energy: " + selectedKid.energy);
         statusCellLabels.get(7).setText("Social: " + selectedKid.social);
         statusCellLabels.get(8).setText("Education: " + selectedKid.education);

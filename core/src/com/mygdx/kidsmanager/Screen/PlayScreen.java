@@ -38,8 +38,8 @@ public class PlayScreen extends ScreenAdapter {
     private LocalDate currentDate;
 
     public static float speedMultiplier = 1;
-    private Kid selectedKid;
-    public Player player;
+    public static Kid selectedKid;
+    public static Player player;
 
     public PlayScreen() {
 
@@ -63,9 +63,11 @@ public class PlayScreen extends ScreenAdapter {
         buildFrames();
         currentDate = LocalDate.of(2000, 1, 1);
 
+        Actions actions = new Actions();
+        actions.addActions(kidsManagerLayout);
+
         background = new Texture(Gdx.files.internal("room.png"));
         this.kids = new ArrayList<>();
-        //setupActionButtons();
     }
 
     private void buildFrames() {
@@ -141,6 +143,7 @@ public class PlayScreen extends ScreenAdapter {
         for (Kid kid: kids) {
             kid.passDay();
         }
+
         if (selectedKid != null) {
             refreshKidsStats(selectedKid);
         }

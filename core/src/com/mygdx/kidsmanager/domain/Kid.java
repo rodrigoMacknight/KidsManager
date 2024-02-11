@@ -81,8 +81,9 @@ public class Kid extends Actor {
     }
 
     public void passDay() {
-        this.hunger += 2;
-        this.happiness -= 1;
+        System.out.println("Passing day");
+        this.hunger += 1;
+        //this.happiness -= 1;
         this.higiene -= 2;
         this.energy -= 2;
         this.social -= 2;
@@ -90,12 +91,27 @@ public class Kid extends Actor {
 
         if (this.hunger > 80) {
             this.happiness -= 5;
-            this.health = -5;
+            this.health -= 5;
         }
         if (this.higiene < 20) {
             this.happiness -= 5;
             this.health -= 5;
         }
 
+        if (this.health <= 0) {
+            killKid();
+        }
+
+    }
+
+    private void killKid() {
+        this.health = 0;
+        this.happiness = 0;
+        this.hunger = 0;
+        this.higiene = 0;
+        this.energy = 0;
+        this.social = 0;
+        this.education = 0;
+        this.kidTexture = new Texture(Gdx.files.internal("deadKids/deathKid.png"));
     }
 }
