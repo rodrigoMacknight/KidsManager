@@ -81,7 +81,7 @@ public class Kid extends Actor {
     }
 
     public void passDay() {
-        System.out.println("Passing day");
+//        System.out.println("Passing day");
         this.hunger += 1;
         //this.happiness -= 1;
         this.higiene -= 2;

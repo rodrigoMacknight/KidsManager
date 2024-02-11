@@ -12,14 +12,15 @@ public class Actions {
     public void takeBath(Kid selectedKid) {
         selectedKid.higiene = 100;
     }
+
     public void giveFood(Kid selectedKid, Player player) {
         selectedKid.hunger -= 20;
         if (selectedKid.hunger < 0) {
             selectedKid.hunger = 0;
         }
         player.kidsBalance -= 20;
-        System.out.println("$-200");
     }
+
     public void playWith(Kid selectedKid) {
         selectedKid.happiness += 20;
         if (selectedKid.happiness > 100) {
@@ -28,7 +29,7 @@ public class Actions {
     }
 
     public void addActions(KidsManagerLayout kidsManagerLayout) {
-        kidsManagerLayout.bathBottom.addListener(new ClickListener() {
+        kidsManagerLayout.bathButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null) {
@@ -37,7 +38,7 @@ public class Actions {
             }
         });
 
-        kidsManagerLayout.foodBottom.addListener(new ClickListener() {
+        kidsManagerLayout.foodButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null) {
@@ -46,7 +47,7 @@ public class Actions {
             }
         });
 
-        kidsManagerLayout.playBottom.addListener(new ClickListener() {
+        kidsManagerLayout.playButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null) {
@@ -55,7 +56,7 @@ public class Actions {
             }
         });
 
-        kidsManagerLayout.diapersBottom.addListener(new ClickListener() {
+        kidsManagerLayout.diapersButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null) {
@@ -64,7 +65,7 @@ public class Actions {
             }
         });
 
-        kidsManagerLayout.medicBottom.addListener(new ClickListener() {
+        kidsManagerLayout.medicButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null) {
@@ -73,7 +74,7 @@ public class Actions {
             }
         });
 
-        kidsManagerLayout.sleepBottom.addListener(new ClickListener() {
+        kidsManagerLayout.sleepButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null) {
@@ -82,7 +83,7 @@ public class Actions {
             }
         });
 
-        kidsManagerLayout.socializeBottom.addListener(new ClickListener() {
+        kidsManagerLayout.socializeButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null) {
@@ -90,8 +91,6 @@ public class Actions {
                 }
             }
         });
-
-
 
     }
 }

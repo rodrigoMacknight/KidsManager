@@ -18,18 +18,18 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class KidsManagerLayout extends ScreenAdapter {
-    public ImageButton bathBottom;
-    public ImageButton foodBottom;
-    public ImageButton playBottom;
-    public ImageButton diapersBottom;
-    public ImageButton medicBottom;
-    public ImageButton sleepBottom;
-    public ImageButton socializeBottom;
+    public ImageButton bathButton;
+    public ImageButton foodButton;
+    public ImageButton playButton;
+    public ImageButton diapersButton;
+    public ImageButton medicButton;
+    public ImageButton sleepButton;
+    public ImageButton socializeButton;
+    private boolean isActionMenuActive = true;
+    private boolean isHireMenuActive = false;
     private  Label timeLabel;
-
     BitmapFont font16;
     BitmapFont font10;
-   // private final Label totalMoney;
     private final Label salary;
     private final Label kidsBalance;
     private final Label kidsIncome;
@@ -37,7 +37,7 @@ public class KidsManagerLayout extends ScreenAdapter {
     private final Label.LabelStyle myLabelStyle;
     private final Label.LabelStyle myLabelStyle2;
     private final List<Label> statusCellLabels = new ArrayList<>();
-    Table leftTable;
+    private Stage stage;
 
     public KidsManagerLayout(Stage stage) {
         // Create  bitmapFont
@@ -47,13 +47,13 @@ public class KidsManagerLayout extends ScreenAdapter {
         font10 = new BitmapFont(Gdx.files.internal("pressStart10.fnt"));
         myLabelStyle2 = new Label.LabelStyle(font10, Color.WHITE);
 
-        salary = new Label("Salary: 2000", myLabelStyle);
-        kidsBalance = new Label("Kids $: 8000", myLabelStyle);
-        kidsIncome = new Label("Kids Income: 4000", myLabelStyle);
-        playerBalance = new Label("Player $: 0", myLabelStyle);
+        salary = new Label("Salary: \n2000", myLabelStyle);
+        kidsBalance = new Label("Kids $: \n8000", myLabelStyle);
+        kidsIncome = new Label("Kids Income: \n4000", myLabelStyle);
+        playerBalance = new Label("Player $: \n0", myLabelStyle);
 
+        this.stage = stage;
     }
-
 
     public Table buildMainTable() {
         // Create the main table
@@ -62,9 +62,6 @@ public class KidsManagerLayout extends ScreenAdapter {
         mainTable.setHeight(Gdx.graphics.getHeight());
         mainTable.setWidth(Gdx.graphics.getWidth());
 
-        System.out.println("mainTable height: " + mainTable.getHeight());
-        System.out.println("mainTable width: " + mainTable.getWidth());
-
         Table leftTable = buildLeftTable();
         Table rightTable = buildRightTable();
 
@@ -72,39 +69,35 @@ public class KidsManagerLayout extends ScreenAdapter {
         mainTable.add(leftTable).left().expandY().fillY().width(leftTable.getWidth());
         mainTable.add(rightTable).right().expandY().fillY().width(rightTable.getWidth());
 
+        System.out.println("leftTable width: " + leftTable.getWidth());
+        System.out.println("rightTable width: " + rightTable.getWidth());
+        System.out.println("mainTable width: " + mainTable.getWidth());
+
         return mainTable;
     }
 
 
     private Table buildRightTable() {
         Table rightTable = new Table();
+        rightTable.setName("menuTable");
         TextureRegionDrawable blue = getColorPixel(Color.BLUE);
 
-        Table menu = buildActionsMenu();
+        Table menu;
         Table menuSelector = buildMenuSelector();
 
         rightTable.setBackground(blue);
 
-        rightTable.add(menu).expandX().fillX().height((Gdx.graphics.getHeight() * 15) / 20);
+        if (isHireMenuActive) {
+            menu = buildHiresMenu();
+            rightTable.add(menu).expandX().fillX().height((Gdx.graphics.getHeight() * 15) / 20);
+        } else if (isActionMenuActive) {
+            menu = buildActionsMenu();
+            rightTable.add(menu).expandX().fillX().height((Gdx.graphics.getHeight() * 15) / 20);
+        }
         rightTable.row();
         rightTable.add(menuSelector).expandX().fillX().height((Gdx.graphics.getHeight() * 5) / 20);
 
         return rightTable;
-    }
-
-    private Table buildActionsMenu() {
-        Table menuTable = new Table();
-        TextureRegionDrawable red = getColorPixel(Color.RED);
-        menuTable.setBackground(red);
-        buildActionButtons(menuTable);
-        return menuTable;
-    }
-
-    private Table buildMenuSelector() {
-        Table menuSelectorTable = new Table();
-        TextureRegionDrawable yellow = getColorPixel(Color.YELLOW);
-        menuSelectorTable.setBackground(yellow);
-        return menuSelectorTable;
     }
 
     private Table buildLeftTable() {
@@ -122,8 +115,49 @@ public class KidsManagerLayout extends ScreenAdapter {
 
         return leftTable;
     }
+    private Table buildKidsPlace() {
+        Table kidsPlaceTable = new Table();
+        TextureRegionDrawable orange = getColorPixel(Color.ORANGE);
+        kidsPlaceTable.setBackground(orange);
+        return kidsPlaceTable;
+    }
 
+    private Table buildLowerMenu(Table leftTable) {
+        Table lowerMenuTable = new Table();
+        TextureRegionDrawable purple = getColorPixel(Color.PURPLE);
+        lowerMenuTable.setBackground(purple);
 
+        Table speedMenu = buildSpeedMenu();
+        Table statsMenu = buildStatsMenu();
+
+        lowerMenuTable.add(statsMenu).left().expandY().fillY().width((leftTable.getWidth() * 8) / 12);
+        lowerMenuTable.add(speedMenu).right().expandY().fillY().width((leftTable.getWidth() * 4) / 12);
+
+        return lowerMenuTable;
+    }
+    private Table buildActionsMenu() {
+        Table menuTable = new Table();
+        TextureRegionDrawable red = getColorPixel(Color.RED);
+        menuTable.setBackground(red);
+        buildActionMenu(menuTable);
+        return menuTable;
+    }
+
+    private Table buildHiresMenu() {
+        Table menuTable = new Table();
+        TextureRegionDrawable red = getColorPixel(Color.RED);
+        menuTable.setBackground(red);
+        buildHireMenu(menuTable);
+        return menuTable;
+    }
+
+    private Table buildMenuSelector() {
+        Table menuSelectorTable = new Table();
+        TextureRegionDrawable yellow = getColorPixel(Color.YELLOW);
+        menuSelectorTable.setBackground(yellow);
+        buildMenuSelectorButtons(menuSelectorTable);
+        return menuSelectorTable;
+    }
 
     private Table buildStatsMenu() {
         Table mainMenuTable = new Table();
@@ -143,51 +177,47 @@ public class KidsManagerLayout extends ScreenAdapter {
     }
 
     public void buildTimeMenu(Table lowertable) {
-//        lowertable.debugTable();
-
         lowertable.top().left();
 
-
-        // Time label
         timeLabel = new Label("Time: 0", new Label.LabelStyle(font16, Color.WHITE));
         timeLabel.setStyle(myLabelStyle);
 
-        // First row for playerBalance and timeLabel
         lowertable.row().top().left();
-        lowertable.add(playerBalance).pad(2).top().left();
-        lowertable.add(timeLabel).expandX().top().left();
+        lowertable.add(playerBalance).fill().height((Gdx.graphics.getHeight() * 2) / 28).padTop(5).padLeft(10);
+        lowertable.add(timeLabel).fill().right();
         lowertable.row();
 
         // Multiplier buttonStyle
         TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
         textButtonStyle.font = font16;
-        textButtonStyle.up = getColorPixel(Color.GRAY);; // Set the up drawable to the created drawable
+        textButtonStyle.up = getColorPixel(Color.GRAY); // Set the up drawable to the created drawable
 
-        // Create a TextButton
         TextButton normalSpeed = new TextButton("1x", textButtonStyle);
         TextButton _2x = new TextButton("2x", textButtonStyle);
         TextButton _4x = new TextButton("4x", textButtonStyle);
         TextButton _8x = new TextButton("8x", textButtonStyle);
 
+        lowertable.row();
+        lowertable.add(kidsBalance).fill().height((Gdx.graphics.getHeight() * 2) / 28).padLeft(10);
+        lowertable.row();
+        lowertable.add(kidsIncome).fill().height((Gdx.graphics.getHeight() * 2) / 28).padLeft(10);
+        lowertable.row();
+        lowertable.add(salary).fill().height((Gdx.graphics.getHeight() * 2) / 28).padLeft(10);
 
-        lowertable.row();
-        lowertable.add(kidsBalance).pad(2);
-        lowertable.row();
-        lowertable.add(kidsIncome).fillX().pad(2);
-        lowertable.row();
-        lowertable.add(salary).pad(2);
-        lowertable.row();
+        // Create a Table for multiplier buttons
+        Table multiplierTable = new Table();
+        multiplierTable.add(normalSpeed).expandX().left().padRight(8);
+        multiplierTable.add(_2x).expandX().left().padRight(8);
+        multiplierTable.add(_4x).expandX().left().padRight(8);
+        multiplierTable.add(_8x).expandX().left();
 
-        lowertable.add(normalSpeed).bottom();
-        lowertable.add(_2x).bottom();
-        lowertable.add(_4x).bottom();
-        lowertable.add(_8x).bottom();
+        lowertable.add(multiplierTable).expandX().right().fill();
 
         normalSpeed.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("Normal speed");
-                PlayScreen.speedMultiplier = 1; // Set the speed multiplier to 1 when the normalSpeed button is clicked
+                PlayScreen.speedMultiplier = 1;
             }
         });
 
@@ -195,7 +225,7 @@ public class KidsManagerLayout extends ScreenAdapter {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("2x");
-                PlayScreen.speedMultiplier = 2; // Set the speed multiplier to 2 when the _2x button is clicked
+                PlayScreen.speedMultiplier = 2;
             }
         });
 
@@ -203,7 +233,7 @@ public class KidsManagerLayout extends ScreenAdapter {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("4x");
-                PlayScreen.speedMultiplier = 4; // Set the speed multiplier to 4 when the _4x button is clicked
+                PlayScreen.speedMultiplier = 4;
             }
         });
 
@@ -211,36 +241,9 @@ public class KidsManagerLayout extends ScreenAdapter {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("8x");
-                PlayScreen.speedMultiplier = 48; // Set the speed multiplier to 4 when the _4x button is clicked
+                PlayScreen.speedMultiplier = 8;
             }
         });
-    }
-
-    private Table buildKidsPlace() {
-        Table kidsPlaceTable = new Table();
-        TextureRegionDrawable orange = getColorPixel(Color.ORANGE);
-        kidsPlaceTable.setBackground(orange);
-        return kidsPlaceTable;
-    }
-
-    private Table buildLowerMenu(Table leftTable) {
-        Table lowerMenuTable = new Table();
-        TextureRegionDrawable purple = getColorPixel(Color.PURPLE);
-        lowerMenuTable.setBackground(purple);
-
-        Table speedMenu = buildSpeedMenu();
-        Table statsMenu = buildStatsMenu();
-
-        System.out.println("speedMenuTable width: " + speedMenu.getWidth());
-        System.out.println("statsMenuTable width: " + statsMenu.getWidth());
-        System.out.println("leftTable.getWidth() " + leftTable.getWidth());
-        //speedMenu.setFillParent(true);
-        //3 of 12 is the right table
-
-        lowerMenuTable.add(statsMenu).left().expandY().fillY().width((leftTable.getWidth() * 8) / 12);
-        lowerMenuTable.add(speedMenu).right().expandY().fillY().width((leftTable.getWidth() * 4) / 12);
-
-        return lowerMenuTable;
     }
 
     private static TextureRegionDrawable getColorPixel(Color blue) {
@@ -249,62 +252,57 @@ public class KidsManagerLayout extends ScreenAdapter {
         bgPixmap.fill();
         return new TextureRegionDrawable(new TextureRegion(new Texture(bgPixmap)));
     }
-    public void buildActionButtons(Table table) {
+    public void refreshMenu() {
+        Table menuTable = (Table) stage.getRoot().findActor("menuTable");
+        menuTable.clearChildren();
+
+        Table updatedRightTable = buildRightTable();
+        menuTable.add(updatedRightTable);
+
+        stage.act(Gdx.graphics.getDeltaTime());
+        stage.draw();
+    }
+    public void buildActionMenu(Table table) {
         TextureRegionDrawable grayTexture = getColorPixel(Color.GRAY);
         TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
         textButtonStyle.font = font16;
         textButtonStyle.up = grayTexture;
 
-        bathBottom = buildButton("buttons/bathBtn.png" );
-        foodBottom = buildButton("buttons/foodBtn.png");
-        playBottom = buildButton("buttons/playBtn.png");
+        bathButton = buildActionButton("buttons/bathBtn.png" );
+        foodButton = buildActionButton("buttons/foodBtn.png");
+        playButton = buildActionButton("buttons/playBtn.png");
 
-        diapersBottom = buildButton("buttons/diapersBtn.png");
-        medicBottom = buildButton("buttons/medicBtn.png");
-        sleepBottom = buildButton("buttons/napBtn.png");
+        diapersButton = buildActionButton("buttons/diapersBtn.png");
+        medicButton = buildActionButton("buttons/medicBtn.png");
+        sleepButton = buildActionButton("buttons/napBtn.png");
 
-        socializeBottom = buildButton("buttons/socializeBtn.png");
+        socializeButton = buildActionButton("buttons/socializeBtn.png");
 
         TextButton button8 = new TextButton("Btn 8", textButtonStyle);
         TextButton button9 = new TextButton("Btn 9", textButtonStyle);
 
-        // Set the width and height of the buttons to be the same to make them square
-         // You can adjust this value as needed
         float buttonSize = 75f;
-
 
         button8.setSize(buttonSize, buttonSize);
         button9.setSize(buttonSize, buttonSize);
-        // Add three buttons to each row
+
         table.row();
-        table.add(bathBottom).top().center().padLeft(0);
-        table.add(foodBottom).top().center().padLeft(0);
-        table.add(playBottom).top().center().padLeft(0);
+        table.add(bathButton).expand().top().center().padTop(5);
+        table.add(foodButton).expand().top().center().padTop(5);
+        table.add(playButton).expand().top().center().padTop(5);
 
-        table.row().padTop(2);
-        table.add(diapersBottom).expand().top().center().padLeft(0);
-        table.add(medicBottom).expand().top().center().padLeft(0);
-        table.add(sleepBottom).expand().top().center().padLeft(0);
+        table.row();
+        table.add(diapersButton).expand().top().center();
+        table.add(medicButton).expand().top().center();
+        table.add(sleepButton).expand().top().center();
 
-        table.row().padTop(2);
-        table.add(socializeBottom).expand().top().center().padLeft(0);
-        table.add(button8).expand().top().center().padLeft(0);
-        table.add(button9).expand().top().center().padLeft(0);
-
-//        bathBottom = new TextButton("Bath the child", textButtonStyle);
-//        table.row();
-//        table.add(bathBottom).expand().top().center().padLeft(0);
-//
-//        foodBottom = new TextButton("Give food to the child", textButtonStyle);
-//        table.row().padTop(2);
-//        table.add(foodBottom).expand().top().center().padLeft(0);
-//
-//        playBottom = new TextButton("Play with the child", textButtonStyle);
-//        table.row().padTop(2);
-//        table.add(playBottom).expand().top().center().padLeft(0);
+        table.row();
+        table.add(socializeButton).expand().top().center();
+        table.add(button8).expand().top().center();
+        table.add(button9).expand().top().center();
     }
 
-    private ImageButton buildButton(String path) {
+    private ImageButton buildActionButton(String path) {
         float buttonSize = 75f;
         Texture bathBtnTexture = new Texture(Gdx.files.internal(path));
         TextureRegionDrawable bathBtnDrawable = new TextureRegionDrawable(new TextureRegion(bathBtnTexture));
@@ -313,36 +311,78 @@ public class KidsManagerLayout extends ScreenAdapter {
         button1.setSize(buttonSize, buttonSize);
         return button1;
     }
+    private void buildHireMenu(Table table) {
 
+    }
     private void buildStatus(Table table) {
         for (int i = 0; i < 11; i++) {
             Label newLabel = new Label("cell" + i, myLabelStyle2);
             statusCellLabels.add(newLabel);
-            table.add(newLabel).expand().fill().pad(10);
+            table.add(newLabel).expand().fill().padLeft(20).padBottom(20);
             if (i != 0) { // If it's not the first row
                 // Add two more statusCellLabels to the row
                 Label newLabel1 = new Label("cell" + (++i), myLabelStyle2);
                 statusCellLabels.add(newLabel1);
-                table.add(newLabel1).expand().fill().pad(10);
+                table.add(newLabel1).expand().fill().padLeft(20).padBottom(20);
+
                 Label newLabel2 = new Label("cell" + (++i), myLabelStyle2);
                 statusCellLabels.add(newLabel2);
-                table.add(newLabel2).expand().fill().pad(10);
+                table.add(newLabel2).expand().fill().padLeft(20).padBottom(20);
             }
             table.row();
         }
         System.out.println("statusCellLabels" + statusCellLabels.size());
     }
 
-    public ImageButton getBathBottom() {
-        return bathBottom;
-    }
+    private void buildMenuSelectorButtons(Table table) {
+        TextureRegionDrawable grayTexture = getColorPixel(Color.GRAY);
+        TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
+        textButtonStyle.font = font16;
+        textButtonStyle.up = grayTexture;
 
-    public ImageButton getFoodBottom() {
-        return foodBottom;
-    }
+        TextButton button1 = new TextButton("Actions", textButtonStyle);
+        TextButton button2 = new TextButton("Hire", textButtonStyle);
+        TextButton button3 = new TextButton("Shop", textButtonStyle);
+        TextButton button4 = new TextButton("Config", textButtonStyle);
 
-    public ImageButton getPlayBottom() {
-        return playBottom;
+        Table buttonTable = new Table();
+        buttonTable.add(button1).expandX().left().pad(5).center();
+        buttonTable.add(button2).expandX().left().pad(5).center();
+        buttonTable.row();
+        buttonTable.add(button3).expandX().left().pad(5).center();
+        buttonTable.add(button4).expandX().left().pad(5).center();
+
+        table.add(buttonTable).center();
+
+        button1.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                System.out.println("button1 clicked");
+                setActionMenu();
+            }
+        });
+
+        button2.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                System.out.println("button2 clicked");
+                setHireMenu();
+            }
+        });
+
+        button3.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                System.out.println("button3 clicked");
+            }
+        });
+
+        button4.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                System.out.println("button4 clicked");
+            }
+        });
     }
 
     public void refreshKidsStats(Kid selectedKid) {
@@ -361,10 +401,19 @@ public class KidsManagerLayout extends ScreenAdapter {
         kidsBalance.setText(totalMoneyText);
     }
 
-
     public void setDate(String format) {
         if(this.timeLabel != null) {
             this.timeLabel.setText(format);
         }
+    }
+    private void setActionMenu() {
+        isHireMenuActive = false;
+        isActionMenuActive = true;
+        refreshMenu();
+    }
+    private void setHireMenu() {
+        isHireMenuActive = true;
+        isActionMenuActive = false;
+        refreshMenu();
     }
 }

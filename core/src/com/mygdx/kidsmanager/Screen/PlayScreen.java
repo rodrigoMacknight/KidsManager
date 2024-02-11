@@ -108,7 +108,7 @@ public class PlayScreen extends ScreenAdapter {
 
         // Update the Label and money
         kidsManagerLayout.setDate(currentDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
-        kidsManagerLayout.setTotalValue(String.valueOf(player.balance));
+        kidsManagerLayout.setTotalValue(String.valueOf("Kids $: \n8000" + player.balance));
 
         batch.begin();
         batch.draw(background, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -154,7 +154,6 @@ public class PlayScreen extends ScreenAdapter {
         kidsManagerLayout.refreshKidsStats(selectedKid);
 
     }
-
     private void randomBabyBorn() {
         boolean kidBorn = false; // This flag will be set to true when a new Kid is born
         System.out.println("randomBabyBorn called");
