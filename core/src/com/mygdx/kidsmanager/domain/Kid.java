@@ -86,13 +86,17 @@ public class Kid extends Actor {
 
     public void passDay() {
 //        System.out.println("Passing day");
-        this.hunger += 1;
-        //this.happiness -= 1;
-        this.higiene -= 2;
-        this.energy -= 2;
-        this.social -= 2;
-        this.education -= 1;
+        subtractDailyStats();
 
+        checkKidsHealth();
+
+        if (this.health <= 0) {
+            killKid();
+        }
+
+    }
+
+    private void checkKidsHealth() {
         if (this.hunger > 80) {
             this.happiness -= 5;
             this.health -= 3;
@@ -101,11 +105,24 @@ public class Kid extends Actor {
             this.happiness -= 5;
             this.health -= 1;
         }
+    }
 
-        if (this.health <= 0) {
-            killKid();
+    private void subtractDailyStats() {
+        if (this.hunger < 100) {
+            this.hunger += 1;
         }
-
+        if (this.higiene > 0) {
+            this.higiene -= 2;
+        }
+        if (this.energy > 0) {
+            this.energy -= 2;
+        }
+        if (this.social > 0) {
+            this.social -= 2;
+        }
+        if (this.education > 0) {
+            this.education -= 1;
+        }
     }
 
     private void killKid() {

@@ -9,18 +9,20 @@ import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 
 public class Dialogs {
     private final Skin skin;
+    Image elon = new Image(new Texture(Gdx.files.internal("elon.png")));
+    private boolean isDialogShown;
+    private boolean gameOverDialogShown;
 
     public Dialogs(Skin skin) {
         this.isDialogShown = false;
         this.skin = skin;
     }
 
-    private boolean isDialogShown;
+
 
     public void showInitDialog(Stage stage) {
         if (!isDialogShown) {
             // Ensure this path is correct
-            Image myImage = new Image(new Texture(Gdx.files.internal("elon.png"))); // Adjust the path as needed
 
             Dialog dialog = new Dialog("hello", skin) {
                 @Override
@@ -31,7 +33,7 @@ public class Dialogs {
                 }
             };
 
-            dialog.getContentTable().add(myImage).pad(10);
+            dialog.getContentTable().add(elon).pad(10);
             dialog.getContentTable().row();
             dialog.text("I have had my new kid XT4 Jordan. \n" +
                     "Im a very busy business as you must know. \n" +
@@ -44,20 +46,18 @@ public class Dialogs {
         }
     }
 
-    public void showOnlyChildDeadDialog(Stage stage) {
-
-        Image myImage = new Image(new Texture(Gdx.files.internal("elon.png"))); // Adjust the path as needed
-
+    public void showOnlyChildDeadDialog(Stage stage, Runnable onContinue) {
         Dialog dialog = new Dialog("hello", skin) {
             @Override
             protected void result(Object object) {
                 if ((Boolean) object) {
                     this.hide();
+                    onContinue.run();
                 }
             }
         };
 
-        dialog.getContentTable().add(myImage).pad(10);
+        dialog.getContentTable().add(elon).pad(10);
         dialog.getContentTable().row();
         dialog.text("You have let my only child die. \n" +
                 "I guess we have no choice but to let you go.\n" +
@@ -67,5 +67,26 @@ public class Dialogs {
 
         // Set the flag to true so the dialog doesn't show again
         isDialogShown = true;
+    }
+
+    public void showEveryKidDiedDialog(Stage stage,Runnable onContinue) {
+        Dialog dialog = new Dialog("hello", skin) {
+            @Override
+            protected void result(Object object) {
+                if ((Boolean) object) {
+                    this.hide();
+                    onContinue.run();
+                }
+            }
+        };
+
+        dialog.getContentTable().add(elon).pad(10);
+        dialog.getContentTable().row();
+        dialog.text("You have let all my childs die. \n" +
+                "I should have trusted the shareholders \n "+
+                "and not hire any latinos" );
+        dialog.button("Continue", true);
+        dialog.show(stage);
+        gameOverDialogShown = true;
     }
 }

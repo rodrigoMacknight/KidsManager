@@ -1,5 +1,6 @@
 package com.mygdx.kidsmanager.Screen;
 
+import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.*;
@@ -153,15 +154,33 @@ public class PlayScreen extends ScreenAdapter {
         if (currentDate.getDayOfMonth() == 1 && currentDate.getMonthValue() % 6 == 0) {
             randomBabyBorn(); // Replace with your row, col and newFramePath
         }
-
         for (Kid kid: kids) {
             kid.passDay();
-            if (kids.size() == 1 && kid.dead) {
-                dialogs.showOnlyChildDeadDialog(stage);
-            }
+            checkOnlyChildDead(kid);
+        }
+        if(areAllKidsDead()) {
+            dialogs.showEveryKidDiedDialog(stage,
+                    () -> ((Game) Gdx.app.getApplicationListener()).setScreen(new GameOverScreen()));
         }
 
+    }
 
+    private boolean areAllKidsDead() {
+        if (kids.size() <= 1) {
+            return false;
+        }
+        for (Kid kid: kids) {
+            if (!kid.dead) {
+                return false;
+            }
+        }
+        return true;
+    }
+    private void checkOnlyChildDead(Kid kid) {
+        if (kids.size() == 1 && kid.dead) {
+            dialogs.showOnlyChildDeadDialog(stage,
+                    () -> ((Game) Gdx.app.getApplicationListener()).setScreen(new GameOverScreen()));
+        }
     }
 
     private void refreshKidsStats(Kid selectedKid) {
