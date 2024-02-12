@@ -26,6 +26,8 @@ public class Kid extends Actor {
     public String textureName;
     public Texture kidTexture;
     public  Texture[] kidsTextures = new Texture[4];
+    public boolean dead = false;
+
     public Kid(float x, float y) {
         this.name = getRandomName();
         this.age = 0;
@@ -115,5 +117,6 @@ public class Kid extends Actor {
         this.social = 0;
         this.education = 0;
         this.kidTexture = new Texture(Gdx.files.internal("deadKids/grave.png"));
+        this.dead = true;
     }
 }

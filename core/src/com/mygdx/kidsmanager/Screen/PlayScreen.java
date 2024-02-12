@@ -15,6 +15,7 @@ import com.mygdx.kidsmanager.domain.Actions;
 import com.mygdx.kidsmanager.domain.Kid;
 import com.mygdx.kidsmanager.domain.KidsHolder;
 import com.mygdx.kidsmanager.domain.Player;
+import com.mygdx.kidsmanager.service.Dialogs;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -24,8 +25,6 @@ public class PlayScreen extends ScreenAdapter {
 
     public static final int GROWTH_PERIOD = 3;
     private final KidsManagerLayout kidsManagerLayout;
-    private boolean isDialogShown = false;
-
     private final Batch batch;
     private final Stage stage;
     private final Texture background;
@@ -40,6 +39,9 @@ public class PlayScreen extends ScreenAdapter {
     public static float speedMultiplier = 1;
     public static Kid selectedKid;
     public static Player player;
+    Dialogs dialogs;
+
+
     Skin skin;
     public PlayScreen() {
 
@@ -65,37 +67,16 @@ public class PlayScreen extends ScreenAdapter {
         Actions actions = new Actions();
         actions.addActions(kidsManagerLayout);
 
+        dialogs = new Dialogs(skin);
+
         background = new Texture(Gdx.files.internal("room.png"));
         this.kids = new ArrayList<>();
         buildFrames();
     }
 
-    private void showInitDialog() {
-        if (!isDialogShown) {
-           // Ensure this path is correct
-            Image myImage = new Image(new Texture(Gdx.files.internal("elon.png"))); // Adjust the path as needed
 
-            Dialog dialog = new Dialog("hello", skin) {
-                @Override
-                protected void result(Object object) {
-                    if ((Boolean) object) {
-                        this.hide();
-                    }
-                }
-            };
 
-            dialog.getContentTable().add(myImage).pad(10);
-            dialog.getContentTable().row();
-            dialog.text("I have had my new kid XT4 Jordan. \n" +
-                    "Im a very busy business as you must know. \n" +
-                    "I have no time to take care of him \n so I need you to take care of him for me. \n");
-            dialog.button("Continue", true);
-            dialog.show(stage);
 
-            // Set the flag to true so the dialog doesn't show again
-            isDialogShown = true;
-        }
-    }
     private void buildFrames() {
         float frameWidth = 130;
         float frameHeight = 130;
@@ -131,7 +112,7 @@ public class PlayScreen extends ScreenAdapter {
             updateDay();
             updateMonth();
         }
-        showInitDialog();
+        dialogs.showInitDialog(stage);
         // Update the Label and money
         kidsManagerLayout.setDate(currentDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         kidsManagerLayout.updateGoldStatus(player);
@@ -175,6 +156,9 @@ public class PlayScreen extends ScreenAdapter {
 
         for (Kid kid: kids) {
             kid.passDay();
+            if (kids.size() == 1 && kid.dead) {
+                dialogs.showOnlyChildDeadDialog(stage);
+            }
         }
 
 
