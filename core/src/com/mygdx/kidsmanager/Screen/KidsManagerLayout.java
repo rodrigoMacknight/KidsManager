@@ -22,7 +22,7 @@ public class KidsManagerLayout extends ScreenAdapter {
     public ImageButton bathButton;
     public ImageButton foodButton;
     public ImageButton playButton;
-    public ImageButton diapersButton;
+    public ImageButton hitKidButton;
     public ImageButton medicButton;
     public ImageButton sleepButton;
     public ImageButton socializeButton;
@@ -298,7 +298,7 @@ public class KidsManagerLayout extends ScreenAdapter {
         foodButton = buildActionButton("buttons/foodBtn.png");
         playButton = buildActionButton("buttons/playBtn.png");
 
-        diapersButton = buildActionButton("buttons/diapersBtn.png");
+        hitKidButton = buildActionButton("buttons/slap.png");
         medicButton = buildActionButton("buttons/medicBtn.png");
         sleepButton = buildActionButton("buttons/napBtn.png");
 
@@ -312,7 +312,7 @@ public class KidsManagerLayout extends ScreenAdapter {
         table.add(playButton).expand().top().center().padTop(5);
 
         table.row();
-        table.add(diapersButton).expand().top().center();
+        table.add(hitKidButton).expand().top().center();
         table.add(medicButton).expand().top().center();
         table.add(sleepButton).expand().top().center();
 
@@ -415,6 +415,10 @@ public class KidsManagerLayout extends ScreenAdapter {
         statusCellLabels.get(6).setText("Energy: " + selectedKid.energy);
         statusCellLabels.get(7).setText("Social: " + selectedKid.social);
         statusCellLabels.get(8).setText("Education: " + selectedKid.education);
+        statusCellLabels.get(9).setText("Fitness: " + selectedKid.fitness);
+        statusCellLabels.get(10).setText("Intelligence: " + selectedKid.intelligence);
+        statusCellLabels.get(11).setText("");
+        statusCellLabels.get(12).setText("");
     }
 
     public void setTotalValue(String totalMoneyText) {

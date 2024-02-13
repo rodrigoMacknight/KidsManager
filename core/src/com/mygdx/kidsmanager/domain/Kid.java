@@ -19,6 +19,7 @@ public class Kid extends Actor {
     public int health = 100;
 
     public int higiene = 100;
+    public int submission = 80;
     public  int energy = 100;
     public int fitness = 50;
     public  int social = 50;
