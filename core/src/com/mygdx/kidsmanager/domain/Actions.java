@@ -17,9 +17,9 @@ public class Actions {
         selectedKid.hunger -= 20;
         if (selectedKid.hunger < 0) {
             selectedKid.hunger = 0;
+            selectedKid.fitness-=2;
+            player.kidsBalance -= 20;
         }
-        player.kidsBalance -= 20;
-        System.out.println("Kids balance: " + player.kidsBalance);
     }
 
     public void playWith(Kid selectedKid) {
@@ -71,6 +71,7 @@ public class Actions {
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null) {
                     selectedKid.health = 120;
+                    PlayScreen.player.kidsBalance -= 2000;
                 }
             }
         });
@@ -99,7 +100,7 @@ public class Actions {
                 if (selectedKid != null) {
                     selectedKid.energy -= 5;
                     selectedKid.happiness += 2;
-                    selectedKid.fitness += 5;
+                    selectedKid.fitness += 20;
                 }
             }
         });

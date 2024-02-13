@@ -24,9 +24,8 @@ public class Dialogs {
 
 
 
-    public void showInitDialog(Stage stage) {
+    public void showInitDialog(Stage stage, String name) {
         if (!isDialogShown) {
-
 
             Dialog dialog = new Dialog("hello", skin) {
                 @Override
@@ -40,7 +39,7 @@ public class Dialogs {
 
             dialog.getContentTable().add(elon).pad(10);
             dialog.getContentTable().row();
-            dialog.text("I have had my new kid XT4 Jordan. \n" +
+            dialog.text("I have had my new kid " +  name + ". \n" +
                     "Im a very busy business as you must know. \n" +
                     "I have no time to take care of him \n so I need you to take care of him for me. \n");
             dialog.button("Continue", true);

@@ -8,6 +8,8 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import java.util.Random;
 
 public class Kid extends Actor {
+
+
     public String name;
     public int age;
     public int monthAge;
@@ -29,7 +31,7 @@ public class Kid extends Actor {
     public boolean dead = false;
 
     public Kid(float x, float y) {
-        this.name = getRandomName();
+        this.name = KidsNames.getRandomName();
         this.age = 0;
         getRandomBabyTextureArray();
         this.kidTexture = kidsTextures[0];

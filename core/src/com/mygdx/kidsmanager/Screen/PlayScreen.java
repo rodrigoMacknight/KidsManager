@@ -114,7 +114,7 @@ public class PlayScreen extends ScreenAdapter {
             }
         }
 
-        // Update the Label and money
+        // Update the Label and money"XT4", "C3PO", "R2D2", "BB8", "C3PO", "R2D2", "BB8", "C3PO", "R2D2", "BB8",
         kidsManagerLayout.setDate(currentDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         kidsManagerLayout.updateGoldStatus(player);
 
@@ -186,7 +186,7 @@ public class PlayScreen extends ScreenAdapter {
     private void refreshKidsStats(Kid selectedKid) {
         kidsManagerLayout.refreshKidsStats(selectedKid);
     }
-    private void randomBabyBorn() {
+    private Kid randomBabyBorn() {
         boolean kidBorn = false;
 
         for (int i = 0; i < 3 && !kidBorn; i++) {
@@ -215,18 +215,20 @@ public class PlayScreen extends ScreenAdapter {
                     });
 
                     stage.addActor(newKid);
-                    break;
+
+                    return newKid;
                 }
             }
         }
+        return null;
     }
 
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
         isPaused = true;
-        dialogs.showInitDialog(stage);
-        randomBabyBorn();
+        Kid genKid = randomBabyBorn();
+        dialogs.showInitDialog(stage, genKid.name);
     }
 
     public void setPaused(boolean paused) {
