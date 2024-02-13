@@ -6,29 +6,34 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.mygdx.kidsmanager.Screen.PlayScreen;
 
 public class Dialogs {
     private final Skin skin;
     Image elon = new Image(new Texture(Gdx.files.internal("elon.png")));
     private boolean isDialogShown;
     private boolean gameOverDialogShown;
+    private final PlayScreen playScreen;
 
-    public Dialogs(Skin skin) {
+    public Dialogs(Skin skin, PlayScreen playScreen) {
+        this.playScreen = playScreen;
         this.isDialogShown = false;
         this.skin = skin;
+
     }
 
 
 
     public void showInitDialog(Stage stage) {
         if (!isDialogShown) {
-            // Ensure this path is correct
+
 
             Dialog dialog = new Dialog("hello", skin) {
                 @Override
                 protected void result(Object object) {
                     if ((Boolean) object) {
                         this.hide();
+                        playScreen.setPaused(false);
                     }
                 }
             };
@@ -67,6 +72,7 @@ public class Dialogs {
 
         // Set the flag to true so the dialog doesn't show again
         isDialogShown = true;
+        playScreen.setPaused(true);
     }
 
     public void showEveryKidDiedDialog(Stage stage,Runnable onContinue) {
@@ -88,5 +94,6 @@ public class Dialogs {
         dialog.button("Continue", true);
         dialog.show(stage);
         gameOverDialogShown = true;
+        playScreen.setPaused(true);
     }
 }

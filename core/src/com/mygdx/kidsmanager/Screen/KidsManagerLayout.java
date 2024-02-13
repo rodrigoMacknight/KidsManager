@@ -193,6 +193,8 @@ public class KidsManagerLayout extends ScreenAdapter {
         textButtonStyle.font = font12;
         textButtonStyle.up = getColorPixel(Color.GRAY); // Set the up drawable to the created drawable
 
+
+        TextButton pause = new TextButton("0x", textButtonStyle);
         TextButton normalSpeed = new TextButton("1x", textButtonStyle);
         TextButton _2x = new TextButton("2x", textButtonStyle);
         TextButton _4x = new TextButton("4x", textButtonStyle);
@@ -207,6 +209,7 @@ public class KidsManagerLayout extends ScreenAdapter {
 
         // Create a Table for multiplier buttons
         Table multiplierTable = new Table();
+        multiplierTable.add(pause).expandX().left().padRight(8);
         multiplierTable.add(normalSpeed).expandX().left().padRight(8);
         multiplierTable.add(_2x).expandX().left().padRight(8);
         multiplierTable.add(_4x).expandX().left().padRight(8);
@@ -218,6 +221,14 @@ public class KidsManagerLayout extends ScreenAdapter {
         multiplierTable2.add(multiplierTable).fill().right();
 
         lowertable.add(multiplierTable2).expandX().right().fill();
+
+        pause.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                System.out.println("Pause");
+                PlayScreen.speedMultiplier = 0;
+            }
+        });
 
         normalSpeed.addListener(new ClickListener() {
             @Override

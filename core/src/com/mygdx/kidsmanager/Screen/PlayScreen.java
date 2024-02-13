@@ -42,6 +42,7 @@ public class PlayScreen extends ScreenAdapter {
     public static Player player;
     Dialogs dialogs;
 
+    private boolean isPaused = false;
 
     Skin skin;
     public PlayScreen() {
@@ -59,7 +60,7 @@ public class PlayScreen extends ScreenAdapter {
         stage = new Stage(viewport, batch);
         kidsManagerLayout = new KidsManagerLayout(stage);
 
-        stage.setDebugUnderMouse(true);
+        //stage.setDebugUnderMouse(true);
         Table mainTable = kidsManagerLayout.buildMainTable();
 
         stage.addActor(mainTable);
@@ -68,16 +69,12 @@ public class PlayScreen extends ScreenAdapter {
         Actions actions = new Actions();
         actions.addActions(kidsManagerLayout);
 
-        dialogs = new Dialogs(skin);
+        dialogs = new Dialogs(skin, this);
 
         background = new Texture(Gdx.files.internal("room.png"));
         this.kids = new ArrayList<>();
         buildFrames();
     }
-
-
-
-
     private void buildFrames() {
         float frameWidth = 130;
         float frameHeight = 130;
@@ -105,15 +102,18 @@ public class PlayScreen extends ScreenAdapter {
     public void render(float delta) {
         Gdx.gl.glClearColor(0, 0, 0, 1); // Set the clear color to black
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT); // Clear the screen
-        elapsedTime += delta * speedMultiplier;
-        // Draw the background image
-        if (elapsedTime >= 1) {
-            currentDate = currentDate.plusDays(1);
-            elapsedTime = 0;
-            updateDay();
-            updateMonth();
+
+        if (!isPaused) {
+            elapsedTime += delta * speedMultiplier;
+            // Draw the background image
+            if (elapsedTime >= 1) {
+                currentDate = currentDate.plusDays(1);
+                elapsedTime = 0;
+                updateDay();
+                updateMonth();
+            }
         }
-        dialogs.showInitDialog(stage);
+
         // Update the Label and money
         kidsManagerLayout.setDate(currentDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         kidsManagerLayout.updateGoldStatus(player);
@@ -224,8 +224,13 @@ public class PlayScreen extends ScreenAdapter {
     @Override
     public void show() {
         Gdx.input.setInputProcessor(stage);
-
+        isPaused = true;
+        dialogs.showInitDialog(stage);
         randomBabyBorn();
+    }
+
+    public void setPaused(boolean paused) {
+        this.isPaused = paused;
     }
 
 }
