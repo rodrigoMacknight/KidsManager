@@ -2,6 +2,8 @@
 - hire people
 - health bar
 - action price/action description
-- solve bug actions after click non-actions menu
 - mobile deploy
 
+bugs
+- actions after click non-actions menu
+- dark screen after elon musk
