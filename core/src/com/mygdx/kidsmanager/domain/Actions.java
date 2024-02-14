@@ -35,6 +35,8 @@ public class Actions {
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null) {
                     takeBath(selectedKid);
+                    kidsManagerLayout.showActionMenuLogLabel("You bathed the child.");
+                    System.out.println("bath");
                 }
             }
         });
@@ -44,6 +46,7 @@ public class Actions {
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null) {
                     giveFood(selectedKid, PlayScreen.player);
+                    kidsManagerLayout.showActionMenuLogLabel("You gave food to the child.");
                 }
             }
         });
@@ -53,6 +56,7 @@ public class Actions {
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null) {
                     playWith(selectedKid);
+                    kidsManagerLayout.showActionMenuLogLabel("You played with the child.");
                 }
             }
         });
@@ -63,6 +67,7 @@ public class Actions {
                 if (selectedKid != null) {
                     selectedKid.submission += 20;
                     selectedKid.health-=5;
+                    kidsManagerLayout.showActionMenuLogLabel("You slapped the child.");
                 }
             }
         });
@@ -73,6 +78,7 @@ public class Actions {
                 if (selectedKid != null) {
                     selectedKid.health = 120;
                     PlayScreen.player.kidsBalance -= 2000;
+                    kidsManagerLayout.showActionMenuLogLabel("You took the child to the doctor.");
                 }
             }
         });
@@ -82,6 +88,7 @@ public class Actions {
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null) {
                     selectedKid.energy = 100;
+                    kidsManagerLayout.showActionMenuLogLabel("You made the child sleep.");
                 }
             }
         });
@@ -91,6 +98,7 @@ public class Actions {
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null) {
                     selectedKid.social += 40;
+                    kidsManagerLayout.showActionMenuLogLabel("You made the child socialize.");
                 }
             }
         });
@@ -102,6 +110,7 @@ public class Actions {
                     selectedKid.energy -= 5;
                     selectedKid.happiness += 2;
                     selectedKid.fitness += 20;
+                    kidsManagerLayout.showActionMenuLogLabel("You made the child exercise.");
                 }
             }
         });
@@ -112,6 +121,7 @@ public class Actions {
                 if (selectedKid != null) {
                     selectedKid.energy -= 5;
                     selectedKid.intelligence += 5;
+                    kidsManagerLayout.showActionMenuLogLabel("You made the child study.");
                 }
             }
         });
