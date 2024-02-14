@@ -13,11 +13,13 @@ import java.util.Random;
 public class KidsHolder extends Actor {
     public Texture frameImages;
     public Texture healthBar;
+    public Texture redHealthBar;
     public Kid kid;
 
-    public KidsHolder(Texture kidPhoto, float x, float y, Texture healthBar) {
+    public KidsHolder(Texture kidPhoto, float x, float y, Texture healthBar, Texture redHealthBar) {
         this.kid = null;
         this.healthBar = healthBar;
+        this.redHealthBar = redHealthBar;
         this.frameImages = kidPhoto;
         this.setSize(127, 127);
         this.setPosition(x,y);
@@ -29,8 +31,13 @@ public class KidsHolder extends Actor {
         batch.draw(frameImages, getX(), getY(), getWidth(), getHeight());
 
         if (kid != null) {
-            float widthPercentage = (getWidth() - 30) / 100 * kid.health;
-            batch.draw(healthBar, getX() + 15, getY() + 40, widthPercentage, getHeight());
+            if (kid.health >= 30) {
+                float widthPercentage = (getWidth() - 30) / 100 * kid.health;
+                batch.draw(healthBar, getX() + 15, getY() + 40, widthPercentage, getHeight());
+            } else {
+                float widthPercentage = (getWidth() - 30) / 100 * kid.health;
+                batch.draw(redHealthBar, getX() + 15, getY() + 40, widthPercentage, getHeight());
+            }
         }
     }
     public void setKid(Kid kid) {

@@ -86,11 +86,12 @@ public class PlayScreen extends ScreenAdapter {
             for (int j = 0; j < 6; j++) {
                 Texture frameTexture = new Texture(Gdx.files.internal("frame.png"));
                 Texture healthBar = new Texture(Gdx.files.internal("healthBar.png"));
+                Texture redHealthBar = new Texture(Gdx.files.internal("redHealthBar.png"));
 
                 float x = j * (frameWidth + padding) + xoffset;
                 float y = Gdx.graphics.getHeight() - ((i + 1) * (frameHeight + padding)) + yoffset;
 
-                KidsHolder kidsHolder = new KidsHolder(frameTexture, x, y, healthBar);
+                KidsHolder kidsHolder = new KidsHolder(frameTexture, x, y, healthBar, redHealthBar);
                 kidsHolder.setKid(null);
                 kidsHolders[i][j] = kidsHolder;
 
@@ -130,7 +131,6 @@ public class PlayScreen extends ScreenAdapter {
         stage.act();
         stage.draw();
     }
-
     private void updateMonth() {
         if (currentDate.getDayOfMonth() == 1) {
            for (Kid kid: kids) {
