@@ -76,7 +76,7 @@ public class Actions {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null) {
-                    selectedKid.health = 120;
+                    selectedKid.health = 100;
                     PlayScreen.player.kidsBalance -= 2000;
                     kidsManagerLayout.showActionMenuLogLabel("You took the child to the doctor.");
                 }

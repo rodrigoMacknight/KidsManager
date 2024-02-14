@@ -29,6 +29,9 @@ public class KidsManagerLayout extends ScreenAdapter {
     public ImageButton socializeButton;
     public ImageButton exerciseButton;
     public ImageButton studyButton;
+    public ImageButton placeHolder1;
+    public ImageButton placeHolder2;
+    public ImageButton placeHolder3;
     private  Label timeLabel;
     BitmapFont font12;
     BitmapFont font10;
@@ -41,8 +44,9 @@ public class KidsManagerLayout extends ScreenAdapter {
     private final List<Label> statusCellLabels = new ArrayList<>();
     private Stage stage;
     public Label actionMenuLogLabel;
+    private com.mygdx.kidsmanager.domain.Actions actions;
 
-    public KidsManagerLayout(Stage stage) {
+    public KidsManagerLayout(Stage stage, PlayScreen playScreen) {
         font12 = new BitmapFont(Gdx.files.internal("pressStart12.fnt"));
         myLabelStyle = new Label.LabelStyle(font12, Color.WHITE);
 
@@ -66,10 +70,6 @@ public class KidsManagerLayout extends ScreenAdapter {
 
         mainTable.add(leftTable).left().expandY().fillY().width(leftTable.getWidth());
         mainTable.add(rightTable).right().expandY().fillY().width(rightTable.getWidth());
-
-        System.out.println("leftTable width: " + leftTable.getWidth());
-        System.out.println("rightTable width: " + rightTable.getWidth());
-        System.out.println("mainTable width: " + mainTable.getWidth());
 
         return mainTable;
     }
@@ -329,6 +329,8 @@ public class KidsManagerLayout extends ScreenAdapter {
         menuTable.clearChildren();
 
         Table updatedRightTable = buildRightTable();
+        actions = new com.mygdx.kidsmanager.domain.Actions();
+        actions.addActions(this);
         menuTable.add(updatedRightTable).width(updatedRightTable.getWidth());
     }
     public void buildActionMenu(Table table) {
@@ -349,20 +351,58 @@ public class KidsManagerLayout extends ScreenAdapter {
         exerciseButton = buildActionButton("buttons/exerciseBtn.png");
         studyButton = buildActionButton("buttons/studyBtn.png");
 
-        table.row();
-        table.add(bathButton).expand().top().center().padTop(5);
-        table.add(foodButton).expand().top().center().padTop(5);
-        table.add(playButton).expand().top().center().padTop(5);
+        placeHolder1 = buildActionButton("buttons/socializeBtn.png");
+        placeHolder2 = buildActionButton("buttons/exerciseBtn.png");
+        placeHolder3 = buildActionButton("buttons/studyBtn.png");
+
+        Label bathPrice = new Label("200", myLabelStyle);
+        Label foodPrice = new Label("200", myLabelStyle);
+        Label playPrice = new Label("200", myLabelStyle);
+        Label hitKidPrice = new Label("100", myLabelStyle);
+        Label medicPrice = new Label("100", myLabelStyle);
+        Label sleepPrice = new Label("100", myLabelStyle);
+        Label socializePrice = new Label("100", myLabelStyle);
+        Label exercisePrice = new Label("100", myLabelStyle);
+        Label studyPrice = new Label("100", myLabelStyle);
+        Label placeHolderPrice1 = new Label("100", myLabelStyle);
+        Label placeHolderPrice2 = new Label("100", myLabelStyle);
+        Label placeHolderPrice3 = new Label("100", myLabelStyle);
 
         table.row();
-        table.add(hitKidButton).expand().top().center();
-        table.add(medicButton).expand().top().center();
-        table.add(sleepButton).expand().top().center();
+        table.add(bathButton).height(70).expandX().top().center().padTop(15);
+        table.add(foodButton).height(70).expandX().top().center().padTop(15);
+        table.add(playButton).height(70).expandX().top().center().padTop(15);
+        table.row();
+        table.add(bathPrice).height(40).top().center();
+        table.add(foodPrice).height(40).top().center();
+        table.add(playPrice).height(40).top().center();
 
         table.row();
-        table.add(socializeButton).expand().top().center();
-        table.add(exerciseButton).expand().top().center();
-        table.add(studyButton).expand().top().center();
+        table.add(hitKidButton).height(70).expandX().top().center().padTop(15);
+        table.add(medicButton).height(70).expandX().top().center().padTop(15);
+        table.add(sleepButton).height(70).expandX().top().center().padTop(15);
+        table.row();
+        table.add(hitKidPrice).height(40).top().center();
+        table.add(medicPrice).height(40).top().center();
+        table.add(sleepPrice).height(40).top().center();
+
+        table.row();
+        table.add(socializeButton).height(70).expandX().top().center().padTop(15);
+        table.add(exerciseButton).height(70).expandX().top().center().padTop(15);
+        table.add(studyButton).height(70).expandX().top().center().padTop(15);
+        table.row();
+        table.add(socializePrice).height(40).top().center();
+        table.add(exercisePrice).height(40).top().center();
+        table.add(studyPrice).height(40).top().center();
+
+        table.row();
+        table.add(placeHolder1).height(70).expandX().top().center().padTop(15);
+        table.add(placeHolder2).height(70).expandX().top().center().padTop(15);
+        table.add(placeHolder3).height(70).expandX().top().center().padTop(15);
+        table.row();
+        table.add(placeHolderPrice1).height(40).top().center();
+        table.add(placeHolderPrice2).height(40).top().center();
+        table.add(placeHolderPrice3).height(40).top().center();
     }
 
     private ImageButton buildActionButton(String path) {
@@ -408,16 +448,17 @@ public class KidsManagerLayout extends ScreenAdapter {
         for (int i = 0; i < 11; i++) {
             Label newLabel = new Label("cell" + i, myLabelStyle2);
             statusCellLabels.add(newLabel);
-            table.add(newLabel).expand().fill().padLeft(20).padBottom(10).padTop(10);
+            table.add(newLabel).expandX().fillX().padLeft(30).height(37).width(100).left();
             if (i != 0) { // If it's not the first row
                 // Add two more statusCellLabels to the row
                 Label newLabel1 = new Label("cell" + (++i), myLabelStyle2);
                 statusCellLabels.add(newLabel1);
-                table.add(newLabel1).expand().fill().padLeft(20).padBottom(10).padTop(10);
+                table.add(newLabel1).expandX().fillX().height(37).width(100).left();
 
                 Label newLabel2 = new Label("cell" + (++i), myLabelStyle2);
                 statusCellLabels.add(newLabel2);
-                table.add(newLabel2).expand().fill().padLeft(20).padBottom(10).padTop(10);
+                table.add(newLabel2).expandX().fillX().height(37).width(100).left();
+
             }
             table.row();
         }

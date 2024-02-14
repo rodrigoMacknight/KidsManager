@@ -58,14 +58,6 @@ public class Kid extends Actor {
         return "Kid";
     }
 
-//    private Texture getRandomBabyTexture() {
-//        String[] babyImages = {"kids/baby1.png", "kids/baby2.png", "kids/baby3.png", "kids/baby4.png"};
-//        Random random = new Random();
-//        int index = random.nextInt(babyImages.length);
-//        this.textureName = babyImages[index];
-//        return new Texture(Gdx.files.internal(textureName));
-//    }
-
     @Override
     public void draw(Batch batch, float parentAlpha) {
         batch.draw(kidTexture, getX(), getY(), getWidth(), getHeight());

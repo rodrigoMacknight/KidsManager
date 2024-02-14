@@ -58,7 +58,7 @@ public class PlayScreen extends ScreenAdapter {
         camera.position.set(camera.viewportWidth / 2, camera.viewportHeight / 2, 0);
         camera.update();
         stage = new Stage(viewport, batch);
-        kidsManagerLayout = new KidsManagerLayout(stage);
+        kidsManagerLayout = new KidsManagerLayout(stage, this);
 
         //stage.setDebugUnderMouse(true);
         Table mainTable = kidsManagerLayout.buildMainTable();
@@ -85,11 +85,12 @@ public class PlayScreen extends ScreenAdapter {
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 6; j++) {
                 Texture frameTexture = new Texture(Gdx.files.internal("frame.png"));
+                Texture healthBar = new Texture(Gdx.files.internal("healthBar.png"));
 
                 float x = j * (frameWidth + padding) + xoffset;
                 float y = Gdx.graphics.getHeight() - ((i + 1) * (frameHeight + padding)) + yoffset;
 
-                KidsHolder kidsHolder = new KidsHolder(frameTexture, x, y);
+                KidsHolder kidsHolder = new KidsHolder(frameTexture, x, y, healthBar);
                 kidsHolder.setKid(null);
                 kidsHolders[i][j] = kidsHolder;
 
