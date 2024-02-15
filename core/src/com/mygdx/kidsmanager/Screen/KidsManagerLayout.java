@@ -334,26 +334,32 @@ public class KidsManagerLayout extends ScreenAdapter {
         menuTable.add(updatedRightTable).width(updatedRightTable.getWidth());
     }
     public void buildActionMenu(Table table) {
-        TextureRegionDrawable grayTexture = getColorPixel(Color.GRAY);
         TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
         textButtonStyle.font = font12;
-        textButtonStyle.up = grayTexture;
 
-        bathButton = buildActionButton("buttons/bathBtn.png" );
-        foodButton = buildActionButton("buttons/foodBtn.png");
-        playButton = buildActionButton("buttons/playBtn.png");
+        Texture bathButtonUp = new Texture(Gdx.files.internal("buttons/bathBtnUp.png"));
+        Texture bathButtonDown = new Texture(Gdx.files.internal("buttons/bathBtnDown.png"));
+        bathButton = buildButton(null, bathButtonUp, bathButtonDown);
+        Texture foodButtonUp = new Texture(Gdx.files.internal("buttons/foodBtnUp.png"));
+        Texture foodButtonDown = new Texture(Gdx.files.internal("buttons/foodBtnDown.png"));
+        foodButton = buildButton(null, foodButtonUp, foodButtonDown);
+//        playButton = buildActionButton("buttons/playBtn.png");
+//
+//        hitKidButton = buildActionButton("buttons/slap.png");
+//        medicButton = buildActionButton("buttons/medicBtn.png");
+//        sleepButton = buildActionButton("buttons/napBtn.png");
+//
+//        socializeButton = buildActionButton("buttons/socializeBtn.png");
 
-        hitKidButton = buildActionButton("buttons/slap.png");
-        medicButton = buildActionButton("buttons/medicBtn.png");
-        sleepButton = buildActionButton("buttons/napBtn.png");
-
-        socializeButton = buildActionButton("buttons/socializeBtn.png");
-        exerciseButton = buildActionButton("buttons/exerciseBtn.png");
-        studyButton = buildActionButton("buttons/studyBtn.png");
-
-        placeHolder1 = buildActionButton("buttons/socializeBtn.png");
-        placeHolder2 = buildActionButton("buttons/exerciseBtn.png");
-        placeHolder3 = buildActionButton("buttons/studyBtn.png");
+        Texture exerciseButtonUp = new Texture(Gdx.files.internal("buttons/exerciseBtnUp.png"));
+        Texture exerciseBtnDown = new Texture(Gdx.files.internal("buttons/exerciseBtnDown.png"));
+        exerciseButton = buildButton(null, exerciseButtonUp, exerciseBtnDown);
+//        exerciseButtonDown = buildActionButton("buttons/exerciseBtnDown.png");
+//        studyButton = buildActionButton("buttons/studyBtn.png");
+//
+//        placeHolder1 = buildActionButton("buttons/socializeBtn.png");
+//        placeHolder2 = buildActionButton("buttons/exerciseBtnUp.png");
+//        placeHolder3 = buildActionButton("buttons/studyBtn.png");
 
         Label bathPrice = new Label("200", myLabelStyle);
         Label foodPrice = new Label("200", myLabelStyle);
@@ -404,41 +410,41 @@ public class KidsManagerLayout extends ScreenAdapter {
         table.add(placeHolderPrice2).height(40).top().center();
         table.add(placeHolderPrice3).height(40).top().center();
     }
-
-    private ImageButton buildActionButton(String path) {
+    private ImageButton buildButton(ClickListener clickListener, Texture defaultTexture, Texture downTexture) {
         float buttonSize = 75f;
-        Texture bathBtnTexture = new Texture(Gdx.files.internal(path));
-        TextureRegionDrawable bathBtnDrawable = new TextureRegionDrawable(new TextureRegion(bathBtnTexture));
-        bathBtnDrawable.setMinSize(75,75);
-        ImageButton button1 = new ImageButton(bathBtnDrawable);
-        button1.setSize(buttonSize, buttonSize);
-        return button1;
+        TextureRegionDrawable btnUpDrawable = new TextureRegionDrawable(new TextureRegion(defaultTexture));
+        TextureRegionDrawable btnDownDrawable = new TextureRegionDrawable(new TextureRegion(downTexture));
+
+        btnUpDrawable.setMinSize(75, 75);
+        btnDownDrawable.setMinSize(75, 75);
+
+        ImageButton button = new ImageButton(btnUpDrawable, btnDownDrawable);
+        button.setSize(buttonSize, buttonSize);
+
+        if (clickListener != null) {
+            button.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    clickListener.clicked(event, x, y);
+                    button.getImage().setDrawable(new TextureRegionDrawable(new TextureRegion(downTexture)));
+                }
+            });
+        }
+        return button;
     }
     private void buildHireMenu(Table table) {
-        bathButton = buildActionButton("buttons/bathBtn.png" );
-        foodButton = buildActionButton("buttons/foodBtn.png");
-        playButton = buildActionButton("buttons/playBtn.png");
-
         table.row();
         table.add(bathButton).expand().top().center().padTop(5);
         table.add(foodButton).expand().top().center().padTop(5);
         table.add(playButton).expand().top().center().padTop(5);
     }
     private void buildCourseMenu(Table table) {
-        bathButton = buildActionButton("buttons/bathBtn.png" );
-        foodButton = buildActionButton("buttons/foodBtn.png");
-        playButton = buildActionButton("buttons/playBtn.png");
-
         table.row();
         table.add(bathButton).expand().top().center().padTop(5);
         table.add(foodButton).expand().top().center().padTop(5);
         table.add(playButton).expand().top().center().padTop(5);
     }
     private void buildOptionMenu(Table table) {
-        bathButton = buildActionButton("buttons/bathBtn.png" );
-        foodButton = buildActionButton("buttons/foodBtn.png");
-        playButton = buildActionButton("buttons/playBtn.png");
-
         table.row();
         table.add(bathButton).expand().top().center().padTop(5);
         table.add(foodButton).expand().top().center().padTop(5);
@@ -448,16 +454,16 @@ public class KidsManagerLayout extends ScreenAdapter {
         for (int i = 0; i < 11; i++) {
             Label newLabel = new Label("cell" + i, myLabelStyle2);
             statusCellLabels.add(newLabel);
-            table.add(newLabel).expandX().fillX().padLeft(30).height(37).width(100).left();
+            table.add(newLabel).expandX().fillX().padLeft(30).height(37).width(90).left();
             if (i != 0) { // If it's not the first row
                 // Add two more statusCellLabels to the row
                 Label newLabel1 = new Label("cell" + (++i), myLabelStyle2);
                 statusCellLabels.add(newLabel1);
-                table.add(newLabel1).expandX().fillX().height(37).width(100).left();
+                table.add(newLabel1).expandX().fillX().height(37).width(90).left();
 
                 Label newLabel2 = new Label("cell" + (++i), myLabelStyle2);
                 statusCellLabels.add(newLabel2);
-                table.add(newLabel2).expandX().fillX().height(37).width(100).left();
+                table.add(newLabel2).expandX().fillX().height(37).width(90).left();
 
             }
             table.row();

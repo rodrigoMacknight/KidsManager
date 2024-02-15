@@ -50,58 +50,58 @@ public class Actions {
                 }
             }
         });
-
-        kidsManagerLayout.playButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (selectedKid != null) {
-                    playWith(selectedKid);
-                    kidsManagerLayout.showActionMenuLogLabel("You played with the child.");
-                }
-            }
-        });
-
-        kidsManagerLayout.hitKidButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (selectedKid != null) {
-                    selectedKid.submission += 20;
-                    selectedKid.health-=5;
-                    kidsManagerLayout.showActionMenuLogLabel("You slapped the child.");
-                }
-            }
-        });
-
-        kidsManagerLayout.medicButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (selectedKid != null) {
-                    selectedKid.health = 100;
-                    PlayScreen.player.kidsBalance -= 2000;
-                    kidsManagerLayout.showActionMenuLogLabel("You took the child to the doctor.");
-                }
-            }
-        });
-
-        kidsManagerLayout.sleepButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (selectedKid != null) {
-                    selectedKid.energy = 100;
-                    kidsManagerLayout.showActionMenuLogLabel("You made the child sleep.");
-                }
-            }
-        });
-
-        kidsManagerLayout.socializeButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (selectedKid != null) {
-                    selectedKid.social += 40;
-                    kidsManagerLayout.showActionMenuLogLabel("You made the child socialize.");
-                }
-            }
-        });
+//
+//        kidsManagerLayout.playButton.addListener(new ClickListener() {
+//            @Override
+//            public void clicked(InputEvent event, float x, float y) {
+//                if (selectedKid != null) {
+//                    playWith(selectedKid);
+//                    kidsManagerLayout.showActionMenuLogLabel("You played with the child.");
+//                }
+//            }
+//        });
+//
+//        kidsManagerLayout.hitKidButton.addListener(new ClickListener() {
+//            @Override
+//            public void clicked(InputEvent event, float x, float y) {
+//                if (selectedKid != null) {
+//                    selectedKid.submission += 20;
+//                    selectedKid.health-=5;
+//                    kidsManagerLayout.showActionMenuLogLabel("You slapped the child.");
+//                }
+//            }
+//        });
+//
+//        kidsManagerLayout.medicButton.addListener(new ClickListener() {
+//            @Override
+//            public void clicked(InputEvent event, float x, float y) {
+//                if (selectedKid != null) {
+//                    selectedKid.health = 100;
+//                    PlayScreen.player.kidsBalance -= 2000;
+//                    kidsManagerLayout.showActionMenuLogLabel("You took the child to the doctor.");
+//                }
+//            }
+//        });
+//
+//        kidsManagerLayout.sleepButton.addListener(new ClickListener() {
+//            @Override
+//            public void clicked(InputEvent event, float x, float y) {
+//                if (selectedKid != null) {
+//                    selectedKid.energy = 100;
+//                    kidsManagerLayout.showActionMenuLogLabel("You made the child sleep.");
+//                }
+//            }
+//        });
+//
+//        kidsManagerLayout.socializeButton.addListener(new ClickListener() {
+//            @Override
+//            public void clicked(InputEvent event, float x, float y) {
+//                if (selectedKid != null) {
+//                    selectedKid.social += 40;
+//                    kidsManagerLayout.showActionMenuLogLabel("You made the child socialize.");
+//                }
+//            }
+//        });
 
         kidsManagerLayout.exerciseButton.addListener(new ClickListener() {
             @Override
@@ -115,15 +115,15 @@ public class Actions {
             }
         });
 
-        kidsManagerLayout.studyButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (selectedKid != null) {
-                    selectedKid.energy -= 5;
-                    selectedKid.intelligence += 5;
-                    kidsManagerLayout.showActionMenuLogLabel("You made the child study.");
-                }
-            }
-        });
+//        kidsManagerLayout.studyButton.addListener(new ClickListener() {
+//            @Override
+//            public void clicked(InputEvent event, float x, float y) {
+//                if (selectedKid != null) {
+//                    selectedKid.energy -= 5;
+//                    selectedKid.intelligence += 5;
+//                    kidsManagerLayout.showActionMenuLogLabel("You made the child study.");
+//                }
+//            }
+//        });
     }
 }
