@@ -343,23 +343,33 @@ public class KidsManagerLayout extends ScreenAdapter {
         Texture foodButtonUp = new Texture(Gdx.files.internal("buttons/foodBtnUp.png"));
         Texture foodButtonDown = new Texture(Gdx.files.internal("buttons/foodBtnDown.png"));
         foodButton = buildButton(null, foodButtonUp, foodButtonDown);
-//        playButton = buildActionButton("buttons/playBtn.png");
-//
-//        hitKidButton = buildActionButton("buttons/slap.png");
-//        medicButton = buildActionButton("buttons/medicBtn.png");
-//        sleepButton = buildActionButton("buttons/napBtn.png");
-//
-//        socializeButton = buildActionButton("buttons/socializeBtn.png");
+        Texture playButtonUp = new Texture(Gdx.files.internal("buttons/playBtn.png"));
+        Texture playButtonDown = new Texture(Gdx.files.internal("buttons/playBtn.png"));
+        playButton = buildButton(null, playButtonUp, playButtonDown);
 
+        Texture hitKidButtonUp = new Texture(Gdx.files.internal("buttons/slap.png"));
+        Texture hitKidButtonDown = new Texture(Gdx.files.internal("buttons/slap.png"));
+        hitKidButton = buildButton(null, hitKidButtonUp, hitKidButtonDown);
+        Texture medicButtonUp = new Texture(Gdx.files.internal("buttons/medicBtn.png"));
+        Texture medicButtonDown = new Texture(Gdx.files.internal("buttons/medicBtn.png"));
+        medicButton = buildButton(null, medicButtonUp, medicButtonDown);
+        Texture sleepButtonUp = new Texture(Gdx.files.internal("buttons/napBtn.png"));
+        Texture sleepButtonDown = new Texture(Gdx.files.internal("buttons/napBtn.png"));
+        sleepButton = buildButton(null, sleepButtonUp, sleepButtonDown);
+
+        Texture socializeButtonUp = new Texture(Gdx.files.internal("buttons/socializeBtn.png"));
+        Texture socializeButtonDown = new Texture(Gdx.files.internal("buttons/socializeBtn.png"));
+        socializeButton = buildButton(null, socializeButtonUp, socializeButtonDown);
         Texture exerciseButtonUp = new Texture(Gdx.files.internal("buttons/exerciseBtnUp.png"));
         Texture exerciseBtnDown = new Texture(Gdx.files.internal("buttons/exerciseBtnDown.png"));
         exerciseButton = buildButton(null, exerciseButtonUp, exerciseBtnDown);
-//        exerciseButtonDown = buildActionButton("buttons/exerciseBtnDown.png");
-//        studyButton = buildActionButton("buttons/studyBtn.png");
-//
-//        placeHolder1 = buildActionButton("buttons/socializeBtn.png");
-//        placeHolder2 = buildActionButton("buttons/exerciseBtnUp.png");
-//        placeHolder3 = buildActionButton("buttons/studyBtn.png");
+        Texture studyButtonUp = new Texture(Gdx.files.internal("buttons/studyBtn.png"));
+        Texture studyButtonDown = new Texture(Gdx.files.internal("buttons/studyBtn.png"));
+        studyButton = buildButton(null, studyButtonUp, studyButtonDown);
+
+        placeHolder1 = buildButton(null, socializeButtonUp, socializeButtonDown);
+        placeHolder2 = buildButton(null, exerciseButtonUp, exerciseBtnDown);
+        placeHolder3 = buildButton(null, studyButtonUp, studyButtonDown);
 
         Label bathPrice = new Label("200", myLabelStyle);
         Label foodPrice = new Label("200", myLabelStyle);
