@@ -14,14 +14,18 @@ public class Kid extends Actor {
     public int age;
     public int monthAge;
 
-    public int hunger = 10;
-    public int happiness = 100;
+    //stats
     public int health = 100;
-
+    public int hunger = 10;
     public int higiene = 100;
-    public int submission = 80;
     public  int energy = 100;
+    public int happiness = 100;
+
+    public int submission = 80;
+
     public int fitness = 50;
+
+    //attributes
     public  int social = 50;
     public  int education = 50;
     public int intelligence = 50;
@@ -31,6 +35,10 @@ public class Kid extends Actor {
     public  Texture[] kidsTextures = new Texture[4];
     public boolean dead = false;
 
+    public Texture selectorTexture = new Texture(Gdx.files.internal("selector.png"));
+    public boolean selected;
+    private int selectedSize;
+
     public Kid(float x, float y) {
         this.name = KidsNames.getRandomName();
         this.age = 0;
@@ -38,6 +46,7 @@ public class Kid extends Actor {
         this.kidTexture = kidsTextures[0];
         this.setSize(75, 95);
         this.setPosition(x + 25, y + 10);
+        this.setZIndex(0);
     }
 
     private void getRandomBabyTextureArray() {
@@ -52,6 +61,7 @@ public class Kid extends Actor {
         kidsTextures[2] = new Texture(Gdx.files.internal("kids/" + teen + (index + 1) + ".png"));
         kidsTextures[3] = new Texture(Gdx.files.internal("kids/" + adult + (index + 1) + ".png"));
         this.textureName ="baby" + (index + 1) + ".png";
+
     }
 
     private String getRandomName() {
@@ -60,6 +70,17 @@ public class Kid extends Actor {
 
     @Override
     public void draw(Batch batch, float parentAlpha) {
+        if(this.selectedSize > 5) {
+            this.selectedSize = 0;
+        } else {
+            selectedSize++;
+        }
+
+        if(this.selected){
+            batch.draw(selectorTexture, getX() - 5, getY() - 5, getWidth() + 10 +
+                    this.selectedSize, getHeight() + selectedSize);
+        }
+
         batch.draw(kidTexture, getX(), getY(), getWidth(), getHeight());
     }
     public void grownTexture() {

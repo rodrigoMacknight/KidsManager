@@ -29,7 +29,7 @@ public class PlayScreen extends ScreenAdapter {
     private final Batch batch;
     private final Stage stage;
     private final Texture background;
-    private final Actions actions;
+
     private final KidsHolder[][] kidsHolders = new KidsHolder[3][6];
 
     java.util.List<Kid> kids;
@@ -37,7 +37,7 @@ public class PlayScreen extends ScreenAdapter {
     private float elapsedTime = 0;
     private LocalDate currentDate;
 
-    public static float speedMultiplier = 1;
+    public static float speedMultiplier = 2;
     public static Kid selectedKid;
     public static Player player;
     Dialogs dialogs;
@@ -52,7 +52,7 @@ public class PlayScreen extends ScreenAdapter {
         batch = new SpriteBatch();
         Camera camera = new OrthographicCamera();
         Viewport viewport = new FitViewport(1280f, 720f);
-        actions = new Actions();
+
         player = new Player();
         viewport.apply();
         camera.position.set(camera.viewportWidth / 2, camera.viewportHeight / 2, 0);
@@ -94,6 +94,7 @@ public class PlayScreen extends ScreenAdapter {
                 KidsHolder kidsHolder = new KidsHolder(frameTexture, x, y, healthBar, redHealthBar);
                 kidsHolder.setKid(null);
                 kidsHolders[i][j] = kidsHolder;
+
 
                 stage.addActor(kidsHolder);
             }
@@ -211,6 +212,9 @@ public class PlayScreen extends ScreenAdapter {
                         @Override
                         public void clicked(InputEvent event, float x, float y) {
                             selectedKid = (Kid) event.getListenerActor();
+
+                            selectedKid.selected = true;
+
                             refreshKidsStats(selectedKid);
                         }
                     });

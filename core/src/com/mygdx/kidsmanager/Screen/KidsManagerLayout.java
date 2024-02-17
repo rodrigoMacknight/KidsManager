@@ -277,7 +277,7 @@ public class KidsManagerLayout extends ScreenAdapter {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("Normal speed");
-                PlayScreen.speedMultiplier = 1;
+                PlayScreen.speedMultiplier = 2;
             }
         });
 
@@ -285,7 +285,7 @@ public class KidsManagerLayout extends ScreenAdapter {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("2x");
-                PlayScreen.speedMultiplier = 2;
+                PlayScreen.speedMultiplier = 4;
             }
         });
 
@@ -293,7 +293,7 @@ public class KidsManagerLayout extends ScreenAdapter {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("4x");
-                PlayScreen.speedMultiplier = 4;
+                PlayScreen.speedMultiplier = 8;
             }
         });
 
@@ -301,7 +301,7 @@ public class KidsManagerLayout extends ScreenAdapter {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("8x");
-                PlayScreen.speedMultiplier = 8;
+                PlayScreen.speedMultiplier = 16;
             }
         });
     }
@@ -343,9 +343,12 @@ public class KidsManagerLayout extends ScreenAdapter {
         Texture foodButtonUp = new Texture(Gdx.files.internal("buttons/foodBtnUp.png"));
         Texture foodButtonDown = new Texture(Gdx.files.internal("buttons/foodBtnDown.png"));
         foodButton = buildButton(null, foodButtonUp, foodButtonDown);
-        Texture playButtonUp = new Texture(Gdx.files.internal("buttons/playBtn.png"));
-        Texture playButtonDown = new Texture(Gdx.files.internal("buttons/playBtn.png"));
-        playButton = buildButton(null, playButtonUp, playButtonDown);
+        Texture sleepButtonUp = new Texture(Gdx.files.internal("buttons/napBtn.png"));
+        Texture sleepButtonDown = new Texture(Gdx.files.internal("buttons/napBtn.png"));
+        sleepButton = buildButton(null, sleepButtonUp, sleepButtonDown);
+
+
+
 
         Texture hitKidButtonUp = new Texture(Gdx.files.internal("buttons/slap.png"));
         Texture hitKidButtonDown = new Texture(Gdx.files.internal("buttons/slap.png"));
@@ -353,9 +356,10 @@ public class KidsManagerLayout extends ScreenAdapter {
         Texture medicButtonUp = new Texture(Gdx.files.internal("buttons/medicBtn.png"));
         Texture medicButtonDown = new Texture(Gdx.files.internal("buttons/medicBtn.png"));
         medicButton = buildButton(null, medicButtonUp, medicButtonDown);
-        Texture sleepButtonUp = new Texture(Gdx.files.internal("buttons/napBtn.png"));
-        Texture sleepButtonDown = new Texture(Gdx.files.internal("buttons/napBtn.png"));
-        sleepButton = buildButton(null, sleepButtonUp, sleepButtonDown);
+        Texture playButtonUp = new Texture(Gdx.files.internal("buttons/playBtn.png"));
+        Texture playButtonDown = new Texture(Gdx.files.internal("buttons/playBtn.png"));
+        playButton = buildButton(null, playButtonUp, playButtonDown);
+
 
         Texture socializeButtonUp = new Texture(Gdx.files.internal("buttons/socializeBtn.png"));
         Texture socializeButtonDown = new Texture(Gdx.files.internal("buttons/socializeBtn.png"));
@@ -387,7 +391,7 @@ public class KidsManagerLayout extends ScreenAdapter {
         table.row();
         table.add(bathButton).height(70).expandX().top().center().padTop(15);
         table.add(foodButton).height(70).expandX().top().center().padTop(15);
-        table.add(playButton).height(70).expandX().top().center().padTop(15);
+        table.add(sleepButton).height(70).expandX().top().center().padTop(15);
         table.row();
         table.add(bathPrice).height(40).top().center();
         table.add(foodPrice).height(40).top().center();
@@ -396,7 +400,7 @@ public class KidsManagerLayout extends ScreenAdapter {
         table.row();
         table.add(hitKidButton).height(70).expandX().top().center().padTop(15);
         table.add(medicButton).height(70).expandX().top().center().padTop(15);
-        table.add(sleepButton).height(70).expandX().top().center().padTop(15);
+        table.add(playButton).height(70).expandX().top().center().padTop(15);
         table.row();
         table.add(hitKidPrice).height(40).top().center();
         table.add(medicPrice).height(40).top().center();
@@ -562,7 +566,6 @@ public class KidsManagerLayout extends ScreenAdapter {
         statusCellLabels.get(11).setText("");
         statusCellLabels.get(12).setText("");
     }
-
     public void setDate(String format) {
         if(this.timeLabel != null) {
             this.timeLabel.setText(format);

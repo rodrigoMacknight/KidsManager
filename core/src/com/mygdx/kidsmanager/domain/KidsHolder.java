@@ -23,6 +23,7 @@ public class KidsHolder extends Actor {
         this.frameImages = kidPhoto;
         this.setSize(127, 127);
         this.setPosition(x,y);
+        this.setZIndex(1);
     }
 
     @Override
@@ -30,13 +31,14 @@ public class KidsHolder extends Actor {
         // Apply the actor's position and scaling to the batch
         batch.draw(frameImages, getX(), getY(), getWidth(), getHeight());
 
+
         if (kid != null) {
             if (kid.health >= 30) {
                 float widthPercentage = (getWidth() - 30) / 100 * kid.health;
-                batch.draw(healthBar, getX() + 15, getY() + 40, widthPercentage, getHeight());
+                batch.draw(healthBar, getX() + 15, getY() + 45, widthPercentage, getHeight());
             } else {
                 float widthPercentage = (getWidth() - 30) / 100 * kid.health;
-                batch.draw(redHealthBar, getX() + 15, getY() + 40, widthPercentage, getHeight());
+                batch.draw(redHealthBar, getX() + 15, getY() + 45, widthPercentage, getHeight());
             }
         }
     }
