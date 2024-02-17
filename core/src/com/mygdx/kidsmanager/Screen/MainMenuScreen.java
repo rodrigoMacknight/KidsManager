@@ -16,7 +16,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.*;
 
 public class MainMenuScreen extends ScreenAdapter {
-	private static final float WORLD_WIDTH = 1600f;
+	private static final float WORLD_WIDTH = 1280f;
 	private static final float WORLD_HEIGHT = 720f;
 	private Game game;
 	private SpriteBatch batch;
@@ -65,7 +65,7 @@ public class MainMenuScreen extends ScreenAdapter {
 			@Override
 			public void clicked(InputEvent event, float x, float y) {
 				// Replace `YourGameScreen.class` with your actual game screen class
-				game.setScreen(new KidsManagerPlayScreen());
+				game.setScreen(new PlayScreen());
 			}
 		});
 
