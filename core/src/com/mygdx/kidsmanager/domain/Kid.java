@@ -4,37 +4,155 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
-import com.badlogic.gdx.scenes.scene2d.ui.Image;
 
 import java.util.Random;
 
 public class Kid extends Actor {
+
+
     public String name;
     public int age;
+    public int monthAge;
+
+    //stats
+    public int health = 100;
+    public int hunger = 10;
+    public int higiene = 100;
+    public  int energy = 100;
+    public int happiness = 100;
+
+    public int submission = 80;
+
+
+
+    //attributes
+    public  int social = 50;
+    public  int mentalHealth = 50;
+    public int intelligence = 50;
+    public int fitness = 50;
+    public int creativity = 50;
+
+    public String textureName;
     public Texture kidTexture;
-    public boolean isPopupVisible = false;
+    public  Texture[] kidsTextures = new Texture[4];
+    public boolean dead = false;
+
+    public Texture selectorTexture = new Texture(Gdx.files.internal("selector.png"));
+    public boolean selected;
+    private int selectedSize;
+
     public Kid(float x, float y) {
-        this.name = getRandomName();
+        this.name = KidsNames.getRandomName();
         this.age = 0;
-        this.kidTexture = getRandomBabyTexture();
-        this.setSize(130, 130);
-        this.setPosition(x, y);
+        getRandomBabyTextureArray();
+        this.kidTexture = kidsTextures[0];
+        this.setSize(75, 95);
+        this.setPosition(x + 25, y + 10);
+        this.setZIndex(0);
     }
 
-    private String getRandomName() {
-        return "Kid";
-    }
-
-
-    private Texture getRandomBabyTexture() {
-        String[] babyImages = {"kids/baby1.png", "kids/baby2.png", "kids/baby3.png", "kids/baby4.png"};
+    private void getRandomBabyTextureArray() {
+        String baby = "baby";
+        String child = "child";
+        String teen = "teen";
+        String adult = "adult";
         Random random = new Random();
-        int index = random.nextInt(babyImages.length);
-        return new Texture(Gdx.files.internal(babyImages[index]));
+        int index = random.nextInt(4); //theres 4 childs for now'
+        kidsTextures[0] = new Texture(Gdx.files.internal("kids/" + baby + (index + 1) + ".png"));
+        kidsTextures[1] = new Texture(Gdx.files.internal("kids/" + child + (index + 1) + ".png"));
+        kidsTextures[2] = new Texture(Gdx.files.internal("kids/" + teen + (index + 1) + ".png"));
+        kidsTextures[3] = new Texture(Gdx.files.internal("kids/" + adult + (index + 1) + ".png"));
+        this.textureName ="baby" + (index + 1) + ".png";
+
     }
+
 
     @Override
     public void draw(Batch batch, float parentAlpha) {
+        if(this.selectedSize > 5) {
+            this.selectedSize = 0;
+        } else {
+            selectedSize++;
+        }
+
+        if(this.selected){
+            batch.draw(selectorTexture, getX() - 5, getY() - 5, getWidth() + 10 +
+                    this.selectedSize, getHeight() + selectedSize);
+        }
+
         batch.draw(kidTexture, getX(), getY(), getWidth(), getHeight());
+    }
+    public void grownTexture() {
+
+        if (this.textureName.contains("baby")){
+            this.kidTexture = this.kidsTextures[1];
+            this.textureName = "child" + this.textureName.charAt(textureName.length() -1);
+        }
+        else if (this.textureName.contains("child")) {
+            this.kidTexture = this.kidsTextures[2];
+            this.textureName = "teen" + this.textureName.charAt(textureName.length() -1);
+        }
+        else if (this.textureName.contains("teen")) {
+            this.kidTexture = this.kidsTextures[3];
+            this.textureName = "adult" + this.textureName.charAt(textureName.length() -1);
+        }
+
+    }
+
+    public void passDay() {
+//        System.out.println("Passing day");
+        subtractDailyStats();
+
+        checkKidsHealth();
+
+        if (this.health <= 0) {
+            killKid();
+        }
+
+    }
+
+    private void checkKidsHealth() {
+        if (this.hunger > 80) {
+            this.happiness -= 5;
+            this.health -= 4;
+        }
+        if (this.higiene < 20) {
+            this.happiness -= 5;
+            this.health -= 1;
+        }
+        if ( this.happiness < 0) {
+            this.happiness = 0;
+        }
+
+    }
+
+    private void subtractDailyStats() {
+        if (this.hunger < 100) {
+            this.hunger += 1;
+        }
+        if (this.higiene > 0) {
+            this.higiene -= 2;
+        }
+        if (this.energy > 0) {
+            this.energy -= 2;
+        }
+        if (this.social > 0) {
+            this.social -= 1;
+        }
+//        if (this.mentalHealth > 0) {
+//            this.mentalHealth -= 1;
+//        }
+    }
+
+    private void killKid() {
+        this.health = 0;
+        this.happiness = 0;
+        this.hunger = 0;
+        this.higiene = 0;
+        this.energy = 0;
+        this.social = 0;
+        this.mentalHealth = 0;
+        this.kidTexture = new Texture(Gdx.files.internal("deadKids/grave.png"));
+        this.dead = true;
     }
 }
