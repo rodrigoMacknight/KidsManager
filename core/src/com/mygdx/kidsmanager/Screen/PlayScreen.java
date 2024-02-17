@@ -211,6 +211,8 @@ public class PlayScreen extends ScreenAdapter {
                     newKid.addListener(new ClickListener() {
                         @Override
                         public void clicked(InputEvent event, float x, float y) {
+                            selectedKid.selected = false;
+
                             selectedKid = (Kid) event.getListenerActor();
 
                             selectedKid.selected = true;

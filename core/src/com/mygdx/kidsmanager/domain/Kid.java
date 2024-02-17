@@ -23,12 +23,13 @@ public class Kid extends Actor {
 
     public int submission = 80;
 
-    public int fitness = 50;
+
 
     //attributes
     public  int social = 50;
-    public  int education = 50;
+    public  int mentalHealth = 50;
     public int intelligence = 50;
+    public int fitness = 50;
 
     public String textureName;
     public Texture kidTexture;
@@ -64,9 +65,6 @@ public class Kid extends Actor {
 
     }
 
-    private String getRandomName() {
-        return "Kid";
-    }
 
     @Override
     public void draw(Batch batch, float parentAlpha) {
@@ -115,7 +113,7 @@ public class Kid extends Actor {
     private void checkKidsHealth() {
         if (this.hunger > 80) {
             this.happiness -= 5;
-            this.health -= 3;
+            this.health -= 4;
         }
         if (this.higiene < 20) {
             this.happiness -= 5;
@@ -134,11 +132,11 @@ public class Kid extends Actor {
             this.energy -= 2;
         }
         if (this.social > 0) {
-            this.social -= 2;
+            this.social -= 1;
         }
-        if (this.education > 0) {
-            this.education -= 1;
-        }
+//        if (this.mentalHealth > 0) {
+//            this.mentalHealth -= 1;
+//        }
     }
 
     private void killKid() {
@@ -148,7 +146,7 @@ public class Kid extends Actor {
         this.higiene = 0;
         this.energy = 0;
         this.social = 0;
-        this.education = 0;
+        this.mentalHealth = 0;
         this.kidTexture = new Texture(Gdx.files.internal("deadKids/grave.png"));
         this.dead = true;
     }
