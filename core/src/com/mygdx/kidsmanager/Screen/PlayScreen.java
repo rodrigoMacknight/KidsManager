@@ -24,7 +24,7 @@ import java.util.ArrayList;
 
 public class PlayScreen extends ScreenAdapter {
 
-    public static final int GROWTH_PERIOD = 3;
+    public static final int GROWTH_PERIOD = 5;
     private final KidsManagerLayout kidsManagerLayout;
     private final Batch batch;
     private final Stage stage;
@@ -84,6 +84,7 @@ public class PlayScreen extends ScreenAdapter {
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 6; j++) {
+
                 Texture frameTexture = new Texture(Gdx.files.internal("frame.png"));
                 Texture healthBar = new Texture(Gdx.files.internal("healthBar.png"));
                 Texture redHealthBar = new Texture(Gdx.files.internal("redHealthBar.png"));
@@ -117,7 +118,7 @@ public class PlayScreen extends ScreenAdapter {
             }
         }
 
-        // Update the Label and money"XT4", "C3PO", "R2D2", "BB8", "C3PO", "R2D2", "BB8", "C3PO", "R2D2", "BB8",
+
         kidsManagerLayout.setDate(currentDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         kidsManagerLayout.updateGoldStatus(player);
 

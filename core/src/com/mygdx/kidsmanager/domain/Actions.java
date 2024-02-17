@@ -8,7 +8,18 @@ import com.mygdx.kidsmanager.Screen.PlayScreen;
 import static com.mygdx.kidsmanager.Screen.PlayScreen.selectedKid;
 
 public class Actions {
+    public static int exercisePrice = 120;
+    public static int studyPrice = 120;
+    public static int guitarPrice = 120;
+    public static int socializePrice = 80;
+    public static int playWithPrice = 80;
+    public static int playVideoGamePrice = 80;
+    public static int sleepPrice = 80;
     KidsManagerLayout kidsManagerLayout;
+
+    public static int foodCost = 20;
+    public static int bathCost = 10;
+    public static int medicCost = 2000;
 
     public Actions(KidsManagerLayout kidsManagerLayout) {
         this.kidsManagerLayout = kidsManagerLayout;
@@ -23,7 +34,7 @@ public class Actions {
             kidsManagerLayout.showActionMenuLogLabel("The child is not submissive enough.");
             return false;
         } else {
-            selectedKid.submission-=3;
+            selectedKid.submission-=2;
             return true;
         }
 

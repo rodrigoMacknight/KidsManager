@@ -48,7 +48,8 @@ public class KidsManagerLayout extends ScreenAdapter {
     private com.mygdx.kidsmanager.domain.Actions actions;
 
 
-    public KidsManagerLayout(Stage stage, PlayScreen playScreen) {
+    public KidsManagerLayout(Stage stage,
+                             PlayScreen playScreen) {
         font12 = new BitmapFont(Gdx.files.internal("pressStart12.fnt"));
         myLabelStyle = new Label.LabelStyle(font12, Color.WHITE);
 
@@ -57,7 +58,6 @@ public class KidsManagerLayout extends ScreenAdapter {
 
         actionMenuLogLabel = new Label("", myLabelStyle);
         stage.addActor(actionMenuLogLabel);
-
         this.stage = stage;
     }
     private MenuState currentMenuState = MenuState.ACTION_MENU;
@@ -277,7 +277,7 @@ public class KidsManagerLayout extends ScreenAdapter {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("Normal speed");
-                PlayScreen.speedMultiplier = 2;
+                PlayScreen.speedMultiplier = 1;
             }
         });
 
@@ -285,7 +285,7 @@ public class KidsManagerLayout extends ScreenAdapter {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("2x");
-                PlayScreen.speedMultiplier = 4;
+                PlayScreen.speedMultiplier = 2;
             }
         });
 
@@ -293,14 +293,14 @@ public class KidsManagerLayout extends ScreenAdapter {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("4x");
-                PlayScreen.speedMultiplier = 8;
+                PlayScreen.speedMultiplier = 4;
             }
         });
 
         _8x.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                System.out.println("8x");
+                System.out.println("16x");
                 PlayScreen.speedMultiplier = 16;
             }
         });
@@ -367,8 +367,8 @@ public class KidsManagerLayout extends ScreenAdapter {
         table.row();
 
 
-        Label hitKidPrice = new Label("100", myLabelStyle);
-        Label medicPrice = new Label("100", myLabelStyle);
+        Label hitKidPrice = new Label("$0", myLabelStyle);
+        Label medicPrice = new Label("$" + actions.medicCost, myLabelStyle);
         Label placeHolderPrice3 = new Label("100", myLabelStyle);
 
         table.add(hitKidPrice).height(40).top().center();
@@ -394,9 +394,9 @@ public class KidsManagerLayout extends ScreenAdapter {
         table.add(guitarButton).height(70).expandX().top().center().padTop(15);
         table.row();
 
-        Label exercisePrice = new Label("100", myLabelStyle);
-        Label studyPrice = new Label("100", myLabelStyle);
-        Label guitarPrice = new Label("100", myLabelStyle);
+        Label exercisePrice = new Label("$" + actions.exercisePrice, myLabelStyle);
+        Label studyPrice = new Label("$" + actions.studyPrice, myLabelStyle);
+        Label guitarPrice = new Label("$" + actions.guitarPrice , myLabelStyle);
 
         table.add(exercisePrice).height(40).top().center();
         table.add(studyPrice).height(40).top().center();
@@ -415,9 +415,9 @@ public class KidsManagerLayout extends ScreenAdapter {
         Texture playVideogameButtonDown = new Texture(Gdx.files.internal("buttons/playstationBtn.png"));
         playstationButton = buildButton(null, playVideogameButtonUp, playVideogameButtonDown);
 
-        Label socializePrice = new Label("100", myLabelStyle);
-        Label playWithKidPrice = new Label("100", myLabelStyle);
-        Label playVideoGamePrice = new Label("100", myLabelStyle);
+        Label socializePrice = new Label("$" + actions.socializePrice, myLabelStyle);
+        Label playWithKidPrice = new Label("$" + actions.playWithPrice, myLabelStyle);
+        Label playVideoGamePrice = new Label("$" + actions.playVideoGamePrice, myLabelStyle);
         table.row();
         table.add(socializeButton).height(70).expandX().top().center().padTop(15);
         table.add(playButton).height(70).expandX().top().center().padTop(15);
@@ -444,9 +444,9 @@ public class KidsManagerLayout extends ScreenAdapter {
         table.add(foodButton).height(70).expandX().top().center().padTop(15);
         table.add(sleepButton).height(70).expandX().top().center().padTop(15);
         table.row();
-        Label bathPrice = new Label("200", myLabelStyle);
-        Label foodPrice = new Label("200", myLabelStyle);
-        Label sleepPrice = new Label("100", myLabelStyle);
+        Label bathPrice = new Label("$" + actions.bathCost, myLabelStyle);
+        Label foodPrice = new Label("$" + actions.foodCost, myLabelStyle);
+        Label sleepPrice = new Label("$" + actions.sleepPrice, myLabelStyle);
         table.add(bathPrice).height(40).top().center();
         table.add(foodPrice).height(40).top().center();
         table.add(sleepPrice).height(40).top().center();
@@ -595,8 +595,7 @@ public class KidsManagerLayout extends ScreenAdapter {
 
         statusCellLabels.get(10).setText("Fitness: " + selectedKid.fitness);
         statusCellLabels.get(11).setText("Intelligence: " + selectedKid.intelligence);
-
-        statusCellLabels.get(12).setText("");
+        statusCellLabels.get(12).setText("Creativity: " + selectedKid.creativity);
     }
     public void setDate(String format) {
         if(this.timeLabel != null) {
