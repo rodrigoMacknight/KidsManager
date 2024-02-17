@@ -29,9 +29,10 @@ public class KidsManagerLayout extends ScreenAdapter {
     public ImageButton socializeButton;
     public ImageButton exerciseButton;
     public ImageButton studyButton;
-    public ImageButton placeHolder1;
-    public ImageButton placeHolder2;
-    public ImageButton placeHolder3;
+    public ImageButton guitarButton;
+    public ImageButton playstationButton;
+
+    public ImageButton psychatristButton;
     private  Label timeLabel;
     BitmapFont font12;
     BitmapFont font10;
@@ -45,8 +46,7 @@ public class KidsManagerLayout extends ScreenAdapter {
     private Stage stage;
     public Label actionMenuLogLabel;
     private com.mygdx.kidsmanager.domain.Actions actions;
-    private ImageButton guitarButton;
-    private ImageButton playstationButton;
+
 
     public KidsManagerLayout(Stage stage, PlayScreen playScreen) {
         font12 = new BitmapFont(Gdx.files.internal("pressStart12.fnt"));
@@ -106,8 +106,6 @@ public class KidsManagerLayout extends ScreenAdapter {
 
     private Table buildLeftTable() {
         Table leftTable = new Table();
-//        TextureRegionDrawable green = getColorPixel(Color.GREEN);
-//        leftTable.setBackground(green);
 
         leftTable.setWidth((Gdx.graphics. getWidth() * 9) / 12);
 
@@ -331,8 +329,8 @@ public class KidsManagerLayout extends ScreenAdapter {
         menuTable.clearChildren();
 
         Table updatedRightTable = buildRightTable();
-        actions = new com.mygdx.kidsmanager.domain.Actions();
-        actions.addActions(this);
+        actions = new com.mygdx.kidsmanager.domain.Actions(this);
+        actions.addActions();
         menuTable.add(updatedRightTable).width(updatedRightTable.getWidth());
     }
     public void buildActionMenu(Table table) {
@@ -359,12 +357,13 @@ public class KidsManagerLayout extends ScreenAdapter {
         Texture hitKidButtonDown = new Texture(Gdx.files.internal("buttons/slap.png"));
         hitKidButton = buildButton(null, hitKidButtonUp, hitKidButtonDown);
 
-        placeHolder3 = buildButton(null, hitKidButtonDown, hitKidButtonUp);
+        Texture psychatristButtonUp = new Texture(Gdx.files.internal("buttons/psychyatristBtn.png"));
+        psychatristButton = buildButton(null, psychatristButtonUp, psychatristButtonUp);
 
         table.row();
         table.add(hitKidButton).height(70).expandX().top().center().padTop(15);
         table.add(medicButton).height(70).expandX().top().center().padTop(15);
-        table.add(placeHolder3).height(70).expandX().top().center().padTop(15);
+        table.add(psychatristButton).height(70).expandX().top().center().padTop(15);
         table.row();
 
 
@@ -592,7 +591,7 @@ public class KidsManagerLayout extends ScreenAdapter {
         statusCellLabels.get(6).setText("Happiness: " + selectedKid.happiness);
         statusCellLabels.get(7).setText("Social: " + selectedKid.social);
         statusCellLabels.get(8).setText("Mental Health: " + selectedKid.mentalHealth);
-        statusCellLabels.get(9).setText("Submission" + selectedKid.submission);
+        statusCellLabels.get(9).setText("Submission: " + selectedKid.submission);
 
         statusCellLabels.get(10).setText("Fitness: " + selectedKid.fitness);
         statusCellLabels.get(11).setText("Intelligence: " + selectedKid.intelligence);

@@ -66,8 +66,8 @@ public class PlayScreen extends ScreenAdapter {
         stage.addActor(mainTable);
         currentDate = LocalDate.of(2000, 1, 1);
 
-        Actions actions = new Actions();
-        actions.addActions(kidsManagerLayout);
+        Actions actions = new Actions(kidsManagerLayout);
+        actions.addActions();
 
         dialogs = new Dialogs(skin, this);
 

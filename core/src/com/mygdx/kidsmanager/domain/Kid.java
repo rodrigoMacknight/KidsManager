@@ -30,6 +30,7 @@ public class Kid extends Actor {
     public  int mentalHealth = 50;
     public int intelligence = 50;
     public int fitness = 50;
+    public int creativity = 50;
 
     public String textureName;
     public Texture kidTexture;
@@ -119,6 +120,10 @@ public class Kid extends Actor {
             this.happiness -= 5;
             this.health -= 1;
         }
+        if ( this.happiness < 0) {
+            this.happiness = 0;
+        }
+
     }
 
     private void subtractDailyStats() {
