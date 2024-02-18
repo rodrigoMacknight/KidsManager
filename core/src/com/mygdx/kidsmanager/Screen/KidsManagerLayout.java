@@ -13,6 +13,8 @@ import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.mygdx.kidsmanager.domain.HireActions;
+import com.mygdx.kidsmanager.domain.Hires;
 import com.mygdx.kidsmanager.domain.Kid;
 import com.mygdx.kidsmanager.domain.Player;
 
@@ -20,6 +22,12 @@ import java.util.ArrayList;
 import java.util.List;
 
 public class KidsManagerLayout extends ScreenAdapter {
+
+    public ImageButton reggaeBoyButton;
+    public ImageButton emoGirlButton;
+    public ImageButton babySitterWomanButton;
+    public ImageButton babySitterManButton;
+
     public ImageButton bathButton;
     public ImageButton foodButton;
     public ImageButton playButton;
@@ -46,7 +54,11 @@ public class KidsManagerLayout extends ScreenAdapter {
     private Stage stage;
     public Label actionMenuLogLabel;
     private com.mygdx.kidsmanager.domain.Actions actions;
-
+    public HireActions hireActions;
+    Texture reggaeBoyButtonUp = new Texture(Gdx.files.internal("hires/reggaeBoy.png"));
+    Texture emoGirlButtonUp = new Texture(Gdx.files.internal("hires/emoGirl.png"));
+    Texture babySitterWomanButtonUp = new Texture(Gdx.files.internal("hires/babysitterMatureMan.png"));
+    Texture babySitterManButtonUp = new Texture(Gdx.files.internal("hires/babySitterMatureWoman.png"));
 
     public KidsManagerLayout(Stage stage,
                              PlayScreen playScreen) {
@@ -58,6 +70,7 @@ public class KidsManagerLayout extends ScreenAdapter {
 
         actionMenuLogLabel = new Label("", myLabelStyle);
         stage.addActor(actionMenuLogLabel);
+
         this.stage = stage;
     }
     private MenuState currentMenuState = MenuState.ACTION_MENU;
@@ -170,8 +183,8 @@ public class KidsManagerLayout extends ScreenAdapter {
     }
     private Table buildActionsMenu() {
         Table menuTable = new Table();
-//        TextureRegionDrawable red = getColorPixel(Color.RED);
-//        menuTable.setBackground(red);
+        actions = new com.mygdx.kidsmanager.domain.Actions(this);
+        actions.addActions();
         buildActionMenu(menuTable);
         return menuTable;
     }
@@ -179,6 +192,8 @@ public class KidsManagerLayout extends ScreenAdapter {
     private Table buildHiresMenu() {
         Table menuTable = new Table();
         buildHireMenu(menuTable);
+        hireActions = new HireActions(this);
+        hireActions.addHiresActions();
         return menuTable;
     }
     private Table buildCoursesMenu() {
@@ -202,16 +217,13 @@ public class KidsManagerLayout extends ScreenAdapter {
 
     private Table buildStatsMenu() {
         Table mainMenuTable = new Table();
-//        TextureRegionDrawable white = getColorPixel(Color.WHITE);
-//        mainMenuTable.setBackground(white);
+
         buildStatus(mainMenuTable);
         return mainMenuTable;
     }
 
     private Table buildSpeedMenu() {
         Table speedMenuTable = new Table();
-//        TextureRegionDrawable cyan = getColorPixel(Color.CYAN);
-//        speedMenuTable.setBackground(cyan);
 
         buildTimeMenu(speedMenuTable);
         return speedMenuTable;
@@ -329,8 +341,7 @@ public class KidsManagerLayout extends ScreenAdapter {
         menuTable.clearChildren();
 
         Table updatedRightTable = buildRightTable();
-        actions = new com.mygdx.kidsmanager.domain.Actions(this);
-        actions.addActions();
+
         menuTable.add(updatedRightTable).width(updatedRightTable.getWidth());
     }
     public void buildActionMenu(Table table) {
@@ -351,14 +362,14 @@ public class KidsManagerLayout extends ScreenAdapter {
 
         Texture medicButtonUp = new Texture(Gdx.files.internal("buttons/medicBtn.png"));
         Texture medicButtonDown = new Texture(Gdx.files.internal("buttons/medicBtn.png"));
-        medicButton = buildButton(null, medicButtonUp, medicButtonDown);
+        medicButton = buildActionButtn(null, medicButtonUp, medicButtonDown);
 
         Texture hitKidButtonUp = new Texture(Gdx.files.internal("buttons/slap.png"));
         Texture hitKidButtonDown = new Texture(Gdx.files.internal("buttons/slap.png"));
-        hitKidButton = buildButton(null, hitKidButtonUp, hitKidButtonDown);
+        hitKidButton = buildActionButtn(null, hitKidButtonUp, hitKidButtonDown);
 
         Texture psychatristButtonUp = new Texture(Gdx.files.internal("buttons/psychyatristBtn.png"));
-        psychatristButton = buildButton(null, psychatristButtonUp, psychatristButtonUp);
+        psychatristButton = buildActionButtn(null, psychatristButtonUp, psychatristButtonUp);
 
         table.row();
         table.add(hitKidButton).height(70).expandX().top().center().padTop(15);
@@ -369,24 +380,24 @@ public class KidsManagerLayout extends ScreenAdapter {
 
         Label hitKidPrice = new Label("$0", myLabelStyle);
         Label medicPrice = new Label("$" + actions.medicCost, myLabelStyle);
-        Label placeHolderPrice3 = new Label("100", myLabelStyle);
+        Label psychiatristPrice = new Label("$" +  actions.psychatristPrice, myLabelStyle);
 
         table.add(hitKidPrice).height(40).top().center();
         table.add(medicPrice).height(40).top().center();
-        table.add(placeHolderPrice3).height(40).top().center();
+        table.add(psychiatristPrice).height(40).top().center();
     }
 
     private void buildSkillsActions(Table table) {
         Texture guitarButtonUp = new Texture(Gdx.files.internal("buttons/guitarBtn.png"));
         Texture guitarButtonDown = new Texture(Gdx.files.internal("buttons/guitarBtn.png"));
-        guitarButton = buildButton(null, guitarButtonUp, guitarButtonDown);
+        guitarButton = buildActionButtn(null, guitarButtonUp, guitarButtonDown);
 
         Texture exerciseButtonUp = new Texture(Gdx.files.internal("buttons/exerciseBtnUp.png"));
         Texture exerciseBtnDown = new Texture(Gdx.files.internal("buttons/exerciseBtnDown.png"));
-        exerciseButton = buildButton(null, exerciseButtonUp, exerciseBtnDown);
+        exerciseButton = buildActionButtn(null, exerciseButtonUp, exerciseBtnDown);
         Texture studyButtonUp = new Texture(Gdx.files.internal("buttons/studyBtn.png"));
         Texture studyButtonDown = new Texture(Gdx.files.internal("buttons/studyBtn.png"));
-        studyButton = buildButton(null, studyButtonUp, studyButtonDown);
+        studyButton = buildActionButtn(null, studyButtonUp, studyButtonDown);
 
         table.row();
         table.add(exerciseButton).height(70).expandX().top().center().padTop(15);
@@ -407,13 +418,13 @@ public class KidsManagerLayout extends ScreenAdapter {
 
         Texture socializeButtonUp = new Texture(Gdx.files.internal("buttons/socializeBtn.png"));
         Texture socializeButtonDown = new Texture(Gdx.files.internal("buttons/socializeBtn.png"));
-        socializeButton = buildButton(null, socializeButtonUp, socializeButtonDown);
+        socializeButton = buildActionButtn(null, socializeButtonUp, socializeButtonDown);
         Texture playButtonUp = new Texture(Gdx.files.internal("buttons/playBtn.png"));
         Texture playButtonDown = new Texture(Gdx.files.internal("buttons/playBtn.png"));
-        playButton = buildButton(null, playButtonUp, playButtonDown);
+        playButton = buildActionButtn(null, playButtonUp, playButtonDown);
         Texture playVideogameButtonUp = new Texture(Gdx.files.internal("buttons/playstationBtn.png"));
         Texture playVideogameButtonDown = new Texture(Gdx.files.internal("buttons/playstationBtn.png"));
-        playstationButton = buildButton(null, playVideogameButtonUp, playVideogameButtonDown);
+        playstationButton = buildActionButtn(null, playVideogameButtonUp, playVideogameButtonDown);
 
         Label socializePrice = new Label("$" + actions.socializePrice, myLabelStyle);
         Label playWithKidPrice = new Label("$" + actions.playWithPrice, myLabelStyle);
@@ -431,13 +442,13 @@ public class KidsManagerLayout extends ScreenAdapter {
     private void buildBasicActions(Table table) {
         Texture bathButtonUp = new Texture(Gdx.files.internal("buttons/bathBtnUp.png"));
         Texture bathButtonDown = new Texture(Gdx.files.internal("buttons/bathBtnDown.png"));
-        bathButton = buildButton(null, bathButtonUp, bathButtonDown);
+        bathButton = buildActionButtn(null, bathButtonUp, bathButtonDown);
         Texture foodButtonUp = new Texture(Gdx.files.internal("buttons/foodBtnUp.png"));
         Texture foodButtonDown = new Texture(Gdx.files.internal("buttons/foodBtnDown.png"));
-        foodButton = buildButton(null, foodButtonUp, foodButtonDown);
+        foodButton = buildActionButtn(null, foodButtonUp, foodButtonDown);
         Texture sleepButtonUp = new Texture(Gdx.files.internal("buttons/napBtn.png"));
         Texture sleepButtonDown = new Texture(Gdx.files.internal("buttons/napBtn.png"));
-        sleepButton = buildButton(null, sleepButtonUp, sleepButtonDown);
+        sleepButton = buildActionButtn(null, sleepButtonUp, sleepButtonDown);
 
         table.row();
         table.add(bathButton).height(70).expandX().top().center().padTop(15);
@@ -452,7 +463,7 @@ public class KidsManagerLayout extends ScreenAdapter {
         table.add(sleepPrice).height(40).top().center();
     }
 
-    private ImageButton buildButton(ClickListener clickListener, Texture defaultTexture, Texture downTexture) {
+    private ImageButton buildActionButtn(ClickListener clickListener, Texture defaultTexture, Texture downTexture) {
         float buttonSize = 75f;
         TextureRegionDrawable btnUpDrawable = new TextureRegionDrawable(new TextureRegion(defaultTexture));
         TextureRegionDrawable btnDownDrawable = new TextureRegionDrawable(new TextureRegion(downTexture));
@@ -475,10 +486,20 @@ public class KidsManagerLayout extends ScreenAdapter {
         return button;
     }
     private void buildHireMenu(Table table) {
+
+        reggaeBoyButton = buildActionButtn(null, reggaeBoyButtonUp, reggaeBoyButtonUp);
+        emoGirlButton = buildActionButtn(null, emoGirlButtonUp, emoGirlButtonUp);
+        babySitterWomanButton = buildActionButtn(null, babySitterWomanButtonUp, babySitterWomanButtonUp);
+        babySitterManButton = buildActionButtn(null, babySitterManButtonUp, babySitterManButtonUp);
+
         table.row();
-        table.add(bathButton).expand().top().center().padTop(5);
-        table.add(foodButton).expand().top().center().padTop(5);
-        table.add(playButton).expand().top().center().padTop(5);
+        table.add(reggaeBoyButton).expand().top().center().padTop(5);
+        table.add(emoGirlButton).expand().top().center().padTop(5);
+        table.add(babySitterWomanButton).expand().top().center().padTop(5);
+        table.row();
+        table.add(babySitterManButton).expand().top().center().padTop(5);
+
+
     }
     private void buildCourseMenu(Table table) {
         table.row();
@@ -596,6 +617,23 @@ public class KidsManagerLayout extends ScreenAdapter {
         statusCellLabels.get(10).setText("Fitness: " + selectedKid.fitness);
         statusCellLabels.get(11).setText("Intelligence: " + selectedKid.intelligence);
         statusCellLabels.get(12).setText("Creativity: " + selectedKid.creativity);
+    }
+    public void refreshHiresStats(Hires selectedHire) {
+        statusCellLabels.get(0).setText("Name: " + selectedHire.name);
+        statusCellLabels.get(1).setText("Age: " + selectedHire.age);
+        statusCellLabels.get(2).setText("Work Hours: " + selectedHire.workHours);
+        statusCellLabels.get(3).setText("Salary: " + selectedHire.salary);
+        statusCellLabels.get(4).setText("Efficiency: " + selectedHire.efficiency);
+
+        statusCellLabels.get(5).setText("" );
+
+        statusCellLabels.get(6).setText("");
+        statusCellLabels.get(7).setText("");
+        statusCellLabels.get(8).setText("");
+        statusCellLabels.get(9).setText("");
+        statusCellLabels.get(10).setText("");
+        statusCellLabels.get(11).setText("");
+        statusCellLabels.get(12).setText("");
     }
     public void setDate(String format) {
         if(this.timeLabel != null) {

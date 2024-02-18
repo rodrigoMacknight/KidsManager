@@ -8,6 +8,7 @@ import com.mygdx.kidsmanager.Screen.PlayScreen;
 import static com.mygdx.kidsmanager.Screen.PlayScreen.selectedKid;
 
 public class Actions {
+    KidsManagerLayout kidsManagerLayout;
     public static int exercisePrice = 120;
     public static int studyPrice = 120;
     public static int guitarPrice = 120;
@@ -15,11 +16,12 @@ public class Actions {
     public static int playWithPrice = 80;
     public static int playVideoGamePrice = 80;
     public static int sleepPrice = 80;
-    KidsManagerLayout kidsManagerLayout;
+    public static int psychatristPrice = 2000;
 
     public static int foodCost = 20;
     public static int bathCost = 10;
     public static int medicCost = 2000;
+    public static int psychatristCost = 2000;
 
     public Actions(KidsManagerLayout kidsManagerLayout) {
         this.kidsManagerLayout = kidsManagerLayout;
@@ -70,6 +72,9 @@ public class Actions {
     }
 
     public void addActions() {
+        if (kidsManagerLayout.bathButton == null) {
+            return;
+        }
         kidsManagerLayout.bathButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -217,6 +222,20 @@ public class Actions {
                     selectedKid.happiness += 5;
                     selectedKid.mentalHealth += 5;
                     kidsManagerLayout.showActionMenuLogLabel("You made the child play playstation.");
+                }
+            }
+        });
+
+        kidsManagerLayout.psychatristButton.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (selectedKid != null) {
+                    if(!canPerformAction(selectedKid)) {
+                        return;
+                    }
+                    selectedKid.mentalHealth = 100;
+                    PlayScreen.player.kidsBalance -= psychatristCost;
+                    kidsManagerLayout.showActionMenuLogLabel("You took the child to the psychiatrist.");
                 }
             }
         });

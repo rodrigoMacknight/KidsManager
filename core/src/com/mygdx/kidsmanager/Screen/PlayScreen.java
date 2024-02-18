@@ -12,10 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
-import com.mygdx.kidsmanager.domain.Actions;
-import com.mygdx.kidsmanager.domain.Kid;
-import com.mygdx.kidsmanager.domain.KidsHolder;
-import com.mygdx.kidsmanager.domain.Player;
+import com.mygdx.kidsmanager.domain.*;
 import com.mygdx.kidsmanager.service.Dialogs;
 
 import java.time.LocalDate;
@@ -39,6 +36,8 @@ public class PlayScreen extends ScreenAdapter {
 
     public static float speedMultiplier = 2;
     public static Kid selectedKid;
+    public static Hires selectedHire;
+
     public static Player player;
     Dialogs dialogs;
 
@@ -122,9 +121,7 @@ public class PlayScreen extends ScreenAdapter {
         kidsManagerLayout.setDate(currentDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         kidsManagerLayout.updateGoldStatus(player);
 
-        if (selectedKid != null) {
-            refreshKidsStats(selectedKid);
-        }
+        drawStatusMenu();
 
         batch.begin();
         batch.draw(background, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
@@ -133,6 +130,17 @@ public class PlayScreen extends ScreenAdapter {
         stage.act();
         stage.draw();
     }
+
+    private void drawStatusMenu() {
+        if (selectedKid != null) {
+            refreshKidsStats(selectedKid);
+            return;
+        }
+        if (selectedHire != null) {
+            kidsManagerLayout.refreshHiresStats(selectedHire);
+        }
+    }
+
     private void updateMonth() {
         if (currentDate.getDayOfMonth() == 1) {
            for (Kid kid: kids) {
@@ -212,7 +220,8 @@ public class PlayScreen extends ScreenAdapter {
                     newKid.addListener(new ClickListener() {
                         @Override
                         public void clicked(InputEvent event, float x, float y) {
-                            selectedKid.selected = false;
+                            if (selectedKid != null)
+                                selectedKid.selected = false;
 
                             selectedKid = (Kid) event.getListenerActor();
 

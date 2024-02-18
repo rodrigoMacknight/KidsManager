@@ -8,8 +8,6 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import java.util.Random;
 
 public class Kid extends Actor {
-
-
     public static final int necessityRatio = 3;
     public String name;
     public int age;
