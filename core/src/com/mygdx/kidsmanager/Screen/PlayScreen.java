@@ -10,6 +10,7 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.mygdx.kidsmanager.domain.*;
@@ -22,10 +23,14 @@ import java.util.ArrayList;
 public class PlayScreen extends ScreenAdapter {
 
     public static final int GROWTH_PERIOD = 5;
+
+
     private final KidsManagerLayout kidsManagerLayout;
     private final Batch batch;
     private final Stage stage;
     private final Texture background;
+    private Camera camera;
+    private Viewport viewport; // Declare viewport at the class level
 
     private final KidsHolder[][] kidsHolders = new KidsHolder[3][6];
 
@@ -45,12 +50,13 @@ public class PlayScreen extends ScreenAdapter {
 
     Skin skin;
     public PlayScreen() {
+        System.out.println("begin game");
 
         // Initialize all dependencies
         skin = new Skin(Gdx.files.internal("skin/uiskin.json"));
         batch = new SpriteBatch();
-        Camera camera = new OrthographicCamera();
-        Viewport viewport = new FitViewport(1280f, 720f);
+        camera = new OrthographicCamera();
+        viewport = new ExtendViewport(1280f, 720f, camera);
 
         player = new Player();
         viewport.apply();
@@ -246,6 +252,18 @@ public class PlayScreen extends ScreenAdapter {
         isPaused = true;
         Kid genKid = randomBabyBorn();
         dialogs.showInitDialog(stage, genKid.name);
+        resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        System.out.println("Resizing to " + width + "x" + height);
+//        super.resize(width, height);
+        // Update the viewport to the new screen size
+        viewport.update(width, height, true);
+        stage.getViewport().update(width, height, true);
+        camera.position.set(camera.viewportWidth / 2, camera.viewportHeight / 2, 0);
+        camera.update();
     }
 
     public void setPaused(boolean paused) {

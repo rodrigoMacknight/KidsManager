@@ -56,7 +56,7 @@ public class KidsManagerLayout extends ScreenAdapter {
     private com.mygdx.kidsmanager.domain.Actions actions;
     public HireActions hireActions;
     Texture reggaeBoyButtonUp = new Texture(Gdx.files.internal("hires/reggaeBoy.png"));
-    Texture emoGirlButtonUp = new Texture(Gdx.files.internal("hires/emoGirl.png"));
+    Texture emoGirlButtonUp = new Texture(Gdx.files.internal("hires/emogirl.png"));
     Texture babySitterWomanButtonUp = new Texture(Gdx.files.internal("hires/babysitterMatureMan.png"));
     Texture babySitterManButtonUp = new Texture(Gdx.files.internal("hires/babySitterMatureWoman.png"));
 
@@ -77,8 +77,9 @@ public class KidsManagerLayout extends ScreenAdapter {
     public Table buildMainTable() {
         Table mainTable = new Table();
         mainTable.setFillParent(true);
-        mainTable.setHeight(Gdx.graphics.getHeight());
-        mainTable.setWidth(Gdx.graphics.getWidth());
+
+        mainTable.setHeight(stage.getHeight());
+        mainTable.setWidth(stage.getWidth());
 
         Table leftTable = buildLeftTable();
         Table rightTable = buildRightTable();
