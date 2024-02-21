@@ -72,9 +72,12 @@ public class KidsActions {
     }
 
     public void addActions() {
+        System.out.println("add actions");
         if (kidsManagerLayout.bathButton == null) {
+            System.out.println("bath button is null");
             return;
         }
+
         kidsManagerLayout.bathButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {

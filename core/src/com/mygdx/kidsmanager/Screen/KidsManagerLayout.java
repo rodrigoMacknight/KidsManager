@@ -90,26 +90,26 @@ public class KidsManagerLayout  {
         Table rightTable = new Table();
         rightTable.setName("menuTable");
 
-        rightTable.setWidth((Gdx.graphics.getWidth() * 3) / 12);
+        rightTable.setWidth((stage.getWidth() * 3) / 12);
 
         Table menu;
         Table menuSelector = buildMenuSelector();
 
         if (currentMenuState == MenuState.HIRE_MENU) {
             menu = buildHiresMenu();
-            rightTable.add(menu).expandX().fillX().height((Gdx.graphics.getHeight() * 15) / 20);
+            rightTable.add(menu).expandX().fillX().height((stage.getHeight() * 15) / 20);
         } else if (currentMenuState == MenuState.ACTION_MENU) {
             menu = buildActionsMenu();
-            rightTable.add(menu).expandX().fillX().height((Gdx.graphics.getHeight() * 15) / 20);
+            rightTable.add(menu).expandX().fillX().height((stage.getHeight() * 15) / 20);
         } else if (currentMenuState == MenuState.COURSE_MENU) {
             menu = buildCoursesMenu();
-            rightTable.add(menu).expandX().fillX().height((Gdx.graphics.getHeight() * 15) / 20);
+            rightTable.add(menu).expandX().fillX().height((stage.getHeight() * 15) / 20);
         } else if (currentMenuState == MenuState.OPTIONS_MENU) {
             menu = buildOptionsMenu();
-            rightTable.add(menu).expandX().fillX().height((Gdx.graphics.getHeight() * 15) / 20);
+            rightTable.add(menu).expandX().fillX().height((stage.getHeight() * 15) / 20);
         }
         rightTable.row();
-        rightTable.add(menuSelector).expandX().fillX().height((Gdx.graphics.getHeight() * 5) / 20);
+        rightTable.add(menuSelector).expandX().fillX().height((stage.getHeight() * 5) / 20);
 
         return rightTable;
     }
@@ -117,14 +117,14 @@ public class KidsManagerLayout  {
     private Table buildLeftTable() {
         Table leftTable = new Table();
 
-        leftTable.setWidth((Gdx.graphics. getWidth() * 9) / 12);
+        leftTable.setWidth((stage. getWidth() * 9) / 12);
 
         Table kidsPlace = buildKidsPlace();
         Table lowerMenu = buildLowerMenu(leftTable);
 
-        leftTable.add(kidsPlace).expand().fill().height((Gdx.graphics.getHeight() * 14) / 20);
+        leftTable.add(kidsPlace).expand().fill().height((stage.getHeight() * 14) / 20);
         leftTable.row();
-        leftTable.add(lowerMenu).expand().fill().height((Gdx.graphics.getHeight() * 6) / 20);
+        leftTable.add(lowerMenu).expand().fill().height((stage.getHeight() * 6) / 20);
 
         return leftTable;
     }
@@ -180,9 +180,9 @@ public class KidsManagerLayout  {
     }
     private Table buildActionsMenu() {
         Table menuTable = new Table();
+        buildActionMenu(menuTable);
         actions = new KidsActions(this);
         actions.addActions();
-        buildActionMenu(menuTable);
         return menuTable;
     }
 
@@ -236,7 +236,7 @@ public class KidsManagerLayout  {
         multiplierText.setStyle(myLabelStyle2);
 
         lowertable.row().top().left();
-        lowertable.add(playerBalance).fill().height((Gdx.graphics.getHeight() * 2) / 28).padTop(5).padLeft(10);
+        lowertable.add(playerBalance).fill().height((stage.getHeight() * 2) / 28).padTop(5).padLeft(10);
         lowertable.add(timeLabel).right().padTop(20).padRight(15);
         lowertable.row();
 
@@ -253,11 +253,11 @@ public class KidsManagerLayout  {
         TextButton _8x = new TextButton("8x", textButtonStyle);
 
         lowertable.row();
-        lowertable.add(kidsBalance).fill().height((Gdx.graphics.getHeight() * 2) / 28).padLeft(10);
+        lowertable.add(kidsBalance).fill().height((stage.getHeight() * 2) / 28).padLeft(10);
         lowertable.row();
-        lowertable.add(kidsIncome).fill().height((Gdx.graphics.getHeight() * 2) / 28).padLeft(10);
+        lowertable.add(kidsIncome).fill().height((stage.getHeight() * 2) / 28).padLeft(10);
         lowertable.row();
-        lowertable.add(salary).fill().height((Gdx.graphics.getHeight() * 2) / 28).padLeft(10);
+        lowertable.add(salary).fill().height((stage.getHeight() * 2) / 28).padLeft(10);
 
         // Create a Table for multiplier buttons
         Table multiplierTable = new Table();

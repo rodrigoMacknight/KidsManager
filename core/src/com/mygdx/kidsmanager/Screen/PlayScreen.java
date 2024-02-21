@@ -4,6 +4,7 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Camera;
+import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
@@ -13,6 +14,7 @@ import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -98,7 +100,7 @@ public class PlayScreen extends ScreenAdapter {
                 Texture redHealthBar = new Texture(Gdx.files.internal("redHealthBar.png"));
 
                 float x = j * (frameWidth + padding) + xoffset;
-                float y = Gdx.graphics.getHeight() - ((i + 1) * (frameHeight + padding)) + yoffset;
+                float y = stage.getHeight() - ((i + 1) * (frameHeight + padding)) + yoffset;
 
                 KidsHolder kidsHolder = new KidsHolder(frameTexture, x, y, healthBar, redHealthBar);
                 kidsHolder.setKid(null);
@@ -112,8 +114,8 @@ public class PlayScreen extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
-//        Gdx.gl.glClearColor(0, 0, 0, 1); // Set the clear color to black
-//        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT); // Clear the screen
+        Gdx.gl.glClearColor(0, 0, 0, 1); // Set the clear color to black
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT); // Clear the screen
 
         if (!isPaused) {
             elapsedTime += delta * speedMultiplier;
@@ -133,7 +135,7 @@ public class PlayScreen extends ScreenAdapter {
         drawStatusMenu();
 
         batch.begin();
-        batch.draw(background, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        batch.draw(background, 0, 0, stage.getWidth(), stage.getHeight());
         batch.end();
 
         stage.act();
