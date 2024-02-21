@@ -27,6 +27,23 @@ public class KidsActions {
         this.kidsManagerLayout = kidsManagerLayout;
         //addActions();
     }
+
+//    public ClickListener getBathBtnListener() {
+//        return new ClickListener() {
+//            @Override
+//            public void clicked(InputEvent event, float x, float y) {
+//                if (!canPerformAction(selectedKid)) {
+//                    return;
+//                }
+//                if (selectedKid != null) {
+//                    takeBath(selectedKid);
+//                    kidsManagerLayout.showActionMenuLogLabel("You bathed the child.");
+//                    System.out.println("bath");
+//                }
+//            }
+//        };
+//    }
+
     private boolean canPerformAction(Kid selectedKid) {
         if (selectedKid.energy == 0) {
             kidsManagerLayout.showActionMenuLogLabel("The child is too tired.");

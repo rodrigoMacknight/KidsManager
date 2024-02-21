@@ -9,20 +9,37 @@ import com.badlogic.gdx.scenes.scene2d.ui.Dialog;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.mygdx.kidsmanager.Screen.PlayScreen;
+import com.mygdx.kidsmanager.view.AudioVisual;
+
+import java.util.ArrayList;
+import java.util.List;
 
 import static com.badlogic.gdx.scenes.scene2d.actions.Actions.sequence;
 
 public class Dialogs {
+
+    private final List<DialogObserver> observers = new ArrayList<>();
     private final Skin skin;
-    Image elon = new Image(new Texture(Gdx.files.internal("elon.png")));
+
     private boolean isDialogShown;
     private boolean gameOverDialogShown;
-    private final PlayScreen playScreen;
+    Image elon = AudioVisual.elon;
 
-    public Dialogs(Skin skin, PlayScreen playScreen) {
-        this.playScreen = playScreen;
+    public Dialogs(Skin skin, DialogObserver observer) {
+        this.observers.add(observer);
         this.isDialogShown = false;
         this.skin = skin;
+    }
+
+    private void notifyDialogShown() {
+        for (DialogObserver observer : observers) {
+            observer.onDialogShown();
+        }
+    }
+    private void notifyDialogHidden() {
+        for (DialogObserver observer : observers) {
+            observer.onDialogHidden();
+        }
     }
 
 
@@ -35,7 +52,7 @@ public class Dialogs {
                 protected void result(Object object) {
                     if ((Boolean) object) {
                         this.hide();
-                        playScreen.setPaused(false);
+                        notifyDialogHidden();
                     }
                 }
             };
@@ -75,7 +92,7 @@ public class Dialogs {
 
         // Set the flag to true so the dialog doesn't show again
         isDialogShown = true;
-        playScreen.setPaused(true);
+        notifyDialogShown();
     }
 
     public void showEveryKidDiedDialog(Stage stage,Runnable onContinue) {
@@ -98,7 +115,7 @@ public class Dialogs {
         showDialog(dialog, stage);
 
         gameOverDialogShown = true;
-        playScreen.setPaused(true);
+        notifyDialogShown();
     }
 
 

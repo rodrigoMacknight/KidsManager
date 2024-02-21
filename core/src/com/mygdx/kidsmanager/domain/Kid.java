@@ -37,7 +37,7 @@ public class Kid extends Actor {
     public Texture needFood = new Texture(Gdx.files.internal("buttons/foodBtnDown.png"));
     public Texture needBath = new Texture(Gdx.files.internal("buttons/bathBtnUp.png"));
     public Texture needSleep = new Texture(Gdx.files.internal("buttons/napBtn.png"));
-    public Texture needSpanking = new Texture(Gdx.files.internal("buttons/slap.png"));
+    public Texture needSpanking = new Texture(Gdx.files.internal("buttons/slapBtn.png"));
     public boolean selected;
     private int selectedSize;
     private int selectDelay = 2;

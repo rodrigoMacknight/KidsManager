@@ -18,12 +18,18 @@ import com.mygdx.kidsmanager.domain.*;
 import java.util.ArrayList;
 import java.util.List;
 
-public class KidsManagerLayout  {
+public class KidsManagerLayout {
 
     public ImageButton reggaeBoyButton;
     public ImageButton emoGirlButton;
     public ImageButton babySitterWomanButton;
     public ImageButton babySitterManButton;
+
+    public ImageButton blondyBtn;
+    public ImageButton armyManBtn;
+    public ImageButton punkMan;
+    public ImageButton coach;
+    public ImageButton veia;
 
     public ImageButton bathButton;
     public ImageButton foodButton;
@@ -38,12 +44,12 @@ public class KidsManagerLayout  {
     public ImageButton playstationButton;
 
     public ImageButton psychatristButton;
-    private  Label timeLabel;
+    private Label timeLabel;
     BitmapFont font12;
     BitmapFont font10;
-    private  Label salary;
-    private  Label kidsBalance;
-    private  Label kidsIncome;
+    private Label salary;
+    private Label kidsBalance;
+    private Label kidsIncome;
     private Label playerBalance;
     private final Label.LabelStyle myLabelStyle;
     private final Label.LabelStyle myLabelStyle2;
@@ -56,6 +62,12 @@ public class KidsManagerLayout  {
     Texture emoGirlButtonUp = new Texture(Gdx.files.internal("hires/emogirl.png"));
     Texture babySitterWomanButtonUp = new Texture(Gdx.files.internal("hires/babysitterMatureMan.png"));
     Texture babySitterManButtonUp = new Texture(Gdx.files.internal("hires/babySitterMatureWoman.png"));
+    Texture blondyBtnUp = new Texture(Gdx.files.internal("hires/blondy.png"));
+    Texture armyManUp = new Texture(Gdx.files.internal("hires/armyMan.png"));
+    Texture coachUp = new Texture(Gdx.files.internal("hires/coach.png"));
+    Texture veiaUp = new Texture(Gdx.files.internal("hires/veia.png"));
+    Texture punkManUp = new Texture(Gdx.files.internal("hires/punkMan.png"));
+
 
     public KidsManagerLayout(Stage stage) {
         font12 = new BitmapFont(Gdx.files.internal("pressStart12.fnt"));
@@ -69,7 +81,9 @@ public class KidsManagerLayout  {
 
         this.stage = stage;
     }
+
     private MenuState currentMenuState = MenuState.ACTION_MENU;
+
     public Table buildMainTable() {
         Table mainTable = new Table();
         mainTable.setFillParent(true);
@@ -117,7 +131,7 @@ public class KidsManagerLayout  {
     private Table buildLeftTable() {
         Table leftTable = new Table();
 
-        leftTable.setWidth((stage. getWidth() * 9) / 12);
+        leftTable.setWidth((stage.getWidth() * 9) / 12);
 
         Table kidsPlace = buildKidsPlace();
         Table lowerMenu = buildLowerMenu(leftTable);
@@ -128,6 +142,7 @@ public class KidsManagerLayout  {
 
         return leftTable;
     }
+
     private Table buildKidsPlace() {
         Table kidsPlaceTable = new Table();
 
@@ -139,20 +154,24 @@ public class KidsManagerLayout  {
 
         return kidsPlaceTable;
     }
+
     private Table buildKidPlacTop() {
         Table kidPlaceTop = new Table();
         return kidPlaceTop;
     }
+
     private Table buildKidsPlaceBottom() {
         Table kidPlaceBottom = new Table();
         addActionMenuLog("", kidPlaceBottom);
         return kidPlaceBottom;
     }
+
     public void addActionMenuLog(String action, Table table) {
         String logMessage = "" + action;
         actionMenuLogLabel = new Label(logMessage, myLabelStyle);
         table.add(actionMenuLogLabel).expandX().bottom().padTop(10);
     }
+
     public void showActionMenuLogLabel(String text) {
         actionMenuLogLabel.clearActions();
         actionMenuLogLabel.setText(text);
@@ -178,6 +197,7 @@ public class KidsManagerLayout  {
 
         return lowerMenuTable;
     }
+
     private Table buildActionsMenu() {
         Table menuTable = new Table();
         buildActionMenu(menuTable);
@@ -193,11 +213,13 @@ public class KidsManagerLayout  {
         hireActions.addHiresActions();
         return menuTable;
     }
+
     private Table buildCoursesMenu() {
         Table menuTable = new Table();
         buildCourseMenu(menuTable);
         return menuTable;
     }
+
     private Table buildOptionsMenu() {
         Table menuTable = new Table();
         buildOptionMenu(menuTable);
@@ -314,6 +336,7 @@ public class KidsManagerLayout  {
             }
         });
     }
+
     public void buildGoldStatus() {
         salary = new Label("Salary: \n" + PlayScreen.player.salary, myLabelStyle2);
         kidsBalance = new Label("Kids $: \n" + PlayScreen.player.kidsBalance, myLabelStyle2);
@@ -327,12 +350,14 @@ public class KidsManagerLayout  {
         kidsIncome.setText("Kids Income: \n" + player.kidsSalary);
         playerBalance.setText("Player $: \n" + player.balance);
     }
+
     private static TextureRegionDrawable getColorPixel(Color blue) {
         Pixmap bgPixmap = new Pixmap(1, 1, Pixmap.Format.RGB565);
         bgPixmap.setColor(blue);
         bgPixmap.fill();
         return new TextureRegionDrawable(new TextureRegion(new Texture(bgPixmap)));
     }
+
     public void refreshMenu() {
         Table menuTable = (Table) stage.getRoot().findActor("menuTable");
         menuTable.clearChildren();
@@ -341,6 +366,7 @@ public class KidsManagerLayout  {
 
         menuTable.add(updatedRightTable).width(updatedRightTable.getWidth());
     }
+
     public void buildActionMenu(Table table) {
         TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
         textButtonStyle.font = font12;
@@ -361,8 +387,8 @@ public class KidsManagerLayout  {
         Texture medicButtonDown = new Texture(Gdx.files.internal("buttons/medicBtn.png"));
         medicButton = buildActionButtn(null, medicButtonUp, medicButtonDown);
 
-        Texture hitKidButtonUp = new Texture(Gdx.files.internal("buttons/slap.png"));
-        Texture hitKidButtonDown = new Texture(Gdx.files.internal("buttons/slap.png"));
+        Texture hitKidButtonUp = new Texture(Gdx.files.internal("buttons/slapBtn.png"));
+        Texture hitKidButtonDown = new Texture(Gdx.files.internal("buttons/slapBtn.png"));
         hitKidButton = buildActionButtn(null, hitKidButtonUp, hitKidButtonDown);
 
         Texture psychatristButtonUp = new Texture(Gdx.files.internal("buttons/psychyatristBtn.png"));
@@ -377,7 +403,7 @@ public class KidsManagerLayout  {
 
         Label hitKidPrice = new Label("$0", myLabelStyle);
         Label medicPrice = new Label("$" + actions.medicCost, myLabelStyle);
-        Label psychiatristPrice = new Label("$" +  actions.psychatristPrice, myLabelStyle);
+        Label psychiatristPrice = new Label("$" + actions.psychatristPrice, myLabelStyle);
 
         table.add(hitKidPrice).height(40).top().center();
         table.add(medicPrice).height(40).top().center();
@@ -404,7 +430,7 @@ public class KidsManagerLayout  {
 
         Label exercisePrice = new Label("$" + actions.exercisePrice, myLabelStyle);
         Label studyPrice = new Label("$" + actions.studyPrice, myLabelStyle);
-        Label guitarPrice = new Label("$" + actions.guitarPrice , myLabelStyle);
+        Label guitarPrice = new Label("$" + actions.guitarPrice, myLabelStyle);
 
         table.add(exercisePrice).height(40).top().center();
         table.add(studyPrice).height(40).top().center();
@@ -461,33 +487,31 @@ public class KidsManagerLayout  {
     }
 
     private ImageButton buildActionButtn(ClickListener clickListener, Texture defaultTexture, Texture downTexture) {
-        float buttonSize = 75f;
+        float buttonSize = 90f;
         TextureRegionDrawable btnUpDrawable = new TextureRegionDrawable(new TextureRegion(defaultTexture));
         TextureRegionDrawable btnDownDrawable = new TextureRegionDrawable(new TextureRegion(downTexture));
 
-        btnUpDrawable.setMinSize(75, 75);
-        btnDownDrawable.setMinSize(75, 75);
+        btnUpDrawable.setMinSize(buttonSize, buttonSize);
+        btnDownDrawable.setMinSize(buttonSize, buttonSize);
 
         ImageButton button = new ImageButton(btnUpDrawable, btnDownDrawable);
         button.setSize(buttonSize, buttonSize);
 
-        if (clickListener != null) {
-            button.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    clickListener.clicked(event, x, y);
-                    button.getImage().setDrawable(new TextureRegionDrawable(new TextureRegion(downTexture)));
-                }
-            });
-        }
+
         return button;
     }
+
     private void buildHireMenu(Table table) {
 
         reggaeBoyButton = buildActionButtn(null, reggaeBoyButtonUp, reggaeBoyButtonUp);
         emoGirlButton = buildActionButtn(null, emoGirlButtonUp, emoGirlButtonUp);
         babySitterWomanButton = buildActionButtn(null, babySitterWomanButtonUp, babySitterWomanButtonUp);
         babySitterManButton = buildActionButtn(null, babySitterManButtonUp, babySitterManButtonUp);
+        blondyBtn = buildActionButtn(null, blondyBtnUp, blondyBtnUp);
+        armyManBtn = buildActionButtn(null, armyManUp, armyManUp);
+        coach = buildActionButtn(null, coachUp, coachUp);
+        veia = buildActionButtn(null, veiaUp, veiaUp);
+        punkMan = buildActionButtn(null, punkManUp, punkManUp);
 
         table.row();
         table.add(reggaeBoyButton).expand().top().center().padTop(5);
@@ -495,21 +519,30 @@ public class KidsManagerLayout  {
         table.add(babySitterWomanButton).expand().top().center().padTop(5);
         table.row();
         table.add(babySitterManButton).expand().top().center().padTop(5);
+        table.add(blondyBtn).expand().top().center().padTop(5);
+        table.add(armyManBtn).expand().top().center().padTop(5);
+        table.row();
+        table.add(coach).expand().top().center().padTop(5);
+        table.add(veia).expand().top().center().padTop(5);
+        table.add(punkMan).expand().top().center().padTop(5);
 
 
     }
+
     private void buildCourseMenu(Table table) {
         table.row();
         table.add(bathButton).expand().top().center().padTop(5);
         table.add(foodButton).expand().top().center().padTop(5);
         table.add(playButton).expand().top().center().padTop(5);
     }
+
     private void buildOptionMenu(Table table) {
         table.row();
         table.add(bathButton).expand().top().center().padTop(5);
         table.add(foodButton).expand().top().center().padTop(5);
         table.add(playButton).expand().top().center().padTop(5);
     }
+
     private void buildStatus(Table table) {
         for (int i = 0; i < 11; i++) {
             Label newLabel = new Label("cell" + i, myLabelStyle2);
@@ -615,6 +648,7 @@ public class KidsManagerLayout  {
         statusCellLabels.get(11).setText("Intelligence: " + selectedKid.intelligence);
         statusCellLabels.get(12).setText("Creativity: " + selectedKid.creativity);
     }
+
     public void refreshHiresStats(Hires selectedHire) {
         statusCellLabels.get(0).setText("Name: " + selectedHire.name);
         statusCellLabels.get(1).setText("Age: " + selectedHire.age);
@@ -622,7 +656,7 @@ public class KidsManagerLayout  {
         statusCellLabels.get(3).setText("Salary: " + selectedHire.salary);
         statusCellLabels.get(4).setText("Efficiency: " + selectedHire.efficiency);
 
-        statusCellLabels.get(5).setText("" );
+        statusCellLabels.get(5).setText("");
 
         statusCellLabels.get(6).setText("");
         statusCellLabels.get(7).setText("");
@@ -632,23 +666,28 @@ public class KidsManagerLayout  {
         statusCellLabels.get(11).setText("");
         statusCellLabels.get(12).setText("");
     }
+
     public void setDate(String format) {
-        if(this.timeLabel != null) {
+        if (this.timeLabel != null) {
             this.timeLabel.setText(format);
         }
     }
+
     private void setActionMenu() {
         currentMenuState = MenuState.ACTION_MENU;
         refreshMenu();
     }
+
     private void setHireMenu() {
         currentMenuState = MenuState.HIRE_MENU;
         refreshMenu();
     }
+
     private void setCoursesMenu() {
         currentMenuState = MenuState.COURSE_MENU;
         refreshMenu();
     }
+
     private void setOptionsMenu() {
         currentMenuState = MenuState.OPTIONS_MENU;
         refreshMenu();

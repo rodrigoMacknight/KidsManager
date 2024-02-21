@@ -19,6 +19,7 @@ import com.badlogic.gdx.utils.viewport.ExtendViewport;
 
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.mygdx.kidsmanager.domain.*;
+import com.mygdx.kidsmanager.service.DialogObserver;
 import com.mygdx.kidsmanager.service.Dialogs;
 
 
@@ -27,7 +28,7 @@ import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
 import java.util.List;
 
-public class PlayScreen extends ScreenAdapter {
+public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
     public static final int GROWTH_PERIOD = 5;
     private final KidsManagerLayout kidsManagerLayout;
@@ -274,5 +275,16 @@ public class PlayScreen extends ScreenAdapter {
     public void setPaused(boolean paused) {
         this.isPaused = paused;
     }
+
+    @Override
+    public void onDialogShown() {
+        setPaused(true);
+    }
+
+    @Override
+    public void onDialogHidden() {
+        setPaused(false);
+    }
+
 
 }
