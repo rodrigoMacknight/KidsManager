@@ -49,8 +49,8 @@ public class Tabela extends ScreenAdapter {
         Table leftTable = buildLeftTable();
         Table rightTable = buildRightTable();
 
-        mainTable.add(leftTable).left().expandY().fillY().width((Gdx.graphics. getWidth() * 9) / 12);
-        mainTable.add(rightTable).right().expandY().fillY().width((Gdx.graphics.getWidth() * 2) / 12);
+        mainTable.add(leftTable).left().expandY().fillY().width((stage. getWidth() * 9) / 12);
+        mainTable.add(rightTable).right().expandY().fillY().width((stage.getWidth() * 2) / 12);
 //      mainTable.add(rightTable).height((float) (Gdx.graphics.getHeight() * 2) / 3).expandX().width(200).pad(28).fillY();
 
         return mainTable;
@@ -65,9 +65,9 @@ public class Tabela extends ScreenAdapter {
 //
         rightTable.setBackground(blue);
 
-        rightTable.add(menu).expandX().fillX().height((Gdx.graphics.getHeight() * 15) / 20);
+        rightTable.add(menu).expandX().fillX().height((stage.getHeight() * 15) / 20);
         rightTable.row();
-        rightTable.add(menuSelector).expandX().fillX().height((Gdx.graphics.getHeight() * 5) / 20);
+        rightTable.add(menuSelector).expandX().fillX().height((stage.getHeight() * 5) / 20);
 
         return rightTable;
     }
@@ -94,9 +94,9 @@ public class Tabela extends ScreenAdapter {
         Table kidsPlace = buildKidsPlace();
         Table lowerMenu = buildLowerMenu();
 
-        leftTable.add(kidsPlace).expand().fill().height((Gdx.graphics.getHeight() * 14) / 20);
+        leftTable.add(kidsPlace).expand().fill().height((stage.getHeight() * 14) / 20);
         leftTable.row();
-        leftTable.add(lowerMenu).expand().fill().height((Gdx.graphics.getHeight() * 6) / 20);
+        leftTable.add(lowerMenu).expand().fill().height((stage.getHeight() * 6) / 20);
 
         return leftTable;
     }
@@ -108,8 +108,8 @@ public class Tabela extends ScreenAdapter {
 
         Table speedMenu = buildSpeedMenu();
         Table mainMenu = buildStatsMenu();
-        lowerMenuTable.add(speedMenu).left().expandY().fillY().width((Gdx.graphics.getWidth() * 4) / 12);
-        lowerMenuTable.add(mainMenu).right().expandY().fillY().width((Gdx.graphics.getWidth() * 8) / 12);
+        lowerMenuTable.add(speedMenu).left().expandY().fillY().width((stage.getWidth() * 4) / 12);
+        lowerMenuTable.add(mainMenu).right().expandY().fillY().width((stage.getWidth() * 8) / 12);
 
         return lowerMenuTable;
     }

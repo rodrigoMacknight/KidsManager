@@ -7,7 +7,7 @@ import com.mygdx.kidsmanager.Screen.PlayScreen;
 
 import static com.mygdx.kidsmanager.Screen.PlayScreen.selectedKid;
 
-public class Actions {
+public class KidsActions {
     KidsManagerLayout kidsManagerLayout;
     public static int exercisePrice = 120;
     public static int studyPrice = 120;
@@ -23,7 +23,7 @@ public class Actions {
     public static int medicCost = 2000;
     public static int psychatristCost = 2000;
 
-    public Actions(KidsManagerLayout kidsManagerLayout) {
+    public KidsActions(KidsManagerLayout kidsManagerLayout) {
         this.kidsManagerLayout = kidsManagerLayout;
         //addActions();
     }

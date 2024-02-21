@@ -3,28 +3,31 @@ package com.mygdx.kidsmanager.Screen;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
-import com.badlogic.gdx.graphics.*;
+import com.badlogic.gdx.graphics.Camera;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
-import com.badlogic.gdx.utils.viewport.FitViewport;
+
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.mygdx.kidsmanager.domain.*;
 import com.mygdx.kidsmanager.service.Dialogs;
 
+
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.List;
 
 public class PlayScreen extends ScreenAdapter {
 
     public static final int GROWTH_PERIOD = 5;
-
-
     private final KidsManagerLayout kidsManagerLayout;
     private final Batch batch;
     private final Stage stage;
@@ -34,7 +37,7 @@ public class PlayScreen extends ScreenAdapter {
 
     private final KidsHolder[][] kidsHolders = new KidsHolder[3][6];
 
-    java.util.List<Kid> kids;
+    List<Kid> kids;
 
     private float elapsedTime = 0;
     private LocalDate currentDate;
@@ -63,7 +66,7 @@ public class PlayScreen extends ScreenAdapter {
         camera.position.set(camera.viewportWidth / 2, camera.viewportHeight / 2, 0);
         camera.update();
         stage = new Stage(viewport, batch);
-        kidsManagerLayout = new KidsManagerLayout(stage, this);
+        kidsManagerLayout = new KidsManagerLayout(stage);
 
         //stage.setDebugUnderMouse(true);
         Table mainTable = kidsManagerLayout.buildMainTable();
@@ -71,7 +74,7 @@ public class PlayScreen extends ScreenAdapter {
         stage.addActor(mainTable);
         currentDate = LocalDate.of(2000, 1, 1);
 
-        Actions actions = new Actions(kidsManagerLayout);
+        KidsActions actions = new KidsActions(kidsManagerLayout);
         actions.addActions();
 
         dialogs = new Dialogs(skin, this);
@@ -109,8 +112,8 @@ public class PlayScreen extends ScreenAdapter {
 
     @Override
     public void render(float delta) {
-        Gdx.gl.glClearColor(0, 0, 0, 1); // Set the clear color to black
-        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT); // Clear the screen
+//        Gdx.gl.glClearColor(0, 0, 0, 1); // Set the clear color to black
+//        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT); // Clear the screen
 
         if (!isPaused) {
             elapsedTime += delta * speedMultiplier;
@@ -252,7 +255,7 @@ public class PlayScreen extends ScreenAdapter {
         isPaused = true;
         Kid genKid = randomBabyBorn();
         dialogs.showInitDialog(stage, genKid.name);
-        resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        //resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
     }
 
     @Override

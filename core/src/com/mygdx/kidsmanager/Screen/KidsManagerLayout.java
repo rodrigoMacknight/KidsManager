@@ -13,15 +13,12 @@ import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.*;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-import com.mygdx.kidsmanager.domain.HireActions;
-import com.mygdx.kidsmanager.domain.Hires;
-import com.mygdx.kidsmanager.domain.Kid;
-import com.mygdx.kidsmanager.domain.Player;
+import com.mygdx.kidsmanager.domain.*;
 
 import java.util.ArrayList;
 import java.util.List;
 
-public class KidsManagerLayout extends ScreenAdapter {
+public class KidsManagerLayout  {
 
     public ImageButton reggaeBoyButton;
     public ImageButton emoGirlButton;
@@ -51,17 +48,16 @@ public class KidsManagerLayout extends ScreenAdapter {
     private final Label.LabelStyle myLabelStyle;
     private final Label.LabelStyle myLabelStyle2;
     private final List<Label> statusCellLabels = new ArrayList<>();
-    private Stage stage;
+    private final Stage stage;
     public Label actionMenuLogLabel;
-    private com.mygdx.kidsmanager.domain.Actions actions;
+    private KidsActions actions;
     public HireActions hireActions;
     Texture reggaeBoyButtonUp = new Texture(Gdx.files.internal("hires/reggaeBoy.png"));
     Texture emoGirlButtonUp = new Texture(Gdx.files.internal("hires/emogirl.png"));
     Texture babySitterWomanButtonUp = new Texture(Gdx.files.internal("hires/babysitterMatureMan.png"));
     Texture babySitterManButtonUp = new Texture(Gdx.files.internal("hires/babySitterMatureWoman.png"));
 
-    public KidsManagerLayout(Stage stage,
-                             PlayScreen playScreen) {
+    public KidsManagerLayout(Stage stage) {
         font12 = new BitmapFont(Gdx.files.internal("pressStart12.fnt"));
         myLabelStyle = new Label.LabelStyle(font12, Color.WHITE);
 
@@ -184,7 +180,7 @@ public class KidsManagerLayout extends ScreenAdapter {
     }
     private Table buildActionsMenu() {
         Table menuTable = new Table();
-        actions = new com.mygdx.kidsmanager.domain.Actions(this);
+        actions = new KidsActions(this);
         actions.addActions();
         buildActionMenu(menuTable);
         return menuTable;
@@ -664,10 +660,5 @@ public class KidsManagerLayout extends ScreenAdapter {
         COURSE_MENU,
         OPTIONS_MENU
     }
-    public void dispose() {
-        font12.dispose();
-        font10.dispose();
-        // Dispose other resources (textures, etc.) here
-        stage.dispose();
-    }
+
 }
