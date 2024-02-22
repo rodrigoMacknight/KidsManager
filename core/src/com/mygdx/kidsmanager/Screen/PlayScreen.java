@@ -9,12 +9,13 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.utils.ScreenUtils;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 
 import com.badlogic.gdx.utils.viewport.Viewport;
@@ -31,6 +32,7 @@ import java.util.List;
 public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
     public static final int GROWTH_PERIOD = 5;
+    public static Actor selectedHireBtn;
     private final KidsManagerLayout kidsManagerLayout;
     private final Batch batch;
     private final Stage stage;
@@ -39,13 +41,14 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private Viewport viewport; // Declare viewport at the class level
 
     private final KidsHolder[][] kidsHolders = new KidsHolder[3][6];
+    public static  final List<Hires> hires = new ArrayList<>();
 
     List<Kid> kids;
 
     private float elapsedTime = 0;
     private LocalDate currentDate;
 
-    public static float speedMultiplier = 2;
+    public static float speedMultiplier = 3;
     public static Kid selectedKid;
     public static Hires selectedHire;
 
@@ -77,8 +80,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         stage.addActor(mainTable);
         currentDate = LocalDate.of(2000, 1, 1);
 
-        KidsActions actions = new KidsActions(kidsManagerLayout);
-        actions.addActions();
+//        KidsActions actions = new KidsActions(kidsManagerLayout);
+//        actions.addActions();
 
         dialogs = new Dialogs(skin, this);
 
@@ -174,7 +177,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     }
 
     private void updateDay() {
-        if (currentDate.getDayOfMonth() == 1 && currentDate.getMonthValue() % 6 == 0) {
+        if (currentDate.getDayOfMonth() == 1 && currentDate.getMonthValue() % 7 == 0) {
             randomBabyBorn(); // Replace with your row, col and newFramePath
         }
         for (Kid kid: kids) {

@@ -4,6 +4,7 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.mygdx.kidsmanager.service.KidNameGenerator;
 
 import java.util.Random;
 
@@ -43,7 +44,7 @@ public class Kid extends Actor {
     private int selectDelay = 2;
 
     public Kid(float x, float y) {
-        this.name = KidsNames.getRandomName();
+        this.name = KidNameGenerator.getRandomName();
         this.age = 0;
         getRandomBabyTextureArray();
         this.kidTexture = kidsTextures[0];
