@@ -1,11 +1,11 @@
-package com.mygdx.kidsmanager.domain;
+package com.mygdx.kidsmanager.service;
 
 import java.util.List;
 import java.util.Random;
 
 import static com.badlogic.gdx.math.MathUtils.random;
 
-public class KidsNames {
+public class KidNameGenerator {
     static List<String> names = List.of("Jordan",
             "Liam", "Mason", "Ethan", "Logan", "Lucas", "Noah",
             "Aiden", "Caden", "Grayson", "Jackson", "Kayden", "Maddox",

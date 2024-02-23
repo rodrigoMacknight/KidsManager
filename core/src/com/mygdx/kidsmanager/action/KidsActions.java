@@ -1,9 +1,10 @@
-package com.mygdx.kidsmanager.domain;
+package com.mygdx.kidsmanager.action;
 
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.mygdx.kidsmanager.Screen.KidsManagerLayout;
 import com.mygdx.kidsmanager.Screen.PlayScreen;
+import com.mygdx.kidsmanager.domain.Kid;
 
 import static com.mygdx.kidsmanager.Screen.PlayScreen.selectedKid;
 
@@ -44,7 +45,13 @@ public class KidsActions {
 //        };
 //    }
 
-    private boolean canPerformAction(Kid selectedKid) {
+    private boolean canPerformAction(Kid selectedKid, float price) {
+       if (PlayScreen.player.kidsBalance - price < 0) {
+            kidsManagerLayout.showActionMenuLogLabel("You don't have enough money.");
+            return false;
+        } else {
+           PlayScreen.player.kidsBalance -= price;
+       }
         if (selectedKid.energy == 0) {
             kidsManagerLayout.showActionMenuLogLabel("The child is too tired.");
             return false;
@@ -57,15 +64,16 @@ public class KidsActions {
             return true;
         }
 
+
     }
 
     public void takeBath(Kid selectedKid) {
-        if (canPerformAction(selectedKid))
+
             selectedKid.higiene = 100;
     }
 
-    public void giveFood(Kid selectedKid, Player player) {
-        if (!canPerformAction(selectedKid)) {
+    public void giveFood(Kid selectedKid) {
+        if (!canPerformAction(selectedKid, foodCost)) {
             return;
         }
 
@@ -73,12 +81,12 @@ public class KidsActions {
         if (selectedKid.hunger < 0) {
             selectedKid.hunger = 0;
             selectedKid.fitness-=2;
-            player.kidsBalance -= 20;
+
         }
     }
 
     public void playWith(Kid selectedKid) {
-        if (!canPerformAction(selectedKid)) {
+        if (!canPerformAction(selectedKid, playWithPrice)) {
             return;
         }
 
@@ -98,7 +106,7 @@ public class KidsActions {
         kidsManagerLayout.bathButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                if (!canPerformAction(selectedKid)) {
+                if (!canPerformAction(selectedKid, bathCost)) {
                     return;
                 }
                 if (selectedKid != null) {
@@ -112,12 +120,12 @@ public class KidsActions {
         kidsManagerLayout.foodButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                if (!canPerformAction(selectedKid)) {
+                if (!canPerformAction(selectedKid, foodCost)) {
                     return;
                 }
 
                 if (selectedKid != null) {
-                    giveFood(selectedKid, PlayScreen.player);
+                    giveFood(selectedKid);
                     kidsManagerLayout.showActionMenuLogLabel("You gave food to the child.");
                 }
             }
@@ -126,7 +134,7 @@ public class KidsActions {
         kidsManagerLayout.playButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                if (!canPerformAction(selectedKid)) {
+                if (!canPerformAction(selectedKid, playWithPrice)) {
                     return;
                 }
 
@@ -157,11 +165,11 @@ public class KidsActions {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null) {
-                    if(!canPerformAction(selectedKid)) {
+                    if(!canPerformAction(selectedKid, medicCost)) {
                         return;
                     }
                     selectedKid.health = 100;
-                    PlayScreen.player.kidsBalance -= 2000;
+
                     kidsManagerLayout.showActionMenuLogLabel("You took the child to the doctor.");
                 }
             }
@@ -182,7 +190,7 @@ public class KidsActions {
             public void clicked(InputEvent event, float x, float y) {
 
                 if (selectedKid != null) {
-                    if(!canPerformAction(selectedKid)) {
+                    if(!canPerformAction(selectedKid, socializePrice)) {
                         return;
                     }
                     selectedKid.social += 40;
@@ -195,7 +203,7 @@ public class KidsActions {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null) {
-                    if(!canPerformAction(selectedKid)) {
+                    if(!canPerformAction(selectedKid, exercisePrice)) {
                         return;
                     }
                     selectedKid.energy -= 5;
@@ -209,7 +217,7 @@ public class KidsActions {
         kidsManagerLayout.studyButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                if(!canPerformAction(selectedKid)) {
+                if(!canPerformAction(selectedKid, studyPrice)) {
                     return;
                 }
                 if (selectedKid != null) {
@@ -222,7 +230,7 @@ public class KidsActions {
         kidsManagerLayout.guitarButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                if(!canPerformAction(selectedKid)) {
+                if(!canPerformAction(selectedKid, guitarPrice)) {
                     return;
                 }
                 if (selectedKid != null) {
@@ -235,7 +243,7 @@ public class KidsActions {
         kidsManagerLayout.playstationButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                if(!canPerformAction(selectedKid)) {
+                if(!canPerformAction(selectedKid, playVideoGamePrice)) {
                     return;
                 }
                 if (selectedKid != null) {
@@ -250,11 +258,11 @@ public class KidsActions {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null) {
-                    if(!canPerformAction(selectedKid)) {
+                    if(!canPerformAction(selectedKid, psychatristCost)) {
                         return;
                     }
                     selectedKid.mentalHealth = 100;
-                    PlayScreen.player.kidsBalance -= psychatristCost;
+
                     kidsManagerLayout.showActionMenuLogLabel("You took the child to the psychiatrist.");
                 }
             }
