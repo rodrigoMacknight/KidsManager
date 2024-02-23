@@ -68,7 +68,6 @@ public class KidsManagerLayout {
     Texture veiaUp = new Texture(Gdx.files.internal("hires/veia.png"));
     Texture punkManUp = new Texture(Gdx.files.internal("hires/punkMan.png"));
 
-
     public KidsManagerLayout(Stage stage) {
         font12 = new BitmapFont(Gdx.files.internal("pressStart12.fnt"));
         myLabelStyle = new Label.LabelStyle(font12, Color.WHITE);
@@ -130,6 +129,8 @@ public class KidsManagerLayout {
 
     private Table buildLeftTable() {
         Table leftTable = new Table();
+//        TextureRegionDrawable green = getColorPixel(Color.GREEN);
+//        leftTable.setBackground(green);
 
         leftTable.setWidth((stage.getWidth() * 9) / 12);
 
@@ -200,6 +201,8 @@ public class KidsManagerLayout {
 
     private Table buildActionsMenu() {
         Table menuTable = new Table();
+//        TextureRegionDrawable red = getColorPixel(Color.RED);
+//        menuTable.setBackground(red);
         buildActionMenu(menuTable);
         actions = new KidsActions(this);
         actions.addActions();
@@ -383,8 +386,8 @@ public class KidsManagerLayout {
 
     private void buildOtherActions(Table table) {
 
-        Texture medicButtonUp = new Texture(Gdx.files.internal("buttons/medicBtn.png"));
-        Texture medicButtonDown = new Texture(Gdx.files.internal("buttons/medicBtn.png"));
+        Texture medicButtonUp = new Texture(Gdx.files.internal("buttons/medicBtnUp.png"));
+        Texture medicButtonDown = new Texture(Gdx.files.internal("buttons/medicBtnDown.png"));
         medicButton = buildActionButtn(null, medicButtonUp, medicButtonDown);
 
         Texture hitKidButtonUp = new Texture(Gdx.files.internal("buttons/slapBtn.png"));
@@ -418,8 +421,9 @@ public class KidsManagerLayout {
         Texture exerciseButtonUp = new Texture(Gdx.files.internal("buttons/exerciseBtnUp.png"));
         Texture exerciseBtnDown = new Texture(Gdx.files.internal("buttons/exerciseBtnDown.png"));
         exerciseButton = buildActionButtn(null, exerciseButtonUp, exerciseBtnDown);
-        Texture studyButtonUp = new Texture(Gdx.files.internal("buttons/studyBtn.png"));
-        Texture studyButtonDown = new Texture(Gdx.files.internal("buttons/studyBtn.png"));
+
+        Texture studyButtonUp = new Texture(Gdx.files.internal("buttons/studyBtnUp.png"));
+        Texture studyButtonDown = new Texture(Gdx.files.internal("buttons/studyBtnDown.png"));
         studyButton = buildActionButtn(null, studyButtonUp, studyButtonDown);
 
         table.row();
@@ -439,14 +443,14 @@ public class KidsManagerLayout {
 
     private void buildWellBeingActions(Table table) {
 
-        Texture socializeButtonUp = new Texture(Gdx.files.internal("buttons/socializeBtn.png"));
-        Texture socializeButtonDown = new Texture(Gdx.files.internal("buttons/socializeBtn.png"));
+        Texture socializeButtonUp = new Texture(Gdx.files.internal("buttons/socializeBtnUp.png"));
+        Texture socializeButtonDown = new Texture(Gdx.files.internal("buttons/socializeBtnDown.png"));
         socializeButton = buildActionButtn(null, socializeButtonUp, socializeButtonDown);
-        Texture playButtonUp = new Texture(Gdx.files.internal("buttons/playBtn.png"));
-        Texture playButtonDown = new Texture(Gdx.files.internal("buttons/playBtn.png"));
+        Texture playButtonUp = new Texture(Gdx.files.internal("buttons/playBtnUp.png"));
+        Texture playButtonDown = new Texture(Gdx.files.internal("buttons/playBtnDown.png"));
         playButton = buildActionButtn(null, playButtonUp, playButtonDown);
-        Texture playVideogameButtonUp = new Texture(Gdx.files.internal("buttons/playstationBtn.png"));
-        Texture playVideogameButtonDown = new Texture(Gdx.files.internal("buttons/playstationBtn.png"));
+        Texture playVideogameButtonUp = new Texture(Gdx.files.internal("buttons/playstationBtnUp.png"));
+        Texture playVideogameButtonDown = new Texture(Gdx.files.internal("buttons/playstationBtnDown.png"));
         playstationButton = buildActionButtn(null, playVideogameButtonUp, playVideogameButtonDown);
 
         Label socializePrice = new Label("$" + actions.socializePrice, myLabelStyle);
@@ -469,8 +473,8 @@ public class KidsManagerLayout {
         Texture foodButtonUp = new Texture(Gdx.files.internal("buttons/foodBtnUp.png"));
         Texture foodButtonDown = new Texture(Gdx.files.internal("buttons/foodBtnDown.png"));
         foodButton = buildActionButtn(null, foodButtonUp, foodButtonDown);
-        Texture sleepButtonUp = new Texture(Gdx.files.internal("buttons/napBtn.png"));
-        Texture sleepButtonDown = new Texture(Gdx.files.internal("buttons/napBtn.png"));
+        Texture sleepButtonUp = new Texture(Gdx.files.internal("buttons/napBtnUp.png"));
+        Texture sleepButtonDown = new Texture(Gdx.files.internal("buttons/napBtnDown.png"));
         sleepButton = buildActionButtn(null, sleepButtonUp, sleepButtonDown);
 
         table.row();
