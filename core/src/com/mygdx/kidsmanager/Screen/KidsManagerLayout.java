@@ -15,16 +15,18 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.mygdx.kidsmanager.action.HireActions;
 import com.mygdx.kidsmanager.action.KidsActions;
 import com.mygdx.kidsmanager.domain.*;
+import com.mygdx.kidsmanager.view.BabysitterButton;
 
 import java.util.ArrayList;
 import java.util.List;
 
 public class KidsManagerLayout {
 
-    public ImageButton reggaeBoyButton;
+    public BabysitterButton reggaeBoyButton;
     public ImageButton emoGirlButton;
     public ImageButton babySitterWomanButton;
     public ImageButton babySitterManButton;
+
 
     public ImageButton blondyBtn;
     public ImageButton armyManBtn;
@@ -47,7 +49,6 @@ public class KidsManagerLayout {
     public ImageButton psychatristButton;
 
     private Label timeLabel;
-    Label.LabelStyle labelStyle;
     BitmapFont font12;
     BitmapFont font10;
     BitmapFont font7;
@@ -64,6 +65,7 @@ public class KidsManagerLayout {
     private KidsActions actions;
     public HireActions hireActions;
     Texture reggaeBoyButtonUp = new Texture(Gdx.files.internal("hires/reggaeBoy.png"));
+    Texture reggaeBoyButtonHired = new Texture(Gdx.files.internal("hires/grayButtons/hiredReggaeBtn.png"));
     Texture emoGirlButtonUp = new Texture(Gdx.files.internal("hires/emogirl.png"));
     Texture babySitterWomanButtonUp = new Texture(Gdx.files.internal("hires/babySitterMatureWoman.png"));
     Texture babySitterManButtonUp = new Texture(Gdx.files.internal("hires/babysitterMatureMan.png"));
@@ -165,8 +167,7 @@ public class KidsManagerLayout {
     }
 
     private Table buildKidPlacTop() {
-        Table kidPlaceTop = new Table();
-        return kidPlaceTop;
+        return new Table();
     }
 
     private Table buildKidsPlaceBottom() {
@@ -176,8 +177,7 @@ public class KidsManagerLayout {
     }
 
     public void addActionMenuLog(String action, Table table) {
-        String logMessage = "" + action;
-        actionMenuLogLabel = new Label(logMessage, font12LabelStyle);
+        actionMenuLogLabel = new Label(action, font12WhiteLabelStyle);
         table.add(actionMenuLogLabel).expandX().bottom().padTop(10);
     }
 
@@ -276,7 +276,7 @@ public class KidsManagerLayout {
         // Multiplier buttonStyle
         TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
         textButtonStyle.font = font12;
-        textButtonStyle.up = getColorPixel(Color.GRAY); // Set the up drawable to the created drawable
+        textButtonStyle.up = getColorPixel(); // Set the up drawable to the created drawable
 
 
         TextButton pause = new TextButton("0x", textButtonStyle);
@@ -364,15 +364,15 @@ public class KidsManagerLayout {
         playerBalance.setText("Player $: \n" + player.balance);
     }
 
-    private static TextureRegionDrawable getColorPixel(Color blue) {
+    private static TextureRegionDrawable getColorPixel() {
         Pixmap bgPixmap = new Pixmap(1, 1, Pixmap.Format.RGB565);
-        bgPixmap.setColor(blue);
+        bgPixmap.setColor(Color.GRAY);
         bgPixmap.fill();
         return new TextureRegionDrawable(new TextureRegion(new Texture(bgPixmap)));
     }
 
     public void refreshMenu() {
-        Table menuTable = (Table) stage.getRoot().findActor("menuTable");
+        Table menuTable = stage.getRoot().findActor("menuTable");
         menuTable.clearChildren();
 
         Table updatedRightTable = buildRightTable();
@@ -541,11 +541,28 @@ public class KidsManagerLayout {
         return button;
     }
 
+    private BabysitterButton buildBabysitterButton(ClickListener clickListener, Texture defaultTexture,
+                                                   Texture downTexture, Texture hiredTexture) {
+        float buttonSize = 90f;
+        TextureRegionDrawable btnUpDrawable = new TextureRegionDrawable(new TextureRegion(defaultTexture));
+        TextureRegionDrawable btnDownDrawable = new TextureRegionDrawable(new TextureRegion(downTexture));
+
+        btnUpDrawable.setMinSize(buttonSize, buttonSize);
+        btnDownDrawable.setMinSize(buttonSize, buttonSize);
+
+        BabysitterButton button = new BabysitterButton(btnUpDrawable,
+                btnDownDrawable, hiredTexture);
+        button.setSize(buttonSize, buttonSize);
+
+
+        return button;
+    }
+
 
 
     private void buildHireMenu(Table table) {
 
-        reggaeBoyButton = buildActionButtn(null, reggaeBoyButtonUp, reggaeBoyButtonUp);
+        reggaeBoyButton = buildBabysitterButton(null, reggaeBoyButtonUp, reggaeBoyButtonUp, reggaeBoyButtonHired);
         emoGirlButton = buildActionButtn(null, emoGirlButtonUp, emoGirlButtonUp);
         babySitterWomanButton = buildActionButtn(null, babySitterWomanButtonUp, babySitterWomanButtonUp);
         babySitterManButton = buildActionButtn(null, babySitterManButtonUp, babySitterManButtonUp);
@@ -598,9 +615,20 @@ public class KidsManagerLayout {
     private void hireBabysitter() {
 
         if (PlayScreen.selectedHire != null && PlayScreen.selectedHireBtn != null) {
+            if (PlayScreen.selectedHire.hired) {
+                return;
+            }
+
             System.out.println("hiring");
             PlayScreen.hires.add(PlayScreen.selectedHire);
-           // PlayScreen.selectedHireBtn.setDisabled(true);
+
+            if (PlayScreen.selectedHireBtn instanceof BabysitterButton) {
+                BabysitterButton babysitterButton = (BabysitterButton) PlayScreen.selectedHireBtn;
+                babysitterButton.hired = true;
+                PlayScreen.selectedHire.hired = true;
+            }
+
+
 
 
         }
@@ -763,6 +791,11 @@ public class KidsManagerLayout {
     private void setCoursesMenu() {
         currentMenuState = MenuState.COURSE_MENU;
         refreshMenu();
+    }
+    public Label createHiredLabel() {
+        Label hiredLabel = new Label("Hired", new Label.LabelStyle(new BitmapFont(), Color.WHITE));
+        hiredLabel.setVisible(false); // Initially set the label to invisible
+        return hiredLabel;
     }
 
     private void setOptionsMenu() {
