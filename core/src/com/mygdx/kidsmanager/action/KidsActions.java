@@ -2,7 +2,7 @@ package com.mygdx.kidsmanager.action;
 
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.mygdx.kidsmanager.Screen.KidsManagerLayout;
+import com.mygdx.kidsmanager.view.KidsManagerLayout;
 import com.mygdx.kidsmanager.Screen.PlayScreen;
 import com.mygdx.kidsmanager.domain.Kid;
 
