@@ -2,118 +2,117 @@ package com.mygdx.kidsmanager.action;
 
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.mygdx.kidsmanager.Screen.KidsManagerLayout;
+import com.mygdx.kidsmanager.view.HireMenu;
 import com.mygdx.kidsmanager.Screen.PlayScreen;
-import com.mygdx.kidsmanager.domain.Hires;
+import com.mygdx.kidsmanager.domain.Babysitter;
 
 public class HireActions {
-    KidsManagerLayout kidsManagerLayout;
+    HireMenu hireMenu;
+    Babysitter reggaeBoy = new Babysitter("Colley Marley", 20, 8, 2000, 2);
+    Babysitter emoGirl = new Babysitter("Anitta Chemical Romance", 20, 8, 2000, 80);
+    Babysitter babySitterMan = new Babysitter("Charles Paulman", 20, 8, 2000, 80);
+    Babysitter babySitterWoman = new Babysitter("Carlita Karen", 20, 8, 2000, 80);
+    Babysitter blondChick = new Babysitter("Lolita", 20, 8, 2000, 80);
+    Babysitter armyMan = new Babysitter("Captain Bronson", 20, 8, 2000, 80);
+    Babysitter coach = new Babysitter("Coach Carter", 20, 8, 2000, 80);
+    Babysitter grandma = new Babysitter("Grandma", 20, 8, 2000, 80);
+    Babysitter punk = new Babysitter("Chucruts", 20, 8, 2000, 80);
 
-    Hires reggaeBoy = new Hires("Colley Marley", 20, 8, 2000, 2);
-    Hires emoGirl = new Hires("Anitta Chemical Romance", 20, 8, 2000, 80);
-    Hires babySitterMan = new Hires("Charles Paulman", 20, 8, 2000, 80);
-    Hires babySitterWoman = new Hires("Carlita Karen", 20, 8, 2000, 80);
-    Hires blondChick = new Hires("Lolita", 20, 8, 2000, 80);
-    Hires armyMan = new Hires("Captain Bronson", 20, 8, 2000, 80);
-    Hires coach = new Hires("Coach Carter", 20, 8, 2000, 80);
-    Hires grandma = new Hires("Grandma", 20, 8, 2000, 80);
-    Hires punk = new Hires("Chucruts", 20, 8, 2000, 80);
+    public HireActions(HireMenu hireMenu) {
 
-    public HireActions(KidsManagerLayout kidsManagerLayout) {
-
-        this.kidsManagerLayout = kidsManagerLayout;
+      this.hireMenu = hireMenu;
 
     }
 
     public void addHiresActions() {
-        if (  kidsManagerLayout.reggaeBoyButton == null) {
+        if (  hireMenu.reggaeBoyButton == null) {
 
            return;
         }
 
-        kidsManagerLayout.reggaeBoyButton.addListener(new ClickListener() {
+        hireMenu.reggaeBoyButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 PlayScreen.selectedKid = null;
                 PlayScreen.selectedHire = reggaeBoy;
-                PlayScreen.selectedHireBtn =  kidsManagerLayout.reggaeBoyButton;
+                PlayScreen.selectedHireBtn =  hireMenu.reggaeBoyButton;
 
                 System.out.println("clicked");
 
             }
         });
 
-        kidsManagerLayout.emoGirlButton.addListener(new ClickListener() {
+        hireMenu.emoGirlButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 PlayScreen.selectedKid = null;
                 PlayScreen.selectedHire = emoGirl;
-                PlayScreen.selectedHireBtn =  kidsManagerLayout.emoGirlButton;
+                PlayScreen.selectedHireBtn =  hireMenu.emoGirlButton;
 
             }
         });
 
-        kidsManagerLayout.babySitterManButton.addListener(new ClickListener() {
+        hireMenu.babySitterManButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                //kidsManagerLayout.selectedHire =
+                //hireMenu.selectedHire =
                 PlayScreen.selectedKid = null;
                 PlayScreen.selectedHire = babySitterMan;
-                PlayScreen.selectedHireBtn =  kidsManagerLayout.babySitterManButton;
+                PlayScreen.selectedHireBtn =  hireMenu.babySitterManButton;
 
             }
         });
-        kidsManagerLayout.babySitterWomanButton.addListener(new ClickListener() {
+        hireMenu.babySitterWomanButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 PlayScreen.selectedKid = null;
                 PlayScreen.selectedHire = babySitterWoman;
-                PlayScreen.selectedHireBtn =  kidsManagerLayout.babySitterWomanButton;
+                PlayScreen.selectedHireBtn =  hireMenu.babySitterWomanButton;
 
             }
         });
-        kidsManagerLayout.blondyBtn.addListener(new ClickListener() {
+        hireMenu.blondyBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 PlayScreen.selectedKid = null;
                 PlayScreen.selectedHire = blondChick;
-                PlayScreen.selectedHireBtn =  kidsManagerLayout.blondyBtn;
+                PlayScreen.selectedHireBtn =  hireMenu.blondyBtn;
 
             }
         });
-        kidsManagerLayout.armyManBtn.addListener(new ClickListener() {
+        hireMenu.armyManBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 PlayScreen.selectedKid = null;
                 PlayScreen.selectedHire = armyMan;
-                PlayScreen.selectedHireBtn =  kidsManagerLayout.armyManBtn;
+                PlayScreen.selectedHireBtn =  hireMenu.armyManBtn;
 
             }
         });
-        kidsManagerLayout.coachButton.addListener(new ClickListener() {
+        hireMenu.coachButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 PlayScreen.selectedKid = null;
                 PlayScreen.selectedHire = coach;
-                PlayScreen.selectedHireBtn =  kidsManagerLayout.coachButton;
+                PlayScreen.selectedHireBtn =  hireMenu.coachButton;
 
             }
         });
-        kidsManagerLayout.grandmaButton.addListener(new ClickListener() {
+        hireMenu.grandmaButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 PlayScreen.selectedKid = null;
                 PlayScreen.selectedHire = grandma;
-                PlayScreen.selectedHireBtn =  kidsManagerLayout.grandmaButton;
+                PlayScreen.selectedHireBtn =  hireMenu.grandmaButton;
 
             }
         });
-        kidsManagerLayout.punkmanButton.addListener(new ClickListener() {
+        hireMenu.punkmanButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 PlayScreen.selectedKid = null;
                 PlayScreen.selectedHire = punk;
-                PlayScreen.selectedHireBtn =  kidsManagerLayout.punkmanButton;
+                PlayScreen.selectedHireBtn =  hireMenu.punkmanButton;
 
             }
         });

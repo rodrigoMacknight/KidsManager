@@ -1,10 +1,7 @@
 package com.mygdx.kidsmanager;
 
 import com.badlogic.gdx.Game;
-import com.mygdx.kidsmanager.Screen.KidsManagerLayout;
-import com.mygdx.kidsmanager.Screen.MainMenuScreen;
 import com.mygdx.kidsmanager.Screen.PlayScreen;
-import com.mygdx.kidsmanager.domain.Tabela;
 
 
 public class KidsManagerGame extends Game {
