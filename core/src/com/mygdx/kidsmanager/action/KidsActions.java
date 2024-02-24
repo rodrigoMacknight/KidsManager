@@ -46,20 +46,28 @@ public class KidsActions {
 //    }
 
     private boolean canPerformAction(Kid selectedKid, float price) {
-       if (PlayScreen.player.kidsBalance - price < 0) {
-            kidsManagerLayout.showActionMenuLogLabel("You don't have enough money.");
+
+        if (selectedKid == null)
+        {
+            kidsManagerLayout.showActionMenuLogLabel("You need to select a child.");
             return false;
-        } else {
-           PlayScreen.player.kidsBalance -= price;
-       }
+        }
+
         if (selectedKid.energy == 0) {
             kidsManagerLayout.showActionMenuLogLabel("The child is too tired.");
             return false;
         }
+
         if (selectedKid.submission < 30) {
             kidsManagerLayout.showActionMenuLogLabel("The child is not submissive enough.");
             return false;
         } else {
+            if (PlayScreen.player.kidsBalance - price < 0) {
+                kidsManagerLayout.showActionMenuLogLabel("You don't have enough money.");
+                return false;
+            } else {
+                PlayScreen.player.kidsBalance -= price;
+            }
             selectedKid.submission-=2;
             return true;
         }

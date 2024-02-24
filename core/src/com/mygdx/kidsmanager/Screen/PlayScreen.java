@@ -9,7 +9,6 @@ import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
@@ -32,7 +31,7 @@ import java.util.List;
 public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
     public static final int GROWTH_PERIOD = 5;
-    public static Actor selectedHireBtn;
+    public static ImageButton selectedHireBtn;
     private final KidsManagerLayout kidsManagerLayout;
     private final Batch batch;
     private final Stage stage;
@@ -59,7 +58,6 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
     Skin skin;
     public PlayScreen() {
-        System.out.println("begin game");
 
         // Initialize all dependencies
         skin = new Skin(Gdx.files.internal("skin/uiskin.json"));
@@ -171,6 +169,11 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
            }
 
+           for(Hires hire: hires) {
+               player.kidsBalance -= hire.salary;
+               System.out.println("payed salary to " + hire.name + " " + hire.salary);
+           }
+
            player.kidsBalance += player.kidsSalary;
            player.balance += player.salary;
         }
@@ -180,15 +183,55 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         if (currentDate.getDayOfMonth() == 1 && currentDate.getMonthValue() % 7 == 0) {
             randomBabyBorn(); // Replace with your row, col and newFramePath
         }
+
+        for (Hires hire: hires) {
+            hire.resetStamina();
+        }
         for (Kid kid: kids) {
             kid.passDay();
             checkOnlyChildDead(kid);
         }
+
+        makeHiresTakeCareOfKids();
+
         if(areAllKidsDead()) {
             dialogs.showEveryKidDiedDialog(stage,
                     () -> ((Game) Gdx.app.getApplicationListener()).setScreen(new GameOverScreen()));
         }
 
+    }
+
+    private void makeHiresTakeCareOfKids() {
+        for (Hires hire: hires) {
+            StringBuilder actions = new StringBuilder();
+            while (hire.stamina >= 0) {
+                for (Kid kid: kids) {
+                    if (kid.dead) {
+                        continue;
+                    }
+                    if (kid.energy < 70) {
+                        hire.stamina -= 1;
+                        kid.energy = 100;
+                        actions.append(hire.name).append(" put kid to sleep: ").append(kid.name).append("\n");
+                    }
+                   if (kid.hunger > 40) {
+                      hire.stamina -= 1;
+                      kid.hunger -= 20;
+                       actions.append(hire.name).append(" feed kid: ").append(kid.name).append("\n");
+                   }
+                   if (kid.higiene < 50) {
+                      hire.stamina -= 1;
+                      kid.higiene = 100;
+                       actions.append(hire.name).append("  bath kid: ").append(kid.name).append("\n");
+                   }
+
+                }
+
+                hire.stamina = -1;
+            }
+            if (actions.length() > 0)
+                kidsManagerLayout.showActionMenuLogLabel(actions.toString());
+        }
     }
 
     private boolean areAllKidsDead() {
