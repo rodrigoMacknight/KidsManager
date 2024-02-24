@@ -1,7 +1,6 @@
-- upgrade actions
+- events
+- hotkeys
 - hire people
-- mobile deploy
-- selected child indicator
 - skin update
 - larger fonts
 
