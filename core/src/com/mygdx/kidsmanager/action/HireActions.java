@@ -9,7 +9,7 @@ import com.mygdx.kidsmanager.domain.Hires;
 public class HireActions {
     KidsManagerLayout kidsManagerLayout;
 
-    Hires reggaeBoy = new Hires("Colley Marley", 20, 8, 2000, 80);
+    Hires reggaeBoy = new Hires("Colley Marley", 20, 8, 2000, 2);
     Hires emoGirl = new Hires("Anitta Chemical Romance", 20, 8, 2000, 80);
     Hires babySitterMan = new Hires("Charles Paulman", 20, 8, 2000, 80);
     Hires babySitterWoman = new Hires("Carlita Karen", 20, 8, 2000, 80);
@@ -37,6 +37,7 @@ public class HireActions {
                 PlayScreen.selectedKid = null;
                 PlayScreen.selectedHire = reggaeBoy;
                 PlayScreen.selectedHireBtn =  kidsManagerLayout.reggaeBoyButton;
+
                 System.out.println("clicked");
 
             }

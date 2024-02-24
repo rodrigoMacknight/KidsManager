@@ -11,7 +11,8 @@ public class Hires {
     public  int workHours;
     public  int salary;
     public  int efficiency;
-
+    public boolean hired = false;
+    public int stamina = 0;
 
     public Hires(String name, int age, int workHours, int salary, int efficiency) {
         this.name = name;
@@ -19,7 +20,11 @@ public class Hires {
         this.workHours = workHours;
         this.salary = salary;
         this.efficiency = efficiency;
+        this.stamina = workHours  * efficiency;
     }
 
 
+    public void resetStamina() {
+        this.stamina = workHours  * efficiency;
+    }
 }
