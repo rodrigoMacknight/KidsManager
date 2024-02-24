@@ -1,7 +1,6 @@
 - events
+- hotkeys
 - hire people
-- mobile deploy
-
 - skin update
 - larger fonts
 

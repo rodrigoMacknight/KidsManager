@@ -235,7 +235,7 @@ public class KidsActions {
                 }
             }
         });
-        kidsManagerLayout.guitarButton.addListener(new ClickListener() {
+        kidsManagerLayout.musicButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if(!canPerformAction(selectedKid, guitarPrice)) {
@@ -244,7 +244,7 @@ public class KidsActions {
                 if (selectedKid != null) {
                     selectedKid.energy -= 5;
                     selectedKid.creativity += 5;
-                    kidsManagerLayout.showActionMenuLogLabel("You made the child play guitar.");
+                    kidsManagerLayout.showActionMenuLogLabel("You made the child play an music instrument.");
                 }
             }
         });
@@ -257,7 +257,7 @@ public class KidsActions {
                 if (selectedKid != null) {
                     selectedKid.happiness += 5;
                     selectedKid.mentalHealth += 5;
-                    kidsManagerLayout.showActionMenuLogLabel("You made the child play playstation.");
+                    kidsManagerLayout.showActionMenuLogLabel("You made the child play video game.");
                 }
             }
         });
