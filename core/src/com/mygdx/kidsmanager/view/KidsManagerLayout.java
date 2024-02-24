@@ -38,16 +38,12 @@ public class KidsManagerLayout {
 
     private Fonts fonts;
     private Label timeLabel;
-    BitmapFont font12;
-    BitmapFont font10;
-    BitmapFont font7;
+
     private Label salary;
     private Label kidsBalance;
     private Label kidsIncome;
     private Label playerBalance;
-    private final Label.LabelStyle font12LabelStyle;
-    private final Label.LabelStyle font10LabelStyle;
-    private final Label.LabelStyle font7LabelStyle;
+
     private final List<Label> statusCellLabels = new ArrayList<>();
     private final Stage stage;
     public Label actionMenuLogLabel;
@@ -56,17 +52,9 @@ public class KidsManagerLayout {
 
 
     public KidsManagerLayout(Stage stage) {
-        font12 = new BitmapFont(Gdx.files.internal("pressStart12.fnt"));
-        font12LabelStyle = new Label.LabelStyle(font12, Color.WHITE);
 
-        font10 = new BitmapFont(Gdx.files.internal("pressStart10.fnt"));
-        font10LabelStyle = new Label.LabelStyle(font10, Color.WHITE);
-
-        font7 = new BitmapFont(Gdx.files.internal("pressStart7.fnt"));
-        font7LabelStyle = new Label.LabelStyle(font7, Color.WHITE);
-
-        Fonts fonts = new Fonts();
-        actionMenuLogLabel = new Label("", font12LabelStyle);
+        fonts = new Fonts();
+        actionMenuLogLabel = new Label("", fonts.font12LabelStyle);
         stage.addActor(actionMenuLogLabel);
 
         this.stage = stage;
@@ -158,7 +146,7 @@ public class KidsManagerLayout {
     }
 
     public void addActionMenuLog(String action, Table table) {
-        actionMenuLogLabel = new Label(action, font12LabelStyle);
+        actionMenuLogLabel = new Label(action, fonts.font12LabelStyle);
         table.add(actionMenuLogLabel).expandX().bottom().padTop(10);
     }
 
@@ -244,10 +232,10 @@ public class KidsManagerLayout {
         buildGoldStatus();
         lowertable.top().left();
 
-        timeLabel = new Label("Time: 0", font12LabelStyle);
-        timeLabel.setStyle(font12LabelStyle);
-        Label multiplierText = new Label("Time multiplier", font10LabelStyle);
-        multiplierText.setStyle(font10LabelStyle);
+        timeLabel = new Label("Time: 0", fonts.font12LabelStyle);
+        timeLabel.setStyle(fonts.font12LabelStyle);
+        Label multiplierText = new Label("Time multiplier", fonts.font10LabelStyle);
+        multiplierText.setStyle(fonts.font10LabelStyle);
 
         lowertable.row().top().left();
         lowertable.add(playerBalance).fill().height((stage.getHeight() * 2) / 28).padTop(5).padLeft(10);
@@ -256,7 +244,7 @@ public class KidsManagerLayout {
 
         // Multiplier buttonStyle
         TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
-        textButtonStyle.font = font12;
+        textButtonStyle.font = fonts.font12;
         textButtonStyle.up = getColorPixel(); // Set the up drawable to the created drawable
 
 
@@ -332,10 +320,10 @@ public class KidsManagerLayout {
     }
 
     public void buildGoldStatus() {
-        salary = new Label("Salary: \n" + PlayScreen.player.salary, font10LabelStyle);
-        kidsBalance = new Label("Kids $: \n" + PlayScreen.player.kidsBalance, font10LabelStyle);
-        kidsIncome = new Label("Kids Income: \n" + PlayScreen.player.kidsSalary, font10LabelStyle);
-        playerBalance = new Label("Player $: \n" + PlayScreen.player.balance, font10LabelStyle);
+        salary = new Label("Salary: \n" + PlayScreen.player.salary, fonts.font10LabelStyle);
+        kidsBalance = new Label("Kids $: \n" + PlayScreen.player.kidsBalance, fonts.font10LabelStyle);
+        kidsIncome = new Label("Kids Income: \n" + PlayScreen.player.kidsSalary, fonts.font10LabelStyle);
+        playerBalance = new Label("Player $: \n" + PlayScreen.player.balance, fonts.font10LabelStyle);
     }
 
     public void updateGoldStatus(Player player) {
@@ -363,7 +351,7 @@ public class KidsManagerLayout {
 
     public void buildActionMenu(Table table) {
         TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
-        textButtonStyle.font = font12;
+        textButtonStyle.font = fonts.font12;
 
         buildBasicActions(table);
 
@@ -388,12 +376,12 @@ public class KidsManagerLayout {
         Texture psychatristButtonUp = new Texture(Gdx.files.internal("buttons/psychyatristBtn.png"));
         psychatristButton = buildActionButtn(null, psychatristButtonUp, psychatristButtonUp);
 
-        Label slap = new Label("Slap", font7LabelStyle);
-        Label medic = new Label("Doctor", font7LabelStyle);
-        Label psychiatrist = new Label("Psychiatrist", font7LabelStyle);
-        Label hitKidPrice = new Label("$0", font12LabelStyle);
-        Label medicPrice = new Label("$" + actions.medicCost, font12LabelStyle);
-        Label psychiatristPrice = new Label("$" + actions.psychatristPrice, font12LabelStyle);
+        Label slap = new Label("Slap", fonts.font7LabelStyle);
+        Label medic = new Label("Doctor", fonts.font7LabelStyle);
+        Label psychiatrist = new Label("Psychiatrist", fonts.font7LabelStyle);
+        Label hitKidPrice = new Label("$0", fonts.font12LabelStyle);
+        Label medicPrice = new Label("$" + actions.medicCost, fonts.font12LabelStyle);
+        Label psychiatristPrice = new Label("$" + actions.psychatristPrice, fonts.font12LabelStyle);
 
         table.row();
         table.add(hitKidButton).height(70).expandX().top().center().padTop(15);
@@ -422,12 +410,12 @@ public class KidsManagerLayout {
         Texture studyButtonDown = new Texture(Gdx.files.internal("buttons/studyBtnDown.png"));
         studyButton = buildActionButtn(null, studyButtonUp, studyButtonDown);
 
-        Label exercise = new Label("Do exercises", font7LabelStyle);
-        Label study = new Label("Study", font7LabelStyle);
-        Label music = new Label("Play music", font7LabelStyle);
-        Label exercisePrice = new Label("$" + actions.exercisePrice, font12LabelStyle);
-        Label studyPrice = new Label("$" + actions.studyPrice, font12LabelStyle);
-        Label musicPrice = new Label("$" + actions.guitarPrice, font12LabelStyle);
+        Label exercise = new Label("Do exercises", fonts.font7LabelStyle);
+        Label study = new Label("Study", fonts.font7LabelStyle);
+        Label music = new Label("Play music", fonts.font7LabelStyle);
+        Label exercisePrice = new Label("$" + actions.exercisePrice, fonts.font12LabelStyle);
+        Label studyPrice = new Label("$" + actions.studyPrice, fonts.font12LabelStyle);
+        Label musicPrice = new Label("$" + actions.guitarPrice, fonts.font12LabelStyle);
 
         table.row();
         table.add(exerciseButton).height(70).expandX().top().center().padTop(15);
@@ -455,12 +443,12 @@ public class KidsManagerLayout {
         Texture playVideogameButtonDown = new Texture(Gdx.files.internal("buttons/videogameBtnDown.png"));
         playstationButton = buildActionButtn(null, playVideogameButtonUp, playVideogameButtonDown);
 
-        Label socialize = new Label("Socialize", font7LabelStyle);
-        Label playWithKid = new Label("Play with", font7LabelStyle);
-        Label playVideoGame = new Label("Play a game", font7LabelStyle);
-        Label socializePrice = new Label("$" + actions.socializePrice, font12LabelStyle);
-        Label playWithKidPrice = new Label("$" + actions.playWithPrice, font12LabelStyle);
-        Label playVideoGamePrice = new Label("$" + actions.playVideoGamePrice, font12LabelStyle);
+        Label socialize = new Label("Socialize", fonts.font7LabelStyle);
+        Label playWithKid = new Label("Play with", fonts.font7LabelStyle);
+        Label playVideoGame = new Label("Play a game", fonts.font7LabelStyle);
+        Label socializePrice = new Label("$" + actions.socializePrice, fonts.font12LabelStyle);
+        Label playWithKidPrice = new Label("$" + actions.playWithPrice, fonts.font12LabelStyle);
+        Label playVideoGamePrice = new Label("$" + actions.playVideoGamePrice, fonts.font12LabelStyle);
         table.row();
         table.add(socializeButton).height(70).expandX().top().center().padTop(15);
         table.add(playButton).height(70).expandX().top().center().padTop(15);
@@ -486,12 +474,12 @@ public class KidsManagerLayout {
         Texture sleepButtonDown = new Texture(Gdx.files.internal("buttons/napBtnDown.png"));
         sleepButton = buildActionButtn(null, sleepButtonUp, sleepButtonDown);
 
-        Label bath = new Label("Bath Kid", font7LabelStyle);
-        Label food = new Label("Give food", font7LabelStyle);
-        Label sleep = new Label("Take a nap", font7LabelStyle);
-        Label bathPrice = new Label("$" + actions.bathCost, font12LabelStyle);
-        Label foodPrice = new Label("$" + actions.foodCost, font12LabelStyle);
-        Label sleepPrice = new Label("$" + actions.sleepPrice, font12LabelStyle);
+        Label bath = new Label("Bath Kid", fonts.font7LabelStyle);
+        Label food = new Label("Give food", fonts.font7LabelStyle);
+        Label sleep = new Label("Take a nap", fonts.font7LabelStyle);
+        Label bathPrice = new Label("$" + actions.bathCost, fonts.font12LabelStyle);
+        Label foodPrice = new Label("$" + actions.foodCost, fonts.font12LabelStyle);
+        Label sleepPrice = new Label("$" + actions.sleepPrice, fonts.font12LabelStyle);
 
         table.row();
         table.add(bathButton).height(70).expandX().top().center().padTop(15);
@@ -546,16 +534,16 @@ public class KidsManagerLayout {
 
     private void buildStatus(Table table) {
         for (int i = 0; i < 11; i++) {
-            Label newLabel = new Label("cell" + i, font10LabelStyle);
+            Label newLabel = new Label("cell" + i, fonts.font10LabelStyle);
             statusCellLabels.add(newLabel);
             table.add(newLabel).expandX().fillX().padLeft(30).height(37).width(90).left();
             if (i != 0) { // If it's not the first row
                 // Add two more statusCellLabels to the row
-                Label newLabel1 = new Label("cell" + (++i), font10LabelStyle);
+                Label newLabel1 = new Label("cell" + (++i), fonts.font10LabelStyle);
                 statusCellLabels.add(newLabel1);
                 table.add(newLabel1).expandX().fillX().height(37).width(90).left();
 
-                Label newLabel2 = new Label("cell" + (++i), font10LabelStyle);
+                Label newLabel2 = new Label("cell" + (++i), fonts.font10LabelStyle);
                 statusCellLabels.add(newLabel2);
                 table.add(newLabel2).expandX().fillX().height(37).width(90).left();
 
@@ -567,7 +555,7 @@ public class KidsManagerLayout {
 
     private void buildMenuSelectorButtons(Table table) {
         TextButton.TextButtonStyle textButtonStyle = new TextButton.TextButtonStyle();
-        textButtonStyle.font = font12;
+        textButtonStyle.font = fonts.font12;
 
         TextureRegionDrawable upTexture = new TextureRegionDrawable(new TextureRegion(new Texture(Gdx.files.internal("buttonMenu.png"))));
         TextureRegionDrawable downTexture = new TextureRegionDrawable(new TextureRegion(new Texture(Gdx.files.internal("buttonMenu2.png"))));
@@ -579,10 +567,10 @@ public class KidsManagerLayout {
         TextButton shopSelector = new TextButton("", textButtonStyle);
         TextButton optionsSelector = new TextButton("", textButtonStyle);
 
-        Label actionsLabel = new Label("Actions", font12LabelStyle);
-        Label hireLabel = new Label("Hire", font12LabelStyle);
-        Label shopLabel = new Label("Shop", font12LabelStyle);
-        Label optionsLabel = new Label("Options", font12LabelStyle);
+        Label actionsLabel = new Label("Actions", fonts.font12LabelStyle);
+        Label hireLabel = new Label("Hire", fonts.font12LabelStyle);
+        Label shopLabel = new Label("Shop", fonts.font12LabelStyle);
+        Label optionsLabel = new Label("Options", fonts.font12LabelStyle);
 
         actionsMenuSelector.add(actionsLabel).expand().bottom().padBottom(17).padRight(14);
         hireMenuSelector.add(hireLabel).expand().bottom().padBottom(17).padRight(24);
