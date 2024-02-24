@@ -3,42 +3,55 @@ package com.mygdx.kidsmanager.Screen;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
-import com.badlogic.gdx.graphics.*;
+import com.badlogic.gdx.graphics.Camera;
+import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.*;
+import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
+import com.badlogic.gdx.scenes.scene2d.ui.Skin;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
+
 import com.badlogic.gdx.utils.viewport.Viewport;
-import com.mygdx.kidsmanager.domain.Actions;
-import com.mygdx.kidsmanager.domain.Kid;
-import com.mygdx.kidsmanager.domain.KidsHolder;
-import com.mygdx.kidsmanager.domain.Player;
+import com.mygdx.kidsmanager.domain.*;
+import com.mygdx.kidsmanager.service.DialogObserver;
 import com.mygdx.kidsmanager.service.Dialogs;
+
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
 import java.util.ArrayList;
+import java.util.List;
 
-public class PlayScreen extends ScreenAdapter {
+public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
-    public static final int GROWTH_PERIOD = 3;
+    public static final int GROWTH_PERIOD = 5;
+    public static Actor selectedHireBtn;
     private final KidsManagerLayout kidsManagerLayout;
     private final Batch batch;
     private final Stage stage;
     private final Texture background;
+    private Camera camera;
+    private Viewport viewport; // Declare viewport at the class level
 
     private final KidsHolder[][] kidsHolders = new KidsHolder[3][6];
+    public static  final List<Hires> hires = new ArrayList<>();
 
-    java.util.List<Kid> kids;
+    List<Kid> kids;
 
     private float elapsedTime = 0;
     private LocalDate currentDate;
 
-    public static float speedMultiplier = 2;
+    public static float speedMultiplier = 3;
     public static Kid selectedKid;
+    public static Hires selectedHire;
+
     public static Player player;
     Dialogs dialogs;
 
@@ -46,19 +59,20 @@ public class PlayScreen extends ScreenAdapter {
 
     Skin skin;
     public PlayScreen() {
+        System.out.println("begin game");
 
         // Initialize all dependencies
         skin = new Skin(Gdx.files.internal("skin/uiskin.json"));
         batch = new SpriteBatch();
-        Camera camera = new OrthographicCamera();
-        Viewport viewport = new FitViewport(1280f, 720f);
+        camera = new OrthographicCamera();
+        viewport = new ExtendViewport(1280f, 720f, camera);
 
         player = new Player();
         viewport.apply();
         camera.position.set(camera.viewportWidth / 2, camera.viewportHeight / 2, 0);
         camera.update();
         stage = new Stage(viewport, batch);
-        kidsManagerLayout = new KidsManagerLayout(stage, this);
+        kidsManagerLayout = new KidsManagerLayout(stage);
 
         //stage.setDebugUnderMouse(true);
         Table mainTable = kidsManagerLayout.buildMainTable();
@@ -66,8 +80,8 @@ public class PlayScreen extends ScreenAdapter {
         stage.addActor(mainTable);
         currentDate = LocalDate.of(2000, 1, 1);
 
-        Actions actions = new Actions(kidsManagerLayout);
-        actions.addActions();
+//        KidsActions actions = new KidsActions(kidsManagerLayout);
+//        actions.addActions();
 
         dialogs = new Dialogs(skin, this);
 
@@ -84,12 +98,13 @@ public class PlayScreen extends ScreenAdapter {
 
         for (int i = 0; i < 3; i++) {
             for (int j = 0; j < 6; j++) {
+
                 Texture frameTexture = new Texture(Gdx.files.internal("frame.png"));
                 Texture healthBar = new Texture(Gdx.files.internal("healthBar.png"));
                 Texture redHealthBar = new Texture(Gdx.files.internal("redHealthBar.png"));
 
                 float x = j * (frameWidth + padding) + xoffset;
-                float y = Gdx.graphics.getHeight() - ((i + 1) * (frameHeight + padding)) + yoffset;
+                float y = stage.getHeight() - ((i + 1) * (frameHeight + padding)) + yoffset;
 
                 KidsHolder kidsHolder = new KidsHolder(frameTexture, x, y, healthBar, redHealthBar);
                 kidsHolder.setKid(null);
@@ -117,21 +132,30 @@ public class PlayScreen extends ScreenAdapter {
             }
         }
 
-        // Update the Label and money"XT4", "C3PO", "R2D2", "BB8", "C3PO", "R2D2", "BB8", "C3PO", "R2D2", "BB8",
+
         kidsManagerLayout.setDate(currentDate.format(DateTimeFormatter.ofPattern("dd/MM/yyyy")));
         kidsManagerLayout.updateGoldStatus(player);
 
-        if (selectedKid != null) {
-            refreshKidsStats(selectedKid);
-        }
+        drawStatusMenu();
 
         batch.begin();
-        batch.draw(background, 0, 0, Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+        batch.draw(background, 0, 0, stage.getWidth(), stage.getHeight());
         batch.end();
 
         stage.act();
         stage.draw();
     }
+
+    private void drawStatusMenu() {
+        if (selectedKid != null) {
+            refreshKidsStats(selectedKid);
+            return;
+        }
+        if (selectedHire != null) {
+            kidsManagerLayout.refreshHiresStats(selectedHire);
+        }
+    }
+
     private void updateMonth() {
         if (currentDate.getDayOfMonth() == 1) {
            for (Kid kid: kids) {
@@ -153,7 +177,7 @@ public class PlayScreen extends ScreenAdapter {
     }
 
     private void updateDay() {
-        if (currentDate.getDayOfMonth() == 1 && currentDate.getMonthValue() % 6 == 0) {
+        if (currentDate.getDayOfMonth() == 1 && currentDate.getMonthValue() % 7 == 0) {
             randomBabyBorn(); // Replace with your row, col and newFramePath
         }
         for (Kid kid: kids) {
@@ -211,7 +235,8 @@ public class PlayScreen extends ScreenAdapter {
                     newKid.addListener(new ClickListener() {
                         @Override
                         public void clicked(InputEvent event, float x, float y) {
-                            selectedKid.selected = false;
+                            if (selectedKid != null)
+                                selectedKid.selected = false;
 
                             selectedKid = (Kid) event.getListenerActor();
 
@@ -236,10 +261,33 @@ public class PlayScreen extends ScreenAdapter {
         isPaused = true;
         Kid genKid = randomBabyBorn();
         dialogs.showInitDialog(stage, genKid.name);
+        //resize(Gdx.graphics.getWidth(), Gdx.graphics.getHeight());
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        System.out.println("Resizing to " + width + "x" + height);
+//        super.resize(width, height);
+        // Update the viewport to the new screen size
+        viewport.update(width, height, true);
+        stage.getViewport().update(width, height, true);
+        camera.position.set(camera.viewportWidth / 2, camera.viewportHeight / 2, 0);
+        camera.update();
     }
 
     public void setPaused(boolean paused) {
         this.isPaused = paused;
     }
+
+    @Override
+    public void onDialogShown() {
+        setPaused(true);
+    }
+
+    @Override
+    public void onDialogHidden() {
+        setPaused(false);
+    }
+
 
 }

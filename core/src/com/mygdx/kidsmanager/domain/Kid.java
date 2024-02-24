@@ -4,12 +4,12 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.mygdx.kidsmanager.service.KidNameGenerator;
 
 import java.util.Random;
 
 public class Kid extends Actor {
-
-
+    public static final int necessityRatio = 3;
     public String name;
     public int age;
     public int monthAge;
@@ -20,10 +20,7 @@ public class Kid extends Actor {
     public int higiene = 100;
     public  int energy = 100;
     public int happiness = 100;
-
     public int submission = 80;
-
-
 
     //attributes
     public  int social = 50;
@@ -38,11 +35,16 @@ public class Kid extends Actor {
     public boolean dead = false;
 
     public Texture selectorTexture = new Texture(Gdx.files.internal("selector.png"));
+    public Texture needFood = new Texture(Gdx.files.internal("buttons/foodBtnUp.png"));
+    public Texture needBath = new Texture(Gdx.files.internal("buttons/bathBtnUp.png"));
+    public Texture needSleep = new Texture(Gdx.files.internal("buttons/napBtnUp.png"));
+    public Texture needSpanking = new Texture(Gdx.files.internal("buttons/slapBtnUp.png"));
     public boolean selected;
     private int selectedSize;
+    private int selectDelay = 2;
 
     public Kid(float x, float y) {
-        this.name = KidsNames.getRandomName();
+        this.name = KidNameGenerator.getRandomName();
         this.age = 0;
         getRandomBabyTextureArray();
         this.kidTexture = kidsTextures[0];
@@ -69,19 +71,53 @@ public class Kid extends Actor {
 
     @Override
     public void draw(Batch batch, float parentAlpha) {
-        if(this.selectedSize > 5) {
-            this.selectedSize = 0;
-        } else {
-            selectedSize++;
+        showSelector(batch);
+
+        batch.draw(kidTexture, getX(), getY(), getWidth(), getHeight());
+        showNecessities(batch);
+    }
+
+    private void showNecessities(Batch batch) {
+        if (this.dead) {
+            return;
+        }
+        if(this.higiene < 20) {
+            batch.draw(needBath, getX() + 70, getY() + 5  , getWidth() / necessityRatio
+                 ,getHeight() / necessityRatio );
+        }
+        if(this.hunger > 70 ) {
+            batch.draw(needFood, getX() + 70, getY() + 35 , getWidth() / necessityRatio
+                    , getHeight() / necessityRatio);
+        }
+        if(this.energy < 30) {
+            batch.draw(needSleep, getX() + 70, getY() + 65 , getWidth() / necessityRatio
+                    , getHeight() / necessityRatio);
+        }
+        if (this.submission  < 30) {
+            batch.draw(needSpanking, getX() - 20 , getY() + 5 , getWidth() / necessityRatio
+                    , getHeight() / necessityRatio);
         }
 
+    }
+
+    private void showSelector(Batch batch) {
         if(this.selected){
             batch.draw(selectorTexture, getX() - 5, getY() - 5, getWidth() + 10 +
                     this.selectedSize, getHeight() + selectedSize);
         }
 
-        batch.draw(kidTexture, getX(), getY(), getWidth(), getHeight());
+        if (selectDelay == 0) {
+            selectDelay = 3;
+            if(this.selectedSize > 5) {
+                this.selectedSize = 0;
+            } else {
+                selectedSize++;
+            }
+        } else {
+            selectDelay--;
+        }
     }
+
     public void grownTexture() {
 
         if (this.textureName.contains("baby")){
@@ -131,10 +167,10 @@ public class Kid extends Actor {
             this.hunger += 1;
         }
         if (this.higiene > 0) {
-            this.higiene -= 2;
+            this.higiene -= 1;
         }
         if (this.energy > 0) {
-            this.energy -= 2;
+            this.energy -= 1;
         }
         if (this.social > 0) {
             this.social -= 1;
