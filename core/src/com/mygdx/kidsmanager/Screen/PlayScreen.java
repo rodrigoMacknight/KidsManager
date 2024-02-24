@@ -21,6 +21,7 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import com.mygdx.kidsmanager.domain.*;
 import com.mygdx.kidsmanager.service.DialogObserver;
 import com.mygdx.kidsmanager.service.Dialogs;
+import com.mygdx.kidsmanager.view.KidsManagerLayout;
 
 
 import java.time.LocalDate;
@@ -40,7 +41,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private Viewport viewport; // Declare viewport at the class level
 
     private final KidsHolder[][] kidsHolders = new KidsHolder[3][6];
-    public static  final List<Hires> hires = new ArrayList<>();
+    public static  final List<Babysitter> hires = new ArrayList<>();
 
     List<Kid> kids;
 
@@ -49,7 +50,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
     public static float speedMultiplier = 3;
     public static Kid selectedKid;
-    public static Hires selectedHire;
+    public static Babysitter selectedHire;
 
     public static Player player;
     Dialogs dialogs;
@@ -169,7 +170,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
            }
 
-           for(Hires hire: hires) {
+           for(Babysitter hire: hires) {
                player.kidsBalance -= hire.salary;
                System.out.println("payed salary to " + hire.name + " " + hire.salary);
            }
@@ -184,7 +185,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             randomBabyBorn(); // Replace with your row, col and newFramePath
         }
 
-        for (Hires hire: hires) {
+        for (Babysitter hire: hires) {
             hire.resetStamina();
         }
         for (Kid kid: kids) {
@@ -202,7 +203,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     }
 
     private void makeHiresTakeCareOfKids() {
-        for (Hires hire: hires) {
+        for (Babysitter hire: hires) {
             StringBuilder actions = new StringBuilder();
             while (hire.stamina >= 0) {
                 for (Kid kid: kids) {
