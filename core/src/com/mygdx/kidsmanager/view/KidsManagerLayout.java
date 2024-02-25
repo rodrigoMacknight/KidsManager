@@ -177,6 +177,8 @@ public class KidsManagerLayout {
 
     private Table buildActionsMenu() {
         Table menuTable = new Table();
+//        menuTable.debugTable();
+//        menuTable.debugCell();
         ActionMenu actionMenu = new ActionMenu(fonts);
         actionMenu.buildActionMenu(menuTable);
         actions = new KidsActions(actionMenu, this);
@@ -289,7 +291,7 @@ public class KidsManagerLayout {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("Normal speed");
-                PlayScreen.speedMultiplier = 3;
+                PlayScreen.speedMultiplier = 4;
             }
         });
 
@@ -297,7 +299,7 @@ public class KidsManagerLayout {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("2x");
-                PlayScreen.speedMultiplier = 6;
+                PlayScreen.speedMultiplier = 8;
             }
         });
 
@@ -305,7 +307,7 @@ public class KidsManagerLayout {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 System.out.println("4x");
-                PlayScreen.speedMultiplier = 9;
+                PlayScreen.speedMultiplier = 12;
             }
         });
 
@@ -459,7 +461,7 @@ public class KidsManagerLayout {
         statusCellLabels.get(4).setText("Hygiene: " + selectedKid.higiene);
         statusCellLabels.get(5).setText("Energy: " + selectedKid.energy);
 
-        statusCellLabels.get(6).setText("Happiness: " + selectedKid.happiness);
+        statusCellLabels.get(6).setText("Affection: " + selectedKid.affection);
         statusCellLabels.get(7).setText("Social: " + selectedKid.social);
         statusCellLabels.get(8).setText("Mental Health: " + selectedKid.mentalHealth);
         statusCellLabels.get(9).setText("Submission: " + selectedKid.submission);

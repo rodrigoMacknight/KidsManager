@@ -12,7 +12,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.mygdx.kidsmanager.action.KidsActions;
 
 public class ActionMenu {
-    public static final int HEIGHT = 80;
+    public static final int HEIGHT = 90;
     public static final int HEIGHT_LOW = 15;
     public static final int PAD_TOP = 10;
     public ImageButton bathButton;
@@ -70,9 +70,9 @@ public class ActionMenu {
         Label psychiatristPrice = new Label("$" + KidsActions.psychatristPrice, fonts.font12LabelStyle);
 
         table.row();
-        table.add(hitKidButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
-        table.add(medicButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
-        table.add(psychatristButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
+        table.add(hitKidButton).height(HEIGHT).pad(0);
+        table.add(medicButton).height(HEIGHT).pad(0);
+        table.add(psychatristButton).height(HEIGHT).pad(0);
         table.row();
         table.add(slap).height(HEIGHT_LOW).top().center();
         table.add(medic).height(HEIGHT_LOW).top().center();
@@ -103,9 +103,9 @@ public class ActionMenu {
         Label musicPrice = new Label("$" + KidsActions.guitarPrice, fonts.font12LabelStyle);
 
         table.row();
-        table.add(exerciseButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
-        table.add(studyButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
-        table.add(musicButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
+        table.add(exerciseButton).height(HEIGHT).pad(0);
+        table.add(studyButton).height(HEIGHT).pad(0);
+        table.add(musicButton).height(HEIGHT).pad(0);
         table.row();
         table.add(exercise).height(HEIGHT_LOW).top().center();
         table.add(study).height(HEIGHT_LOW).top().center();
@@ -134,9 +134,9 @@ public class ActionMenu {
         Label playWithKidPrice = new Label("$" + KidsActions.playWithPrice, fonts.font12LabelStyle);
         Label playVideoGamePrice = new Label("$" + KidsActions.playVideoGamePrice, fonts.font12LabelStyle);
         table.row();
-        table.add(socializeButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
-        table.add(playButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
-        table.add(playstationButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
+        table.add(socializeButton).height(HEIGHT).pad(0);
+        table.add(playButton).height(HEIGHT).pad(0);
+        table.add(playstationButton).height(HEIGHT).pad(0);
         table.row();
         table.add(socialize).height(HEIGHT_LOW).top().center();
         table.add(playWithKid).height(HEIGHT_LOW).top().center();
@@ -165,9 +165,9 @@ public class ActionMenu {
         Label sleepPrice = new Label("$" + KidsActions.sleepPrice, fonts.font12LabelStyle);
 
         table.row();
-        table.add(bathButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
-        table.add(foodButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
-        table.add(sleepButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
+        table.add(bathButton).height(HEIGHT).pad(0);
+        table.add(foodButton).height(HEIGHT).pad(0);
+        table.add(sleepButton).height(HEIGHT).pad(0);
         table.row();
         table.add(bath).height(HEIGHT_LOW).top().center();
         table.add(food).height(HEIGHT_LOW).top().center();
@@ -186,6 +186,9 @@ public class ActionMenu {
         btnDownDrawable.setMinSize(buttonSize, buttonSize);
 
         ImageButton button = new ImageButton(btnUpDrawable, btnDownDrawable);
+        button.pad(0);
+
+
         button.setSize(buttonSize, buttonSize);
 
 

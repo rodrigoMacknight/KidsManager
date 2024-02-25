@@ -86,9 +86,9 @@ public class KidsActions {
             return;
         }
 
-        selectedKid.happiness += 20;
-        if (selectedKid.happiness > 100) {
-            selectedKid.happiness = 100;
+        selectedKid.affection += 20;
+        if (selectedKid.affection > 100) {
+            selectedKid.affection = 100;
         }
     }
 
@@ -203,7 +203,7 @@ public class KidsActions {
                         return;
                     }
                     selectedKid.energy -= 5;
-                    selectedKid.happiness += 2;
+                    selectedKid.affection += 2;
                     selectedKid.fitness += 20;
                     kidsManagerLayout.showActionMenuLogLabel("You made the child exercise.");
                 }
@@ -243,7 +243,7 @@ public class KidsActions {
                     return;
                 }
                 if (selectedKid != null) {
-                    selectedKid.happiness += 5;
+                    selectedKid.affection += 5;
                     selectedKid.mentalHealth += 5;
                     kidsManagerLayout.showActionMenuLogLabel("You made the child play video game.");
                 }

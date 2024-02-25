@@ -8,15 +8,15 @@ import com.mygdx.kidsmanager.domain.Babysitter;
 
 public class HireActions {
     HireMenu hireMenu;
-    Babysitter reggaeBoy = new Babysitter("Colley Marley", 20, 8, 2000, 2);
-    Babysitter emoGirl = new Babysitter("Anitta Chemical Romance", 20, 8, 2000, 80);
-    Babysitter babySitterMan = new Babysitter("Charles Paulman", 20, 8, 2000, 80);
-    Babysitter babySitterWoman = new Babysitter("Carlita Karen", 20, 8, 2000, 80);
-    Babysitter blondChick = new Babysitter("Lolita", 20, 8, 2000, 80);
-    Babysitter armyMan = new Babysitter("Captain Bronson", 20, 8, 2000, 80);
-    Babysitter coach = new Babysitter("Coach Carter", 20, 8, 2000, 80);
-    Babysitter grandma = new Babysitter("Grandma", 20, 8, 2000, 80);
-    Babysitter punk = new Babysitter("Chucruts", 20, 8, 2000, 80);
+    Babysitter reggaeBoy = new Babysitter("Colley Marley", 20, 8, 2000, 1);
+    Babysitter emoGirl = new Babysitter("Anitta Chemical Romance", 20, 8, 2000, 1);
+    Babysitter babySitterMan = new Babysitter("Charles Paulman", 20, 8, 2000, 1);
+    Babysitter babySitterWoman = new Babysitter("Carlita Karen", 20, 8, 2000, 1);
+    Babysitter blondChick = new Babysitter("Lolita", 20, 8, 2000, 1);
+    Babysitter armyMan = new Babysitter("Captain Bronson", 20, 8, 2000, 1);
+    Babysitter coach = new Babysitter("Coach Carter", 20, 8, 2000, 1);
+    Babysitter grandma = new Babysitter("Grandma", 20, 8, 2000, 1);
+    Babysitter punk = new Babysitter("Chucruts", 20, 8, 2000, 1);
 
     public HireActions(HireMenu hireMenu) {
 

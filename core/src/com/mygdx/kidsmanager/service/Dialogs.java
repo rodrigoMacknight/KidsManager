@@ -41,9 +41,6 @@ public class Dialogs {
             observer.onDialogHidden();
         }
     }
-
-
-
     public void showInitDialog(Stage stage, String name) {
         if (!isDialogShown) {
 
@@ -69,6 +66,27 @@ public class Dialogs {
             // Set the flag to true so the dialog doesn't show again
             isDialogShown = true;
         }
+    }
+
+    public void showKidSuicideDialog(Stage stage, String kidsName) {
+        Dialog dialog = new Dialog("hello", skin) {
+            @Override
+            protected void result(Object object) {
+                if ((Boolean) object) {
+                    this.hide();
+                    notifyDialogHidden();
+                }
+            }
+        };
+
+        dialog.getContentTable().add(elon).pad(10);
+        dialog.getContentTable().row();
+        dialog.text("My son " + kidsName + " has committed suicide, I can't believe you were so imcompetent");
+        dialog.button("Continue", true);
+        dialog.show(stage);
+
+        gameOverDialogShown = true;
+        notifyDialogShown();
     }
 
     public void showOnlyChildDeadDialog(Stage stage, Runnable onContinue) {
@@ -119,8 +137,12 @@ public class Dialogs {
     }
 
 
+
+
+
     private void showDialog(Dialog dialog, Stage stage) {
         dialog.setX(Gdx.graphics.getWidth() / 2 - dialog.getWidth() / 2);
+        dialog.setY(Gdx.graphics.getHeight() / 2 - dialog.getHeight() / 2);
         dialog.show(stage,null);
     }
 

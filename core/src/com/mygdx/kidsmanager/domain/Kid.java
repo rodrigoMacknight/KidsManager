@@ -19,26 +19,33 @@ public class Kid extends Actor {
     public int hunger = 10;
     public int higiene = 100;
     public  int energy = 100;
-    public int happiness = 100;
+
     public int submission = 80;
 
+
+    public  int social = 100;
+    public int affection = 100;
+    public  int mentalHealth = 100;
+
     //attributes
-    public  int social = 50;
-    public  int mentalHealth = 50;
-    public int intelligence = 50;
-    public int fitness = 50;
-    public int creativity = 50;
+    public int intelligence = 0;
+    public int fitness = 0;
+    public int creativity = 0;
 
     public String textureName;
     public Texture kidTexture;
     public  Texture[] kidsTextures = new Texture[4];
     public boolean dead = false;
 
+    private int suicidalTendency = 0;
+
     public Texture selectorTexture = new Texture(Gdx.files.internal("selector.png"));
     public Texture needFood = new Texture(Gdx.files.internal("buttons/foodBtnUp.png"));
     public Texture needBath = new Texture(Gdx.files.internal("buttons/bathBtnUp.png"));
     public Texture needSleep = new Texture(Gdx.files.internal("buttons/napBtnUp.png"));
     public Texture needSpanking = new Texture(Gdx.files.internal("buttons/slapBtnUp.png"));
+    public Texture needSocial = new Texture(Gdx.files.internal("buttons/socializeBtnUp.png"));
+    public Texture needAffection = new Texture(Gdx.files.internal("buttons/playBtnUp.png"));
     public boolean selected;
     private int selectedSize;
     private int selectDelay = 2;
@@ -97,6 +104,16 @@ public class Kid extends Actor {
             batch.draw(needSpanking, getX() - 20 , getY() + 5 , getWidth() / necessityRatio
                     , getHeight() / necessityRatio);
         }
+        if (this.social < 30) {
+            batch.draw(needSocial, getX() - 20 , getY() + 35 , getWidth() / necessityRatio
+                    , getHeight() / necessityRatio);
+        }
+        if (this.affection < 30) {
+            batch.draw(needAffection, getX() - 20 , getY() + 65 , getWidth() / necessityRatio
+                    , getHeight() / necessityRatio);
+        }
+
+
 
     }
 
@@ -135,32 +152,54 @@ public class Kid extends Actor {
 
     }
 
-    public void passDay() {
+    public KidStatus passDay() {
 //        System.out.println("Passing day");
         subtractDailyStats();
 
         checkKidsHealth();
 
-        if (this.health <= 0) {
+        checkKidsSecondaryStatus();
+
+        if (suicidalTendency > 200) {
             killKid();
+            return KidStatus.SUICIDED;
         }
 
 
+        if (this.health <= 0) {
+            killKid();
+            return KidStatus.DEAD;
+        }
+
+        return KidStatus.ALIVE;
+
+    }
+
+    private void checkKidsSecondaryStatus() {
+        if (this.affection < 30) {
+            this.suicidalTendency++;
+        }
+        if (this.mentalHealth < 30) {
+            this.suicidalTendency++;
+        }
+        if (this.social < 30) {
+            this.suicidalTendency++;
+        }
 
     }
 
     private void checkKidsHealth() {
         if (this.hunger > 80) {
-            this.happiness -= 5;
+//            this.affection -= 5;
             this.health -= 4;
         }
         if (this.higiene < 20) {
-            this.happiness -= 5;
+//            this.affection -= 5;
             this.health -= 1;
         }
-        if ( this.happiness < 0) {
-            this.happiness = 0;
-        }
+//        if ( this.affection < 0) {
+//            this.affection = 0;
+//        }
 
     }
 
@@ -169,13 +208,16 @@ public class Kid extends Actor {
             this.hunger += 1;
         }
         if (this.higiene > 0) {
-            this.higiene -= 1;
+            this.higiene -= 1 ;
         }
         if (this.energy > 0) {
             this.energy -= 1;
         }
         if (this.social > 0) {
             this.social -= 1;
+        }
+        if (this.affection > 0) {
+            this.affection -= 1;
         }
 //        if (this.mentalHealth > 0) {
 //            this.mentalHealth -= 1;
@@ -184,7 +226,7 @@ public class Kid extends Actor {
 
     private void killKid() {
         this.health = 0;
-        this.happiness = 0;
+        this.affection = 0;
         this.hunger = 0;
         this.higiene = 0;
         this.energy = 0;

@@ -7,7 +7,7 @@ public class Babysitter {
     public  int salary;
     public  int efficiency;
     public boolean hired = false;
-    public int stamina = 0;
+    public int stamina;
 
     public Babysitter(String name, int age, int workHours, int salary, int efficiency) {
         this.name = name;

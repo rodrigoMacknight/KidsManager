@@ -31,7 +31,7 @@ import java.util.List;
 
 public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
-    public static final int GROWTH_PERIOD = 5;
+    public static final int GROWTH_PERIOD = 4;
     public static ImageButton selectedHireBtn;
     private final KidsManagerLayout kidsManagerLayout;
     private final Batch batch;
@@ -174,6 +174,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                player.kidsBalance -= hire.salary;
                System.out.println("payed salary to " + hire.name + " " + hire.salary);
            }
+            for (Babysitter hire: hires) {
+                hire.resetStamina();
+            }
 
            player.kidsBalance += player.kidsSalary;
            player.balance += player.salary;
@@ -185,13 +188,19 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             randomBabyBorn(); // Replace with your row, col and newFramePath
         }
 
-        for (Babysitter hire: hires) {
-            hire.resetStamina();
-        }
+
         for (Kid kid: kids) {
-            kid.passDay();
-            checkOnlyChildDead(kid);
+            if (kid.dead) {
+                continue;
+            }
+
+            KidStatus kidstatus = kid.passDay();
+
+            if (kidstatus == KidStatus.SUICIDED) {
+                dialogs.showKidSuicideDialog(stage, kid.name);
+            }
         }
+        checkOnlyChildDead();
 
         makeHiresTakeCareOfKids();
 
@@ -246,10 +255,12 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         }
         return true;
     }
-    private void checkOnlyChildDead(Kid kid) {
-        if (kids.size() == 1 && kid.dead) {
-            dialogs.showOnlyChildDeadDialog(stage,
-                    () -> ((Game) Gdx.app.getApplicationListener()).setScreen(new GameOverScreen()));
+    private void checkOnlyChildDead() {
+        if (kids.size() == 1 ) {
+            if (kids.get(0).dead) {
+                dialogs.showOnlyChildDeadDialog(stage,
+                        () -> ((Game) Gdx.app.getApplicationListener()).setScreen(new GameOverScreen()));
+            }
         }
     }
 
