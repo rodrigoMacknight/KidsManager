@@ -218,12 +218,12 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                    if (kid.hunger > 40) {
                       hire.stamina -= 1;
                       kid.hunger -= 20;
-                       actions.append(hire.name).append(" feed kid: ").append(kid.name).append("\n");
+                      actions.append(hire.name).append(" feed kid: ").append(kid.name).append("\n");
                    }
                    if (kid.higiene < 50) {
                       hire.stamina -= 1;
                       kid.higiene = 100;
-                       actions.append(hire.name).append("  bath kid: ").append(kid.name).append("\n");
+                      actions.append(hire.name).append("  bath kid: ").append(kid.name).append("\n");
                    }
 
                 }
@@ -257,10 +257,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         kidsManagerLayout.refreshKidsStats(selectedKid);
     }
     private Kid randomBabyBorn() {
-        boolean kidBorn = false;
-
-        for (int i = 0; i < 3 && !kidBorn; i++) {
-            for (int j = 0; j < 6 && !kidBorn; j++) {
+        
+        for (int i = 0; i < 3; i++) {
+            for (int j = 0; j < 6; j++) {
                 if (kidsHolders[i][j].kid == null) {
                     float frameImageX = kidsHolders[i][j].getX();
                     float frameImageY = kidsHolders[i][j].getY();
@@ -275,7 +274,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                         refreshKidsStats(selectedKid);
                     }
 
-                    kidBorn = true;
+
                     newKid.addListener(new ClickListener() {
                         @Override
                         public void clicked(InputEvent event, float x, float y) {

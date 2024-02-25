@@ -17,7 +17,7 @@ public class Fonts {
     public Fonts() {
 
         font12 = new BitmapFont(Gdx.files.internal("pressStart12.fnt"));
-        font12LabelStyle = new Label.LabelStyle(font12, Color.WHITE);
+        font12LabelStyle = new Label.LabelStyle(font12, Color.BLACK);
 
         font10 = new BitmapFont(Gdx.files.internal("pressStart10.fnt"));
         font10LabelStyle = new Label.LabelStyle(font10, Color.WHITE);

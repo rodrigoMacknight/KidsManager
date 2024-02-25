@@ -7,11 +7,14 @@ import com.badlogic.gdx.scenes.scene2d.ui.ImageButton;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.mygdx.kidsmanager.action.KidsActions;
 
 public class ActionMenu {
+    public static final int HEIGHT = 80;
+    public static final int HEIGHT_LOW = 15;
+    public static final int PAD_TOP = 10;
     public ImageButton bathButton;
     public ImageButton foodButton;
     public ImageButton playButton;
@@ -50,14 +53,14 @@ public class ActionMenu {
 
         Texture medicButtonUp = new Texture(Gdx.files.internal("buttons/medicBtnUp.png"));
         Texture medicButtonDown = new Texture(Gdx.files.internal("buttons/medicBtnDown.png"));
-        medicButton = buildActionButtn(null, medicButtonUp, medicButtonDown);
+        medicButton = buildActionButtn( medicButtonUp, medicButtonDown);
 
         Texture hitKidButtonUp = new Texture(Gdx.files.internal("buttons/slapBtnUp.png"));
         Texture hitKidButtonDown = new Texture(Gdx.files.internal("buttons/slapBtnDown.png"));
-        hitKidButton = buildActionButtn(null, hitKidButtonUp, hitKidButtonDown);
+        hitKidButton = buildActionButtn( hitKidButtonUp, hitKidButtonDown);
 
         Texture psychatristButtonUp = new Texture(Gdx.files.internal("buttons/psychyatristBtn.png"));
-        psychatristButton = buildActionButtn(null, psychatristButtonUp, psychatristButtonUp);
+        psychatristButton = buildActionButtn( psychatristButtonUp, psychatristButtonUp);
 
         Label slap = new Label("Slap", fonts.font7LabelStyle);
         Label medic = new Label("Doctor", fonts.font7LabelStyle);
@@ -67,30 +70,30 @@ public class ActionMenu {
         Label psychiatristPrice = new Label("$" + KidsActions.psychatristPrice, fonts.font12LabelStyle);
 
         table.row();
-        table.add(hitKidButton).height(70).expandX().top().center().padTop(15);
-        table.add(medicButton).height(70).expandX().top().center().padTop(15);
-        table.add(psychatristButton).height(70).expandX().top().center().padTop(15);
+        table.add(hitKidButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
+        table.add(medicButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
+        table.add(psychatristButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
         table.row();
-        table.add(slap).height(20).top().center();
-        table.add(medic).height(20).top().center();
-        table.add(psychiatrist).height(20).top().center();
+        table.add(slap).height(HEIGHT_LOW).top().center();
+        table.add(medic).height(HEIGHT_LOW).top().center();
+        table.add(psychiatrist).height(HEIGHT_LOW).top().center();
         table.row();
-        table.add(hitKidPrice).height(20).top().center();
-        table.add(medicPrice).height(20).top().center();
-        table.add(psychiatristPrice).height(20).top().center();
+        table.add(hitKidPrice).height(HEIGHT_LOW).top().center();
+        table.add(medicPrice).height(HEIGHT_LOW).top().center();
+        table.add(psychiatristPrice).height(HEIGHT_LOW).top().center();
     }
     private void buildSkillsActions(Table table) {
         Texture musicButtonUp = new Texture(Gdx.files.internal("buttons/musicBtnUp.png"));
         Texture musicButtonDown = new Texture(Gdx.files.internal("buttons/musicBtnDown.png"));
-        musicButton = buildActionButtn(null, musicButtonUp, musicButtonDown);
+        musicButton = buildActionButtn( musicButtonUp, musicButtonDown);
 
         Texture exerciseButtonUp = new Texture(Gdx.files.internal("buttons/exerciseBtnUp.png"));
         Texture exerciseBtnDown = new Texture(Gdx.files.internal("buttons/exerciseBtnDown.png"));
-        exerciseButton = buildActionButtn(null, exerciseButtonUp, exerciseBtnDown);
+        exerciseButton = buildActionButtn( exerciseButtonUp, exerciseBtnDown);
 
         Texture studyButtonUp = new Texture(Gdx.files.internal("buttons/studyBtnUp.png"));
         Texture studyButtonDown = new Texture(Gdx.files.internal("buttons/studyBtnDown.png"));
-        studyButton = buildActionButtn(null, studyButtonUp, studyButtonDown);
+        studyButton = buildActionButtn( studyButtonUp, studyButtonDown);
 
         Label exercise = new Label("Do exercises", fonts.font7LabelStyle);
         Label study = new Label("Study", fonts.font7LabelStyle);
@@ -100,29 +103,29 @@ public class ActionMenu {
         Label musicPrice = new Label("$" + KidsActions.guitarPrice, fonts.font12LabelStyle);
 
         table.row();
-        table.add(exerciseButton).height(70).expandX().top().center().padTop(15);
-        table.add(studyButton).height(70).expandX().top().center().padTop(15);
-        table.add(musicButton).height(70).expandX().top().center().padTop(15);
+        table.add(exerciseButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
+        table.add(studyButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
+        table.add(musicButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
         table.row();
-        table.add(exercise).height(20).top().center();
-        table.add(study).height(20).top().center();
-        table.add(music).height(20).top().center();
+        table.add(exercise).height(HEIGHT_LOW).top().center();
+        table.add(study).height(HEIGHT_LOW).top().center();
+        table.add(music).height(HEIGHT_LOW).top().center();
         table.row();
-        table.add(exercisePrice).height(20).top().center();
-        table.add(studyPrice).height(20).top().center();
-        table.add(musicPrice).height(20).top().center();
+        table.add(exercisePrice).height(HEIGHT_LOW).top().center();
+        table.add(studyPrice).height(HEIGHT_LOW).top().center();
+        table.add(musicPrice).height(HEIGHT_LOW).top().center();
     }
     private void buildWellBeingActions(Table table) {
 
         Texture socializeButtonUp = new Texture(Gdx.files.internal("buttons/socializeBtnUp.png"));
         Texture socializeButtonDown = new Texture(Gdx.files.internal("buttons/socializeBtnDown.png"));
-        socializeButton = buildActionButtn(null, socializeButtonUp, socializeButtonDown);
+        socializeButton = buildActionButtn(socializeButtonUp, socializeButtonDown);
         Texture playButtonUp = new Texture(Gdx.files.internal("buttons/playBtnUp.png"));
         Texture playButtonDown = new Texture(Gdx.files.internal("buttons/playBtnDown.png"));
-        playButton = buildActionButtn(null, playButtonUp, playButtonDown);
+        playButton = buildActionButtn( playButtonUp, playButtonDown);
         Texture playVideogameButtonUp = new Texture(Gdx.files.internal("buttons/videogameBtnUp.png"));
         Texture playVideogameButtonDown = new Texture(Gdx.files.internal("buttons/videogameBtnDown.png"));
-        playstationButton = buildActionButtn(null, playVideogameButtonUp, playVideogameButtonDown);
+        playstationButton = buildActionButtn( playVideogameButtonUp, playVideogameButtonDown);
 
         Label socialize = new Label("Socialize", fonts.font7LabelStyle);
         Label playWithKid = new Label("Play with", fonts.font7LabelStyle);
@@ -131,28 +134,28 @@ public class ActionMenu {
         Label playWithKidPrice = new Label("$" + KidsActions.playWithPrice, fonts.font12LabelStyle);
         Label playVideoGamePrice = new Label("$" + KidsActions.playVideoGamePrice, fonts.font12LabelStyle);
         table.row();
-        table.add(socializeButton).height(70).expandX().top().center().padTop(15);
-        table.add(playButton).height(70).expandX().top().center().padTop(15);
-        table.add(playstationButton).height(70).expandX().top().center().padTop(15);
+        table.add(socializeButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
+        table.add(playButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
+        table.add(playstationButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
         table.row();
-        table.add(socialize).height(20).top().center();
-        table.add(playWithKid).height(20).top().center();
-        table.add(playVideoGame).height(20).top().center();
+        table.add(socialize).height(HEIGHT_LOW).top().center();
+        table.add(playWithKid).height(HEIGHT_LOW).top().center();
+        table.add(playVideoGame).height(HEIGHT_LOW).top().center();
         table.row();
-        table.add(socializePrice).height(20).top().center();
-        table.add(playWithKidPrice).height(20).top().center();
-        table.add(playVideoGamePrice).height(20).top().center();
+        table.add(socializePrice).height(HEIGHT_LOW).top().center();
+        table.add(playWithKidPrice).height(HEIGHT_LOW).top().center();
+        table.add(playVideoGamePrice).height(HEIGHT_LOW).top().center();
     }
     private void buildBasicActions(Table table) {
         Texture bathButtonUp = new Texture(Gdx.files.internal("buttons/bathBtnUp.png"));
         Texture bathButtonDown = new Texture(Gdx.files.internal("buttons/bathBtnDown.png"));
-        bathButton = buildActionButtn(null, bathButtonUp, bathButtonDown);
+        bathButton = buildActionButtn( bathButtonUp, bathButtonDown);
         Texture foodButtonUp = new Texture(Gdx.files.internal("buttons/foodBtnUp.png"));
         Texture foodButtonDown = new Texture(Gdx.files.internal("buttons/foodBtnDown.png"));
-        foodButton = buildActionButtn(null, foodButtonUp, foodButtonDown);
+        foodButton = buildActionButtn( foodButtonUp, foodButtonDown);
         Texture sleepButtonUp = new Texture(Gdx.files.internal("buttons/napBtnUp.png"));
         Texture sleepButtonDown = new Texture(Gdx.files.internal("buttons/napBtnDown.png"));
-        sleepButton = buildActionButtn(null, sleepButtonUp, sleepButtonDown);
+        sleepButton = buildActionButtn( sleepButtonUp, sleepButtonDown);
 
         Label bath = new Label("Bath Kid", fonts.font7LabelStyle);
         Label food = new Label("Give food", fonts.font7LabelStyle);
@@ -162,20 +165,20 @@ public class ActionMenu {
         Label sleepPrice = new Label("$" + KidsActions.sleepPrice, fonts.font12LabelStyle);
 
         table.row();
-        table.add(bathButton).height(70).expandX().top().center().padTop(15);
-        table.add(foodButton).height(70).expandX().top().center().padTop(15);
-        table.add(sleepButton).height(70).expandX().top().center().padTop(15);
+        table.add(bathButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
+        table.add(foodButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
+        table.add(sleepButton).height(HEIGHT).expandX().top().center().padTop(PAD_TOP);
         table.row();
-        table.add(bath).height(20).top().center();
-        table.add(food).height(20).top().center();
-        table.add(sleep).height(20).top().center();
+        table.add(bath).height(HEIGHT_LOW).top().center();
+        table.add(food).height(HEIGHT_LOW).top().center();
+        table.add(sleep).height(HEIGHT_LOW).top().center();
         table.row();
-        table.add(bathPrice).height(20).top().center();
-        table.add(foodPrice).height(20).top().center();
-        table.add(sleepPrice).height(20).top().center();
+        table.add(bathPrice).height(HEIGHT_LOW).top().center();
+        table.add(foodPrice).height(HEIGHT_LOW).top().center();
+        table.add(sleepPrice).height(HEIGHT_LOW).top().center();
     }
-    private ImageButton buildActionButtn(ClickListener clickListener, Texture defaultTexture, Texture downTexture) {
-        float buttonSize = 90f;
+    private ImageButton buildActionButtn(Texture defaultTexture, Texture downTexture) {
+        float buttonSize = 110f;
         TextureRegionDrawable btnUpDrawable = new TextureRegionDrawable(new TextureRegion(defaultTexture));
         TextureRegionDrawable btnDownDrawable = new TextureRegionDrawable(new TextureRegion(downTexture));
 

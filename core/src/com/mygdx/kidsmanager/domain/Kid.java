@@ -145,6 +145,8 @@ public class Kid extends Actor {
             killKid();
         }
 
+
+
     }
 
     private void checkKidsHealth() {

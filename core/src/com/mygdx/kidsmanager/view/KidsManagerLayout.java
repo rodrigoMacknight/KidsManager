@@ -22,6 +22,11 @@ import java.util.List;
 
 public class KidsManagerLayout {
     private Fonts fonts;
+    private Table rightTable;
+    private Table hireMenuTable;
+
+    private Table actionMenuTable;
+    private Table menuSelector;
     private Label timeLabel;
 
     private Label salary;
@@ -39,9 +44,12 @@ public class KidsManagerLayout {
     public KidsManagerLayout(Stage stage) {
 
         fonts = new Fonts();
+
         actionMenuLogLabel = new Label("", fonts.font12LabelStyle);
         stage.addActor(actionMenuLogLabel);
 
+        hireMenuTable = buildHiresMenu();
+        actionMenuTable = buildActionsMenu();
         this.stage = stage;
     }
 
@@ -64,27 +72,33 @@ public class KidsManagerLayout {
     }
 
     private Table buildRightTable() {
-        Table rightTable = new Table();
+        rightTable = new Table();
         rightTable.setName("menuTable");
 
         rightTable.setWidth((stage.getWidth() * 3) / 12);
 
-        Table menu;
-        Table menuSelector = buildMenuSelector();
+        menuSelector = buildMenuSelector();
 
-        if (currentMenuState == MenuState.HIRE_MENU) {
-            menu = buildHiresMenu();
-            rightTable.add(menu).expandX().fillX().height((stage.getHeight() * 15) / 20);
-        } else if (currentMenuState == MenuState.ACTION_MENU) {
-            menu = buildActionsMenu();
-            rightTable.add(menu).expandX().fillX().height((stage.getHeight() * 15) / 20);
-        } else if (currentMenuState == MenuState.COURSE_MENU) {
-            menu = buildCoursesMenu();
-            rightTable.add(menu).expandX().fillX().height((stage.getHeight() * 15) / 20);
-        } else if (currentMenuState == MenuState.OPTIONS_MENU) {
-            menu = buildOptionsMenu();
-            rightTable.add(menu).expandX().fillX().height((stage.getHeight() * 15) / 20);
-        }
+//        if (currentMenuState == MenuState.HIRE_MENU) {
+//            menu = buildHiresMenu();
+//            rightTable.add(menu).expandX().fillX().height((stage.getHeight() * 15) / 20);
+//        } else if (currentMenuState == MenuState.ACTION_MENU) {
+//            menu = buildActionsMenu();
+//            rightTable.add(menu).expandX().fillX().height((stage.getHeight() * 15) / 20);
+//        } else if (currentMenuState == MenuState.COURSE_MENU) {
+//            menu = buildCoursesMenu();
+//            rightTable.add(menu).expandX().fillX().height((stage.getHeight() * 15) / 20);
+//        } else if (currentMenuState == MenuState.OPTIONS_MENU) {
+//            menu = buildOptionsMenu();
+//            rightTable.add(menu).expandX().fillX().height((stage.getHeight() * 15) / 20);
+//        }
+//        rightTable.add(hireMenuTable).expandX().fillX().height((stage.getHeight() * 15) / 20);
+//        hireMenuTable.setVisible(false);
+
+        rightTable.add(actionMenuTable).expandX().fillX().height((stage.getHeight() * 15) / 20);
+        actionMenuTable.setVisible(true);
+
+
         rightTable.row();
         rightTable.add(menuSelector).expandX().fillX().height((stage.getHeight() * 5) / 20);
 
@@ -305,17 +319,17 @@ public class KidsManagerLayout {
     }
 
     public void buildGoldStatus() {
-        salary = new Label("Salary: \n" + PlayScreen.player.salary, fonts.font10LabelStyle);
-        kidsBalance = new Label("Kids $: \n" + PlayScreen.player.kidsBalance, fonts.font10LabelStyle);
-        kidsIncome = new Label("Kids Income: \n" + PlayScreen.player.kidsSalary, fonts.font10LabelStyle);
-        playerBalance = new Label("Player $: \n" + PlayScreen.player.balance, fonts.font10LabelStyle);
+        //salary = new Label("Salary: \n" + PlayScreen.player.salary, fonts.font10LabelStyle);
+        kidsBalance = new Label("$: \n" + PlayScreen.player.kidsBalance, fonts.font10LabelStyle);
+        kidsIncome = new Label("Income: \n" + PlayScreen.player.kidsSalary, fonts.font10LabelStyle);
+        //playerBalance = new Label("Player $: \n" + PlayScreen.player.balance, fonts.font10LabelStyle);
     }
 
     public void updateGoldStatus(Player player) {
-        salary.setText("Salary: \n" + player.salary);
-        kidsBalance.setText("Kids $: \n" + player.kidsBalance);
+        //salary.setText("Salary: \n" + player.salary);
+        kidsBalance.setText("$: \n" + player.kidsBalance);
         kidsIncome.setText("Kids Income: \n" + player.kidsSalary);
-        playerBalance.setText("Player $: \n" + player.balance);
+        //playerBalance.setText("Player $: \n" + player.balance);
     }
 
     private static TextureRegionDrawable getColorPixel() {
@@ -481,12 +495,23 @@ public class KidsManagerLayout {
 
     private void setActionMenu() {
         currentMenuState = MenuState.ACTION_MENU;
-        refreshMenu();
+        rightTable.clearChildren();
+        rightTable.add(actionMenuTable).expandX().fillX().height((stage.getHeight() * 15) / 20);
+
+        actionMenuTable.setVisible(true);
+        hireMenuTable.setVisible(false);
+        rightTable.row();
+        rightTable.add(menuSelector).expandX().fillX().height((stage.getHeight() * 5) / 20);
     }
 
     private void setHireMenu() {
         currentMenuState = MenuState.HIRE_MENU;
-        refreshMenu();
+        rightTable.clearChildren();
+        rightTable.add(hireMenuTable).expandX().fillX().height((stage.getHeight() * 15) / 20);
+        actionMenuTable.setVisible(false);
+        hireMenuTable.setVisible(true);
+        rightTable.row();
+        rightTable.add(menuSelector).expandX().fillX().height((stage.getHeight() * 5) / 20);
     }
 
     private void setCoursesMenu() {
