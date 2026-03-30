@@ -1,267 +1,131 @@
 package com.mygdx.kidsmanager.action;
 
-import com.badlogic.gdx.scenes.scene2d.InputEvent;
-import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.mygdx.kidsmanager.view.ActionMenu;
-import com.mygdx.kidsmanager.view.KidsManagerLayout;
 import com.mygdx.kidsmanager.Screen.PlayScreen;
 import com.mygdx.kidsmanager.domain.Kid;
 
-import static com.mygdx.kidsmanager.Screen.PlayScreen.selectedKid;
-
 public class KidsActions {
-    private ActionMenu actions;
-    private KidsManagerLayout kidsManagerLayout;
     public static int exercisePrice = 120;
     public static int studyPrice = 120;
     public static int guitarPrice = 120;
     public static int socializePrice = 80;
     public static int playWithPrice = 80;
     public static int playVideoGamePrice = 80;
-    public static int sleepPrice = 80;
-    public static int psychatristPrice = 2000;
-
+    public static int sleepPrice = 0;
+    public static int spankPrice = 0;
     public static int foodCost = 20;
     public static int bathCost = 10;
     public static int medicCost = 2000;
     public static int psychatristCost = 2000;
 
-    public KidsActions(ActionMenu actionMenu, KidsManagerLayout kidsManagerLayout) {
-        this.actions = actionMenu;
-        this.kidsManagerLayout = kidsManagerLayout;
-        //addActions();
+    /**
+     * Checks if the babysitter can perform a paid action on the kid.
+     * Deducts cost from kidsBalance if valid.
+     * Returns null on success, or an error message string on failure.
+     */
+    public static String canPerformAction(Kid kid, int price) {
+        if (kid == null) return "No child selected.";
+        if (kid.dead) return "The child is dead.";
+        if (kid.energy == 0) return "The child is too tired.";
+        if (kid.submission < 30) return "The child is not submissive enough.";
+        if (PlayScreen.player.kidsBalance - price < 0) return "Not enough money.";
+
+        PlayScreen.player.kidsBalance -= price;
+        kid.submission -= 2;
+        return null;
     }
 
-
-    private boolean canPerformAction(Kid selectedKid, float price) {
-
-        if (selectedKid == null)
-        {
-            kidsManagerLayout.showActionMenuLogLabel("You need to select a child.");
-            return false;
+    public static String feed(Kid kid) {
+        String error = canPerformAction(kid, foodCost);
+        if (error != null) return error;
+        kid.hunger -= 20;
+        if (kid.hunger < 0) {
+            kid.hunger = 0;
+            kid.fitness -= 2;
         }
-
-        if (selectedKid.energy == 0) {
-            kidsManagerLayout.showActionMenuLogLabel("The child is too tired.");
-            return false;
-        }
-
-        if (selectedKid.submission < 30) {
-            kidsManagerLayout.showActionMenuLogLabel("The child is not submissive enough.");
-            return false;
-        } else {
-            if (PlayScreen.player.kidsBalance - price < 0) {
-                kidsManagerLayout.showActionMenuLogLabel("You don't have enough money.");
-                return false;
-            } else {
-                PlayScreen.player.kidsBalance -= price;
-            }
-            selectedKid.submission-=2;
-            return true;
-        }
-
-
+        return null;
     }
 
-    public void takeBath(Kid selectedKid) {
-
-            selectedKid.higiene = 100;
+    public static String bathe(Kid kid) {
+        String error = canPerformAction(kid, bathCost);
+        if (error != null) return error;
+        kid.higiene = 100;
+        return null;
     }
 
-    public void giveFood(Kid selectedKid) {
-        if (!canPerformAction(selectedKid, foodCost)) {
-            return;
-        }
-
-        selectedKid.hunger -= 20;
-        if (selectedKid.hunger < 0) {
-            selectedKid.hunger = 0;
-            selectedKid.fitness-=2;
-
-        }
+    public static String putToSleep(Kid kid) {
+        // Sleep has no cost/submission check
+        if (kid == null || kid.dead) return "Invalid child.";
+        kid.energy = 100;
+        return null;
     }
 
-    public void playWith(Kid selectedKid) {
-        if (!canPerformAction(selectedKid, playWithPrice)) {
-            return;
-        }
-
-        selectedKid.happiness += 20;
-        if (selectedKid.happiness > 100) {
-            selectedKid.happiness = 100;
-        }
+    public static String spank(Kid kid) {
+        // Spank has no cost check
+        if (kid == null || kid.dead) return "Invalid child.";
+        kid.submission = Math.min(100, kid.submission + 20);
+        kid.mentalHealth -= 2;
+        kid.health -= 2;
+        return null;
     }
 
-    public void addActions() {
-        System.out.println("add actions");
-        if (actions.bathButton == null) {
-            System.out.println("bath button is null");
-            return;
-        }
+    public static String playWith(Kid kid) {
+        String error = canPerformAction(kid, playWithPrice);
+        if (error != null) return error;
+        kid.happiness = Math.min(100, kid.happiness + 20);
+        return null;
+    }
 
-        actions.bathButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (!canPerformAction(selectedKid, bathCost)) {
-                    return;
-                }
-                if (selectedKid != null) {
-                    takeBath(selectedKid);
-                    kidsManagerLayout.showActionMenuLogLabel("You bathed the child.");
-                    System.out.println("bath");
-                }
-            }
-        });
+    public static String socialize(Kid kid) {
+        String error = canPerformAction(kid, socializePrice);
+        if (error != null) return error;
+        kid.social = Math.min(100, kid.social + 40);
+        return null;
+    }
 
-        actions.foodButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (!canPerformAction(selectedKid, foodCost)) {
-                    return;
-                }
+    public static String exercise(Kid kid) {
+        String error = canPerformAction(kid, exercisePrice);
+        if (error != null) return error;
+        kid.energy = Math.max(0, kid.energy - 5);
+        kid.happiness = Math.min(100, kid.happiness + 2);
+        kid.fitness = Math.min(100, kid.fitness + 20);
+        return null;
+    }
 
-                if (selectedKid != null) {
-                    giveFood(selectedKid);
-                    kidsManagerLayout.showActionMenuLogLabel("You gave food to the child.");
-                }
-            }
-        });
+    public static String study(Kid kid) {
+        String error = canPerformAction(kid, studyPrice);
+        if (error != null) return error;
+        kid.energy = Math.max(0, kid.energy - 5);
+        kid.intelligence = Math.min(100, kid.intelligence + 5);
+        return null;
+    }
 
-        actions.playButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (!canPerformAction(selectedKid, playWithPrice)) {
-                    return;
-                }
+    public static String playMusic(Kid kid) {
+        String error = canPerformAction(kid, guitarPrice);
+        if (error != null) return error;
+        kid.energy = Math.max(0, kid.energy - 5);
+        kid.creativity = Math.min(100, kid.creativity + 5);
+        return null;
+    }
 
-                if (selectedKid != null) {
-                    playWith(selectedKid);
-                    kidsManagerLayout.showActionMenuLogLabel("You played with the child.");
-                }
-            }
-        });
+    public static String playVideogame(Kid kid) {
+        String error = canPerformAction(kid, playVideoGamePrice);
+        if (error != null) return error;
+        kid.happiness = Math.min(100, kid.happiness + 5);
+        kid.mentalHealth = Math.min(100, kid.mentalHealth + 5);
+        return null;
+    }
 
-        actions.hitKidButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (selectedKid != null) {
-                    if (selectedKid.submission < 80) {
-                        selectedKid.submission += 20;
-                    } else {
-                        selectedKid.submission = 100;
-                    }
-                    selectedKid.mentalHealth -= 2;
-                    selectedKid.health -= 2;
-                    kidsManagerLayout.showActionMenuLogLabel("You slapped the child.");
-                }
-            }
-        });
+    public static String doctor(Kid kid) {
+        String error = canPerformAction(kid, medicCost);
+        if (error != null) return error;
+        kid.health = 100;
+        return null;
+    }
 
-        actions.medicButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (selectedKid != null) {
-                    if(!canPerformAction(selectedKid, medicCost)) {
-                        return;
-                    }
-                    selectedKid.health = 100;
-
-                    kidsManagerLayout.showActionMenuLogLabel("You took the child to the doctor.");
-                }
-            }
-        });
-
-        actions.sleepButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (selectedKid != null) {
-                    selectedKid.energy = 100;
-                    kidsManagerLayout.showActionMenuLogLabel("You made the child sleep.");
-                }
-            }
-        });
-
-        actions.socializeButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-
-                if (selectedKid != null) {
-                    if(!canPerformAction(selectedKid, socializePrice)) {
-                        return;
-                    }
-                    selectedKid.social += 40;
-                    kidsManagerLayout.showActionMenuLogLabel("You made the child socialize.");
-                }
-            }
-        });
-
-        actions.exerciseButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (selectedKid != null) {
-                    if(!canPerformAction(selectedKid, exercisePrice)) {
-                        return;
-                    }
-                    selectedKid.energy -= 5;
-                    selectedKid.happiness += 2;
-                    selectedKid.fitness += 20;
-                    kidsManagerLayout.showActionMenuLogLabel("You made the child exercise.");
-                }
-            }
-        });
-
-        actions.studyButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if(!canPerformAction(selectedKid, studyPrice)) {
-                    return;
-                }
-                if (selectedKid != null) {
-                    selectedKid.energy -= 5;
-                    selectedKid.intelligence += 5;
-                    kidsManagerLayout.showActionMenuLogLabel("You made the child study.");
-                }
-            }
-        });
-        actions.musicButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if(!canPerformAction(selectedKid, guitarPrice)) {
-                    return;
-                }
-                if (selectedKid != null) {
-                    selectedKid.energy -= 5;
-                    selectedKid.creativity += 5;
-                    kidsManagerLayout.showActionMenuLogLabel("You made the child play an music instrument.");
-                }
-            }
-        });
-        actions.playstationButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if(!canPerformAction(selectedKid, playVideoGamePrice)) {
-                    return;
-                }
-                if (selectedKid != null) {
-                    selectedKid.happiness += 5;
-                    selectedKid.mentalHealth += 5;
-                    kidsManagerLayout.showActionMenuLogLabel("You made the child play video game.");
-                }
-            }
-        });
-
-        actions.psychatristButton.addListener(new ClickListener() {
-            @Override
-            public void clicked(InputEvent event, float x, float y) {
-                if (selectedKid != null) {
-                    if(!canPerformAction(selectedKid, psychatristCost)) {
-                        return;
-                    }
-                    selectedKid.mentalHealth = 100;
-
-                    kidsManagerLayout.showActionMenuLogLabel("You took the child to the psychiatrist.");
-                }
-            }
-        });
+    public static String psychiatrist(Kid kid) {
+        String error = canPerformAction(kid, psychatristCost);
+        if (error != null) return error;
+        kid.mentalHealth = 100;
+        return null;
     }
 }

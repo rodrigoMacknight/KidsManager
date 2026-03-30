@@ -4,12 +4,12 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.mygdx.kidsmanager.service.KidNameGenerator;
 
 import java.util.Random;
 
 public class Kid extends Actor {
-    public static final int necessityRatio = 3;
     public String name;
     public int age;
     public int monthAge;
@@ -18,30 +18,34 @@ public class Kid extends Actor {
     public int health = 100;
     public int hunger = 10;
     public int higiene = 100;
-    public  int energy = 100;
+    public int energy = 100;
     public int happiness = 100;
     public int submission = 80;
 
     //attributes
-    public  int social = 50;
-    public  int mentalHealth = 50;
+    public int social = 50;
+    public int mentalHealth = 50;
     public int intelligence = 50;
     public int fitness = 50;
     public int creativity = 50;
 
     public String textureName;
     public Texture kidTexture;
-    public  Texture[] kidsTextures = new Texture[4];
+    public Texture[] kidsTextures = new Texture[4];
     public boolean dead = false;
 
     public Texture selectorTexture = new Texture(Gdx.files.internal("selector.png"));
-    public Texture needFood = new Texture(Gdx.files.internal("buttons/foodBtnUp.png"));
-    public Texture needBath = new Texture(Gdx.files.internal("buttons/bathBtnUp.png"));
-    public Texture needSleep = new Texture(Gdx.files.internal("buttons/napBtnUp.png"));
-    public Texture needSpanking = new Texture(Gdx.files.internal("buttons/slapBtnUp.png"));
     public boolean selected;
     private int selectedSize;
     private int selectDelay = 2;
+
+    // Necessity icons as clickable actors
+    private static final float ICON_SIZE = 30;
+    public NecessityIcon foodIcon;
+    public NecessityIcon bathIcon;
+    public NecessityIcon sleepIcon;
+    public NecessityIcon spankIcon;
+    private boolean iconsAddedToStage = false;
 
     public Kid(float x, float y) {
         this.name = KidNameGenerator.getRandomName();
@@ -51,6 +55,27 @@ public class Kid extends Actor {
         this.setSize(75, 95);
         this.setPosition(x, y);
         this.setZIndex(0);
+
+        // Create necessity icon actors (positioned relative to kid)
+        Texture foodTex = new Texture(Gdx.files.internal("buttons/foodBtnUp.png"));
+        Texture bathTex = new Texture(Gdx.files.internal("buttons/bathBtnUp.png"));
+        Texture sleepTex = new Texture(Gdx.files.internal("buttons/napBtnUp.png"));
+        Texture spankTex = new Texture(Gdx.files.internal("buttons/slapBtnUp.png"));
+
+        foodIcon = new NecessityIcon(foodTex, this, 70, 35, ICON_SIZE);
+        bathIcon = new NecessityIcon(bathTex, this, 70, 5, ICON_SIZE);
+        sleepIcon = new NecessityIcon(sleepTex, this, 70, 65, ICON_SIZE);
+        spankIcon = new NecessityIcon(spankTex, this, -25, 5, ICON_SIZE);
+    }
+
+    public void addIconsToStage(Stage stage) {
+        if (!iconsAddedToStage) {
+            stage.addActor(foodIcon);
+            stage.addActor(bathIcon);
+            stage.addActor(sleepIcon);
+            stage.addActor(spankIcon);
+            iconsAddedToStage = true;
+        }
     }
 
     private void getRandomBabyTextureArray() {
@@ -59,56 +84,44 @@ public class Kid extends Actor {
         String teen = "teen";
         String adult = "adult";
         Random random = new Random();
-        int index = random.nextInt(4); //theres 4 childs for now'
+        int index = random.nextInt(4);
         kidsTextures[0] = new Texture(Gdx.files.internal("kids/" + baby + (index + 1) + ".png"));
         kidsTextures[1] = new Texture(Gdx.files.internal("kids/" + child + (index + 1) + ".png"));
         kidsTextures[2] = new Texture(Gdx.files.internal("kids/" + teen + (index + 1) + ".png"));
         kidsTextures[3] = new Texture(Gdx.files.internal("kids/" + adult + (index + 1) + ".png"));
-        this.textureName ="baby" + (index + 1) + ".png";
-
+        this.textureName = "baby" + (index + 1) + ".png";
     }
-
 
     @Override
     public void draw(Batch batch, float parentAlpha) {
         showSelector(batch);
-
         batch.draw(kidTexture, getX(), getY(), getWidth(), getHeight());
-        showNecessities(batch);
+        updateIconVisibility();
     }
 
-    private void showNecessities(Batch batch) {
+    private void updateIconVisibility() {
         if (this.dead) {
+            foodIcon.setVisible(false);
+            bathIcon.setVisible(false);
+            sleepIcon.setVisible(false);
+            spankIcon.setVisible(false);
             return;
         }
-        if(this.higiene < 20) {
-            batch.draw(needBath, getX() + 70, getY() + 5  , getWidth() / necessityRatio
-                 ,getHeight() / necessityRatio );
-        }
-        if(this.hunger > 70 ) {
-            batch.draw(needFood, getX() + 70, getY() + 35 , getWidth() / necessityRatio
-                    , getHeight() / necessityRatio);
-        }
-        if(this.energy < 30) {
-            batch.draw(needSleep, getX() + 70, getY() + 65 , getWidth() / necessityRatio
-                    , getHeight() / necessityRatio);
-        }
-        if (this.submission  < 30) {
-            batch.draw(needSpanking, getX() - 20 , getY() + 5 , getWidth() / necessityRatio
-                    , getHeight() / necessityRatio);
-        }
-
+        foodIcon.setVisible(this.hunger > 70);
+        bathIcon.setVisible(this.higiene < 20);
+        sleepIcon.setVisible(this.energy < 30);
+        spankIcon.setVisible(this.submission < 30);
     }
 
     private void showSelector(Batch batch) {
-        if(this.selected){
+        if (this.selected) {
             batch.draw(selectorTexture, getX() - 5, getY() - 5, getWidth() + 10 +
                     this.selectedSize, getHeight() + selectedSize);
         }
 
         if (selectDelay == 0) {
             selectDelay = 3;
-            if(this.selectedSize > 5) {
+            if (this.selectedSize > 5) {
                 this.selectedSize = 0;
             } else {
                 selectedSize++;
@@ -119,32 +132,24 @@ public class Kid extends Actor {
     }
 
     public void grownTexture() {
-
-        if (this.textureName.contains("baby")){
+        if (this.textureName.contains("baby")) {
             this.kidTexture = this.kidsTextures[1];
-            this.textureName = "child" + this.textureName.charAt(textureName.length() -1);
-        }
-        else if (this.textureName.contains("child")) {
+            this.textureName = "child" + this.textureName.charAt(textureName.length() - 1);
+        } else if (this.textureName.contains("child")) {
             this.kidTexture = this.kidsTextures[2];
-            this.textureName = "teen" + this.textureName.charAt(textureName.length() -1);
-        }
-        else if (this.textureName.contains("teen")) {
+            this.textureName = "teen" + this.textureName.charAt(textureName.length() - 1);
+        } else if (this.textureName.contains("teen")) {
             this.kidTexture = this.kidsTextures[3];
-            this.textureName = "adult" + this.textureName.charAt(textureName.length() -1);
+            this.textureName = "adult" + this.textureName.charAt(textureName.length() - 1);
         }
-
     }
 
     public void passDay() {
-//        System.out.println("Passing day");
         subtractDailyStats();
-
         checkKidsHealth();
-
         if (this.health <= 0) {
             killKid();
         }
-
     }
 
     private void checkKidsHealth() {
@@ -156,28 +161,16 @@ public class Kid extends Actor {
             this.happiness -= 5;
             this.health -= 1;
         }
-        if ( this.happiness < 0) {
+        if (this.happiness < 0) {
             this.happiness = 0;
         }
-
     }
 
     private void subtractDailyStats() {
-        if (this.hunger < 100) {
-            this.hunger += 1;
-        }
-        if (this.higiene > 0) {
-            this.higiene -= 1;
-        }
-        if (this.energy > 0) {
-            this.energy -= 1;
-        }
-        if (this.social > 0) {
-            this.social -= 1;
-        }
-//        if (this.mentalHealth > 0) {
-//            this.mentalHealth -= 1;
-//        }
+        if (this.hunger < 100) this.hunger += 1;
+        if (this.higiene > 0) this.higiene -= 1;
+        if (this.energy > 0) this.energy -= 1;
+        if (this.social > 0) this.social -= 1;
     }
 
     private void killKid() {

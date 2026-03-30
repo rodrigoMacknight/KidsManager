@@ -15,10 +15,12 @@ import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
+import com.badlogic.gdx.scenes.scene2d.ui.Window;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
+import com.mygdx.kidsmanager.action.KidsActions;
 import com.mygdx.kidsmanager.domain.*;
 import com.mygdx.kidsmanager.service.DialogObserver;
 import com.mygdx.kidsmanager.service.Dialogs;
@@ -66,6 +68,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
     List<Kid> kids;
     private BabysitterActor babysitterActor;
+    private Window actionPopup;
+    private Window statsPopup;
 
     private float elapsedTime = 0;
     private LocalDate currentDate;
@@ -105,7 +109,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             public void clicked(InputEvent event, float x, float y) {
                 // Only move if the click didn't hit a kid or UI element
                 if (event.getTarget() == stage.getRoot()) {
-                    // Convert stage coords to world coords
+                    if (actionPopup != null) { actionPopup.remove(); actionPopup = null; }
+                    if (statsPopup != null) { statsPopup.remove(); statsPopup = null; }
                     babysitterActor.moveTo(x, y);
                 }
             }
@@ -156,7 +161,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             newKid.selected = true;
         }
 
-        newKid.addListener(new ClickListener() {
+        // Left click: select + action popup
+        newKid.addListener(new ClickListener(com.badlogic.gdx.Input.Buttons.LEFT) {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 if (selectedKid != null)
@@ -164,11 +170,157 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
                 selectedKid = (Kid) event.getListenerActor();
                 selectedKid.selected = true;
+                showActionPopup(selectedKid);
+            }
+        });
+        // Right click: stats popup
+        newKid.addListener(new ClickListener(com.badlogic.gdx.Input.Buttons.RIGHT) {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (selectedKid != null)
+                    selectedKid.selected = false;
+
+                selectedKid = (Kid) event.getListenerActor();
+                selectedKid.selected = true;
+                showStatsPopup(selectedKid);
             }
         });
 
         stage.addActor(newKid);
+        setupNecessityActions(newKid);
+        newKid.addIconsToStage(stage);
         return newKid;
+    }
+
+    private void setupNecessityActions(Kid kid) {
+        kid.foodIcon.setOnClick(() -> sendBabysitterToAction(kid, "Feed", () -> KidsActions.feed(kid)));
+        kid.bathIcon.setOnClick(() -> sendBabysitterToAction(kid, "Bathe", () -> KidsActions.bathe(kid)));
+        kid.sleepIcon.setOnClick(() -> sendBabysitterToAction(kid, "Sleep", () -> KidsActions.putToSleep(kid)));
+        kid.spankIcon.setOnClick(() -> sendBabysitterToAction(kid, "Spank", () -> KidsActions.spank(kid)));
+    }
+
+    /** Sends the babysitter to walk to a kid, then perform an action on arrival. */
+    private void sendBabysitterToAction(Kid kid, String actionName, ActionOnKid action) {
+        System.out.println("[ACTION] " + actionName + " clicked for " + kid.name);
+        float kidCenterX = kid.getX() + kid.getWidth() / 2;
+        float kidCenterY = kid.getY() + kid.getHeight() / 2;
+        babysitterActor.moveToAndDo(kidCenterX, kidCenterY, () -> {
+            String error = action.perform();
+            if (error != null) {
+                System.out.println("[ACTION] Failed: " + error);
+            } else {
+                System.out.println("[ACTION] " + actionName + " done on " + kid.name);
+            }
+        });
+    }
+
+    @FunctionalInterface
+    private interface ActionOnKid {
+        String perform();
+    }
+
+    private void showActionPopup(Kid kid) {
+        if (actionPopup != null) {
+            actionPopup.remove();
+        }
+
+        actionPopup = new Window(kid.name, skin);
+        actionPopup.setMovable(false);
+
+        addPopupAction(actionPopup, kid, "Play $" + KidsActions.playWithPrice, () -> KidsActions.playWith(kid));
+        addPopupAction(actionPopup, kid, "Socialize $" + KidsActions.socializePrice, () -> KidsActions.socialize(kid));
+        addPopupAction(actionPopup, kid, "Exercise $" + KidsActions.exercisePrice, () -> KidsActions.exercise(kid));
+        addPopupAction(actionPopup, kid, "Study $" + KidsActions.studyPrice, () -> KidsActions.study(kid));
+        addPopupAction(actionPopup, kid, "Music $" + KidsActions.guitarPrice, () -> KidsActions.playMusic(kid));
+        addPopupAction(actionPopup, kid, "Videogame $" + KidsActions.playVideoGamePrice, () -> KidsActions.playVideogame(kid));
+        addPopupAction(actionPopup, kid, "Doctor $" + KidsActions.medicCost, () -> KidsActions.doctor(kid));
+        addPopupAction(actionPopup, kid, "Psychiatrist $" + KidsActions.psychatristCost, () -> KidsActions.psychiatrist(kid));
+
+        // Close button
+        TextButton closeBtn = new TextButton("X", skin);
+        closeBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                actionPopup.remove();
+                actionPopup = null;
+            }
+        });
+        actionPopup.getTitleTable().add(closeBtn).padRight(2);
+
+        actionPopup.pack();
+        float popupX = Math.min(kid.getX() + kid.getWidth() + 10, WORLD_WIDTH - actionPopup.getWidth());
+        float popupY = Math.min(kid.getY(), WORLD_HEIGHT - actionPopup.getHeight());
+        popupX = Math.max(0, popupX);
+        popupY = Math.max(0, popupY);
+        actionPopup.setPosition(popupX, popupY);
+
+        stage.addActor(actionPopup);
+    }
+
+    private void addPopupAction(Window popup, Kid kid, String label, ActionOnKid action) {
+        TextButton btn = new TextButton(label, skin);
+        btn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                sendBabysitterToAction(kid, label, action);
+                popup.remove();
+                actionPopup = null;
+            }
+        });
+        popup.add(btn).fillX().pad(2).row();
+    }
+
+    private void showStatsPopup(Kid kid) {
+        // Close any open popups
+        if (statsPopup != null) statsPopup.remove();
+        if (actionPopup != null) { actionPopup.remove(); actionPopup = null; }
+
+        statsPopup = new Window(kid.name, skin);
+        statsPopup.setMovable(false);
+
+        Table stats = new Table();
+        stats.defaults().left().pad(2);
+
+        addStatRow(stats, "Age", kid.age + " yrs " + kid.monthAge + " mo");
+        addStatRow(stats, "Health", kid.health + "");
+        addStatRow(stats, "Hunger", kid.hunger + "");
+        addStatRow(stats, "Hygiene", kid.higiene + "");
+        addStatRow(stats, "Energy", kid.energy + "");
+        addStatRow(stats, "Happiness", kid.happiness + "");
+        addStatRow(stats, "Submission", kid.submission + "");
+        addStatRow(stats, "Social", kid.social + "");
+        addStatRow(stats, "Mental Health", kid.mentalHealth + "");
+        addStatRow(stats, "Fitness", kid.fitness + "");
+        addStatRow(stats, "Intelligence", kid.intelligence + "");
+        addStatRow(stats, "Creativity", kid.creativity + "");
+
+        statsPopup.add(stats).pad(5).row();
+
+        // Close button
+        TextButton closeBtn = new TextButton("X", skin);
+        closeBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                statsPopup.remove();
+                statsPopup = null;
+            }
+        });
+        statsPopup.getTitleTable().add(closeBtn).padRight(2);
+
+        statsPopup.pack();
+        float popupX = Math.min(kid.getX() + kid.getWidth() + 10, WORLD_WIDTH - statsPopup.getWidth());
+        float popupY = Math.min(kid.getY(), WORLD_HEIGHT - statsPopup.getHeight());
+        popupX = Math.max(0, popupX);
+        popupY = Math.max(0, popupY);
+        statsPopup.setPosition(popupX, popupY);
+
+        stage.addActor(statsPopup);
+    }
+
+    private void addStatRow(Table table, String label, String value) {
+        table.add(new Label(label + ": ", fonts.font7LabelStyle)).padRight(10);
+        table.add(new Label(value, fonts.font7LabelStyle));
+        table.row();
     }
 
     @Override

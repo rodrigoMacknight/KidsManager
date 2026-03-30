@@ -64,7 +64,7 @@ public class ActionMenu {
         Label psychiatrist = new Label("Psychiatrist", fonts.font7LabelStyle);
         Label hitKidPrice = new Label("$0", fonts.font12LabelStyle);
         Label medicPrice = new Label("$" + KidsActions.medicCost, fonts.font12LabelStyle);
-        Label psychiatristPrice = new Label("$" + KidsActions.psychatristPrice, fonts.font12LabelStyle);
+        Label psychiatristPrice = new Label("$" + KidsActions.psychatristCost, fonts.font12LabelStyle);
 
         table.row();
         table.add(hitKidButton).height(70).expandX().top().center().padTop(15);

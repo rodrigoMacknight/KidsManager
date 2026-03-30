@@ -165,8 +165,7 @@ public class KidsManagerLayout {
         Table menuTable = new Table();
         ActionMenu actionMenu = new ActionMenu(fonts);
         actionMenu.buildActionMenu(menuTable);
-        actions = new KidsActions(actionMenu, this);
-        actions.addActions();
+        // KidsActions is now static, actions wired in PlayScreen
         return menuTable;
     }
 

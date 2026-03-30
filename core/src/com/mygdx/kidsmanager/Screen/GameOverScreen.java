@@ -36,7 +36,12 @@ public class GameOverScreen extends ScreenAdapter {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 // Change to PlayScreen
-                ((Game) Gdx.app.getApplicationListener()).setScreen(new GameOverScreen());
+                // Reset static state and restart
+                PlayScreen.selectedKid = null;
+                PlayScreen.selectedHire = null;
+                PlayScreen.hires.clear();
+                PlayScreen.speedMultiplier = 3;
+                ((Game) Gdx.app.getApplicationListener()).setScreen(new PlayScreen());
             }
         });
 

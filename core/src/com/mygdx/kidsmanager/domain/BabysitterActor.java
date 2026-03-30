@@ -32,10 +32,11 @@ public class BabysitterActor extends Actor {
     private static final float AVOIDANCE_STRENGTH = 300f;
 
     private List<Kid> obstacles;
+    private Runnable onArrival;
 
     public BabysitterActor(float x, float y) {
         setPosition(x, y);
-        setSize(120, 160);
+        setSize(108, 144);
         targetX = x;
         targetY = y;
 
@@ -62,10 +63,41 @@ public class BabysitterActor extends Actor {
         this.obstacles = kids;
     }
 
+    private boolean avoidObstacles = true;
+
     public void moveTo(float x, float y) {
         this.targetX = x - getWidth() / 2;
         this.targetY = y - getHeight() / 2;
         this.moving = true;
+        this.onArrival = null;
+        this.avoidObstacles = true;
+    }
+
+    private static final float APPROACH_DISTANCE = 60f;
+
+    public void moveToAndDo(float x, float y, Runnable action) {
+        // Calculate a position next to the target (just touching) instead of on top
+        float cx = getX() + getWidth() / 2;
+        float cy = getY() + getHeight() / 2;
+        float dx = x - cx;
+        float dy = y - cy;
+        float dist = (float) Math.sqrt(dx * dx + dy * dy);
+
+        if (dist > 0) {
+            // Stop at the edge: offset by half our size + approach gap
+            float stopDist = getWidth() / 2 + APPROACH_DISTANCE;
+            float targetX = x - (dx / dist) * stopDist;
+            float targetY = y - (dy / dist) * stopDist;
+            this.targetX = targetX - getWidth() / 2;
+            this.targetY = targetY - getHeight() / 2;
+        } else {
+            this.targetX = x - getWidth() / 2;
+            this.targetY = y - getHeight() / 2;
+        }
+
+        this.moving = true;
+        this.onArrival = action;
+        this.avoidObstacles = false;
     }
 
     @Override
@@ -89,6 +121,11 @@ public class BabysitterActor extends Actor {
             moving = false;
             currentSpeed = 0f;
             currentFrame = getDirectionFrames()[0];
+            if (onArrival != null) {
+                Runnable action = onArrival;
+                onArrival = null;
+                action.run();
+            }
             return;
         }
 
@@ -119,9 +156,9 @@ public class BabysitterActor extends Actor {
         float dirX = dx / dist;
         float dirY = dy / dist;
 
-        // Avoidance
+        // Avoidance (disabled when walking to a kid for an action)
         float avoidX = 0, avoidY = 0;
-        if (obstacles != null) {
+        if (avoidObstacles && obstacles != null) {
             for (Kid kid : obstacles) {
                 if (kid.dead) continue;
                 float kidCx = kid.getX() + kid.getWidth() / 2;
