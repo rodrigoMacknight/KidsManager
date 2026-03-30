@@ -49,7 +49,7 @@ public class Kid extends Actor {
         getRandomBabyTextureArray();
         this.kidTexture = kidsTextures[0];
         this.setSize(75, 95);
-        this.setPosition(x + 25, y + 10);
+        this.setPosition(x, y);
         this.setZIndex(0);
     }
 
