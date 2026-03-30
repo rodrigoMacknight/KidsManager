@@ -100,7 +100,20 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 WORLD_WIDTH / 2, WORLD_HEIGHT / 2,
                 "Sitter", Color.CYAN
         );
+        babysitterActor.setObstacles(kids);
         stage.addActor(babysitterActor);
+
+        // Click on empty floor to move the babysitter
+        stage.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                // Only move if the click didn't hit a kid or UI element
+                if (event.getTarget() == stage.getRoot()) {
+                    // Convert stage coords to world coords
+                    babysitterActor.moveTo(x, y);
+                }
+            }
+        });
     }
 
     private void buildHud() {
