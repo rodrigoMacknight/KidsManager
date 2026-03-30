@@ -19,7 +19,6 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
-import com.badlogic.gdx.graphics.Color;
 import com.mygdx.kidsmanager.domain.*;
 import com.mygdx.kidsmanager.service.DialogObserver;
 import com.mygdx.kidsmanager.service.Dialogs;
@@ -96,10 +95,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         buildHud();
 
         // Babysitter placeholder in the nursery
-        babysitterActor = new BabysitterActor(
-                WORLD_WIDTH / 2, WORLD_HEIGHT / 2,
-                "Sitter", Color.CYAN
-        );
+        babysitterActor = new BabysitterActor(WORLD_WIDTH / 2, WORLD_HEIGHT / 2);
         babysitterActor.setObstacles(kids);
         stage.addActor(babysitterActor);
 
