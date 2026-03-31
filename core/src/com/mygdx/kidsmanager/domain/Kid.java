@@ -46,6 +46,7 @@ public class Kid extends Actor {
     public NecessityIcon sleepIcon;
     public NecessityIcon spankIcon;
     private boolean iconsAddedToStage = false;
+    private ActionIndicator actionIndicator;
 
     public Kid(float x, float y) {
         this.name = KidNameGenerator.getRandomName();
@@ -66,6 +67,19 @@ public class Kid extends Actor {
         bathIcon = new NecessityIcon(bathTex, this, 70, 5, ICON_SIZE);
         sleepIcon = new NecessityIcon(sleepTex, this, 70, 65, ICON_SIZE);
         spankIcon = new NecessityIcon(spankTex, this, -25, 5, ICON_SIZE);
+    }
+
+    public void showActionIndicator(Texture icon, Stage stage, float duration, Runnable onComplete) {
+        clearActionIndicator();
+        actionIndicator = new ActionIndicator(icon, this, duration, onComplete);
+        stage.addActor(actionIndicator);
+    }
+
+    public void clearActionIndicator() {
+        if (actionIndicator != null) {
+            actionIndicator.remove();
+            actionIndicator = null;
+        }
     }
 
     public void addIconsToStage(Stage stage) {

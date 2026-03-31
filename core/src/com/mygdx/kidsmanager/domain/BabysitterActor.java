@@ -207,4 +207,15 @@ public class BabysitterActor extends Actor {
     public boolean isMoving() {
         return moving;
     }
+
+    /** Rough estimate of travel time to a world position, in seconds. */
+    public float estimateTravelTime(float worldX, float worldY) {
+        float cx = getX() + getWidth() / 2f;
+        float cy = getY() + getHeight() / 2f;
+        float dx = worldX - cx;
+        float dy = worldY - cy;
+        float distance = (float) Math.sqrt(dx * dx + dy * dy);
+        // 0.75 factor accounts for acceleration ramp-up and deceleration near target
+        return distance / (MAX_SPEED * 0.75f);
+    }
 }

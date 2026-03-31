@@ -17,6 +17,20 @@ public class KidsActions {
     public static int medicCost = 2000;
     public static int psychatristCost = 2000;
 
+    // How long each action takes once the babysitter is next to the kid (real seconds)
+    public static float feedTime        = 2f;
+    public static float batheTime       = 3f;
+    public static float sleepTime       = 4f;
+    public static float spankTime       = 1f;
+    public static float playTime        = 3f;
+    public static float socializeTime   = 3f;
+    public static float exerciseTime    = 4f;
+    public static float studyTime       = 4f;
+    public static float musicTime       = 3f;
+    public static float videogameTime   = 2f;
+    public static float doctorTime      = 5f;
+    public static float psychiatristTime= 5f;
+
     /**
      * Checks if the babysitter can perform a paid action on the kid.
      * Deducts cost from kidsBalance if valid.
