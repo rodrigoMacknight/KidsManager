@@ -55,6 +55,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     public static Kid selectedKid;
     public static Babysitter selectedHire;
     public static Player player;
+    public static BabysitterTrait selectedTrait;
 
     private final Batch batch;
     private final Stage stage;
@@ -522,8 +523,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         balanceLabel.setText("$" + (int) player.balance);
         kidsBalanceLabel.setText("Kids: $" + (int) player.kidsBalance);
 
-        // Check win condition: $500k retirement fund
-        if (player.balance >= 500000 && !isPaused) {
+        // Check win condition: $750k retirement fund
+        if (player.balance >= 750000 && !isPaused) {
             isPaused = true;
             Game game = (Game) Gdx.app.getApplicationListener();
             dialogs.showWinDialog(stage, () -> game.setScreen(new MainMenuScreen(game)));
@@ -640,10 +641,15 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     public void show() {
         Gdx.input.setInputProcessor(stage);
         isPaused = true;
-        Kid genKid = spawnBaby();
-        String kidName = genKid.name;
-        // Defer until after the first render so the background is drawn before the dialog appears
-        Gdx.app.postRunnable(() -> dialogs.showInitDialog(stage, kidName));
+        // First: choose trait, then spawn baby and show init dialog
+        Gdx.app.postRunnable(() -> {
+            dialogs.showTraitSelectionDialog(stage, (trait) -> {
+                selectedTrait = trait;
+                Kid genKid = spawnBaby();
+                String kidName = genKid.name;
+                dialogs.showInitDialog(stage, kidName);
+            });
+        });
     }
 
     @Override

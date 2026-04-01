@@ -1,20 +1,30 @@
 # Billionaires Kids Manager
 
-A roguelike 2D simulation game built with LibGDX where you manage the children of billionaires. While you keep the kids fed, clean, and entertained, their fathers run oil companies and empires — and events from that world spill into your nursery.
+A roguelike 2D simulation game built with LibGDX where you manage the children of billionaires. 
+While you keep the kids fed, clean, and entertained,
+their fathers run oil companies and empires — and events from that world spill into your nursery.
 
 ## Concept
 
-You play as a babysitter hired to care for children of the ultra-rich. The kids have needs (food, bath, sleep, discipline) that degrade over time. You walk across the nursery, perform care actions, and try to keep everyone alive.
+You play as a babysitter hired to care for children of the ultra-rich. The kids have needs 
+(food, bath, sleep, discipline) that degrade over time. You walk across the nursery, perform care actions, 
+and try to keep everyone alive.
 
-What sets it apart: the billionaire parents are active in the background. A dad's oil spill makes headlines, a hostile takeover closes a factory, a corruption scandal breaks — these events affect kid mood, stats, and your available resources. You're managing children inside a world that doesn't care about them.
+What sets it apart: the billionaire parents are active in the background. A dad's oil spill makes headlines, 
+a hostile takeover closes a factory, a corruption scandal breaks — these events affect kid mood, stats,
+and your available resources. You're managing children inside a world that doesn't care about them.
 
 ## Game Design Goals
 
 ### Core tension
-Two kids hungry, one babysitter. Which do you save? The game is only interesting when you can't do everything — triage and prioritization are the core skill.
+Two kids hungry, one babysitter. 
+Which do you save? The game is only interesting when you can't do everything 
+— triage and prioritization are the core skill.
 
 ### Dad events
-Each kid's parent belongs to an industry (oil, finance, media, etc.). Random world events tied to that industry create stat modifiers for the kid. This is the most original mechanic and the main differentiator from a standard caretaker sim.
+Each kid's parent belongs to an industry (oil, finance, media, etc.). 
+Random world events tied to that industry create stat modifiers for the kid. 
+This is the most original mechanic and the main differentiator from a standard caretaker sim.
 
 ### Roguelike structure
 - Each run has distinct starting conditions
@@ -23,7 +33,8 @@ Each kid's parent belongs to an industry (oil, finance, media, etc.). Random wor
 - Meta-progression unlocks between runs
 
 ### Money decisions
-Hiring a cheap babysitter vs. a reliable one. Spending on kid enrichment vs. saving for emergencies. Money should create meaningful tradeoffs, not just be a score.
+Hiring a cheap babysitter vs. a reliable one. Spending on kid enrichment vs. saving for emergencies. 
+Money should create meaningful tradeoffs, not just be a score.
 
 ## Current State
 
@@ -73,25 +84,50 @@ The bones are good. The billionaire-world satire angle is what sets it apart —
 
 ## Win Condition
 
-**Golden Parachute: Save $500k to Retire**
+**Golden Parachute: Save $750k to Retire**
 
 - **Career length:** 10 years (age 18-28) = 120 months
-- **Monthly income:**
-  - Player salary: $2,000/month = **$240k total over 10 years**
+- **Monthly income (scales with baby count):**
+  - Base salary: **$1,000/month**
+  - Per-baby bonus: **$500 × number of babies**
+  - With 10 babies: $1,000 + ($500 × 10) = **$6,000/month**
+  - Total income over 10 years: **~$700k** (as babies ramp up from 1 to 10)
   - Kids allowance: $2,000/month (for kid expenses: doctor, psychiatrist, activities)
-- **Win target:** $500,000 in personal savings
-- **The challenge:** You're $260k short. Impossible to win just from salary.
+- **Win target:** $750,000 in personal savings
+- **The challenge:** You need to save ~107% of your total income. Impossible without bonuses/risky plays.
 
 **You MUST:**
-- Take risky event choices that offer bonuses
-- Embezzle from kids' budget when desperate
+- Save aggressively (don't spend on unnecessary kid activities)
+- Take risky event choices that offer cash bonuses
+- Embezzle from kids' budget when desperate (transfer to personal savings)
 - Accept morally questionable deals from billionaire dads
 - Find bonus income through blackmail, scandals, performance bonuses
 - Balance keeping kids alive vs. personal profit
 
-**Early runs are "learning runs"** — discover which choices pay off, which events are traps. Winning requires mastery + strategic risk-taking.
+**Early runs are "learning runs"** — discover which choices pay off, which events are traps. Winning requires mastery + strategic risk-taking + a bit of luck.
 
 **Baby spawn:** New baby every 2-3 minutes (game time), stops at 10 babies. You'll need to hire additional babysitters to manage the chaos.
+
+---
+
+## Babysitter Traits (Starting Perks)
+
+At the start of each run, you choose **1 of 4 random traits** that define your babysitting style. Each trait offers a unique advantage:
+
+1. **Professional Chef** - Feed action is instant (0 seconds)
+2. **Social Butterfly** - Kids gain +2 Social per day automatically
+3. **Marathon Runner** - Move 75% faster across the nursery
+4. **Penny Pincher** - All paid actions cost 50% less
+5. **Former EMT** - Doctor visits are free ($0)
+6. **Insomniac** - Sleep action takes half the time
+7. **Drill Sergeant** - Spank gives double submission boost
+8. **Fun Aunt** - Play & Socialize give +50% happiness
+9. **Licensed Therapist** - Psychiatrist unlocked from the start
+10. **Creative Accountant** - Steal $1k from kids budget to personal savings monthly
+11. **Yoga Instructor** - Exercise action takes half the time
+12. **Helicopter Parent** - See hidden stats without exams (Mental Health, Fitness, Intelligence, Creativity)
+
+**Strategic depth:** Different traits suit different strategies. Creative Accountant helps reach $750k faster but kids suffer. Marathon Runner enables faster triage. Helicopter Parent removes exam costs.
 
 ---
 
@@ -113,7 +149,7 @@ Each "career" is a complete run — starts when you're hired, ends on game over 
 
 **Nursery Events** (day-to-day chaos):
 - "A kid found Dad's whiskey cabinet. [Let them drink: +50 happiness, -30 health] or [Confiscate: -20 happiness]"
-- "Paparazzi outside offering $3k for photos. [Accept: +$3k, random kid gets stressed] or [Refuse]"
+- "Paparazzi outside offering $3k for photos. [Accept:![img.png](img.png) +$3k, random kid gets stressed] or [Refuse]"
 - "Nanny agency offers an intern for free for 30 days. [Accept: low-skill helper] or [Decline: keep control]"
 
 **Resource Scarcity Choices**:
@@ -162,7 +198,7 @@ To make the full win condition work, implement these systems in order:
    - Track age progression (increment yearly)
    - Game over at age 28 (10 year limit) if not won
 2. **Monthly income system**
-   - Player gets $2k salary each month (day 1 of month)
+   - Player gets **$1k base + $500 per baby** each month (day 1 of month)
    - Kids budget gets $2k allowance each month
    - Add visual feedback when payments arrive
 3. **Expense tracking**
@@ -212,13 +248,13 @@ To make the full win condition work, implement these systems in order:
 
 ### Phase 5: Polish & Balance
 1. **Win/lose screens**
-   - Win: $500k retirement dialog ✓ (done)
+   - Win: $750k retirement dialog ✓ (done)
    - Lose: All kids dead ✓ (done)
-   - Lose: Age 28 reached without $500k (add this)
+   - Lose: Age 28 reached without $750k (add this)
 2. **Difficulty tuning**
    - Adjust event reward amounts
    - Balance stat decay rates vs. action costs
-   - Playtest to ensure $500k is achievable but hard
+   - Playtest to ensure $750k is achievable but hard
 3. **Meta-progression** (future)
    - Track total career wins
    - Unlock starting perks between runs
@@ -226,9 +262,11 @@ To make the full win condition work, implement these systems in order:
 
 ### Quick Wins (Immediate Impact)
 - ✓ Baby spawn stops at 10 kids
-- ✓ Win condition check ($500k triggers victory)
+- ✓ Win condition check ($750k triggers victory)
+- ✓ Babysitter trait selection at game start (12 traits, choose 1 of 4 random)
+- **TODO:** Implement trait effects (currently traits are selected but not applied)
 - Add "Age 28 Game Over" check
-- Add visual feedback for monthly salary (floating text "+$2k")
+- Add visual feedback for monthly salary (floating text "+$1k + $500 per baby")
 - Add "Days until next payment" counter in HUD
 
 ---

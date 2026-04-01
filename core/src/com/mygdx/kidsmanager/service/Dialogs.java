@@ -14,10 +14,12 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
+import com.mygdx.kidsmanager.domain.BabysitterTrait;
 import com.mygdx.kidsmanager.view.AudioVisual;
 import com.mygdx.kidsmanager.view.Fonts;
 
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 
 public class Dialogs {
@@ -143,7 +145,7 @@ public class Dialogs {
 
     public void showWinDialog(Stage stage, Runnable onContinue) {
         String message = "Congratulations!\n" +
-                "You've saved $500,000 for retirement.\n" +
+                "You've saved $750,000 for retirement.\n" +
                 "Time to escape to Bali and never babysit again!\n" +
                 "\nYOU WIN!";
 
@@ -157,6 +159,103 @@ public class Dialogs {
             (stage.getHeight() - dialog.getHeight()) / 2
         );
         stage.addActor(dialog);
+    }
+
+    public void showTraitSelectionDialog(Stage stage, TraitSelectionCallback callback) {
+        notifyDialogShown();
+
+        // Pick 4 random traits
+        List<BabysitterTrait> allTraits = new ArrayList<>();
+        Collections.addAll(allTraits, BabysitterTrait.values());
+        Collections.shuffle(allTraits);
+        List<BabysitterTrait> options = allTraits.subList(0, 4);
+
+        Color borderColor = new Color(61/255f, 166/255f, 255/255f, 1f);
+        Color bgColor = new Color(90/255f, 124/255f, 255/255f, 1f);
+        Color titleBgColor = new Color(45/255f, 100/255f, 220/255f, 1f);
+        Color cardBgColor = new Color(70/255f, 104/255f, 235/255f, 1f);
+        Color cardHoverColor = new Color(50/255f, 84/255f, 215/255f, 1f);
+
+        // Outer border
+        Table outer = new Table();
+        outer.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(borderColor.r, borderColor.g, borderColor.b, borderColor.a))));
+        outer.pad(3);
+
+        // Inner container
+        Table inner = new Table();
+        inner.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(bgColor.r, bgColor.g, bgColor.b, bgColor.a))));
+
+        // Title bar
+        Table titleBar = new Table();
+        titleBar.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(titleBgColor.r, titleBgColor.g, titleBgColor.b, 1f))));
+        titleBar.pad(8, 12, 8, 12);
+        Label titleLabel = new Label("Choose Your Specialty", new Label.LabelStyle(fonts.font12, Color.WHITE));
+        titleBar.add(titleLabel).expandX().center();
+        inner.add(titleBar).fillX().row();
+
+        // Separator
+        Table separator = new Table();
+        separator.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(0.2f, 0.2f, 0.2f, 1f))));
+        inner.add(separator).fillX().height(2).row();
+
+        // Content area - vertical list layout
+        Table content = new Table();
+        content.pad(20);
+
+        Label.LabelStyle instructionStyle = new Label.LabelStyle(fonts.font12, Color.WHITE);
+        Label instructionLabel = new Label("Select a trait that will define your babysitting style:",
+            instructionStyle);
+        content.add(instructionLabel).center().padBottom(20).row();
+
+        // Vertical list of trait cards
+        for (int i = 0; i < 4; i++) {
+            final BabysitterTrait trait = options.get(i);
+
+            // Use TextButton for proper hover handling
+            TextButton.TextButtonStyle btnStyle = new TextButton.TextButtonStyle();
+            btnStyle.font = fonts.font12;
+            btnStyle.fontColor = new Color(1f, 1f, 0f, 1f);
+            btnStyle.up = new TextureRegionDrawable(new TextureRegion(
+                makeColorTexture(cardBgColor.r, cardBgColor.g, cardBgColor.b, 1f)));
+            btnStyle.over = new TextureRegionDrawable(new TextureRegion(
+                makeColorTexture(cardHoverColor.r, cardHoverColor.g, cardHoverColor.b, 1f)));
+
+            String buttonText = trait.displayName + "\n" + trait.description.replace("\n", " ");
+            TextButton btn = new TextButton(buttonText, btnStyle);
+            btn.getLabel().setWrap(true);
+            btn.getLabel().setAlignment(com.badlogic.gdx.utils.Align.left);
+            btn.pad(12, 16, 12, 16);
+
+            btn.addListener(new ClickListener() {
+                @Override
+                public void clicked(InputEvent event, float x, float y) {
+                    outer.remove();
+                    callback.onTraitSelected(trait);
+                    notifyDialogHidden();
+                }
+            });
+
+            content.add(btn).width(560).height(80).padBottom(8).row();
+        }
+
+        inner.add(content).fill().row();
+        outer.add(inner).fill();
+        outer.pack();
+
+        outer.setPosition(
+            (stage.getWidth() - outer.getWidth()) / 2,
+            (stage.getHeight() - outer.getHeight()) / 2
+        );
+        stage.addActor(outer);
+    }
+
+    @FunctionalInterface
+    public interface TraitSelectionCallback {
+        void onTraitSelected(BabysitterTrait trait);
     }
 
     /**
