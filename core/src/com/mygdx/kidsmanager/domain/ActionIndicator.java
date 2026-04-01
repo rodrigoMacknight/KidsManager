@@ -45,7 +45,7 @@ public class ActionIndicator extends Actor {
         super.act(delta);
         updatePosition();
         if (completed) return;
-        elapsed += delta;
+        elapsed += delta * com.mygdx.kidsmanager.Screen.PlayScreen.speedMultiplier;
         if (elapsed >= duration) {
             completed = true;
             remove();

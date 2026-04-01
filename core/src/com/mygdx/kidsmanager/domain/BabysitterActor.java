@@ -131,8 +131,10 @@ public class BabysitterActor extends Actor {
 
         updateDirection(dx, dy);
 
+        float scaledDelta = delta * com.mygdx.kidsmanager.Screen.PlayScreen.speedMultiplier;
+
         // Walk animation: alternate between walk1 and walk2
-        animTimer += delta;
+        animTimer += scaledDelta;
         int walkFrame = ((int) (animTimer / FRAME_DURATION)) % 2;
         currentFrame = getDirectionFrames()[walkFrame + 1];
 
@@ -146,10 +148,10 @@ public class BabysitterActor extends Actor {
         }
 
         if (currentSpeed < desiredSpeed) {
-            currentSpeed += ACCELERATION * delta;
+            currentSpeed += ACCELERATION * scaledDelta;
             if (currentSpeed > desiredSpeed) currentSpeed = desiredSpeed;
         } else {
-            currentSpeed -= DECELERATION * delta;
+            currentSpeed -= DECELERATION * scaledDelta;
             if (currentSpeed < desiredSpeed) currentSpeed = desiredSpeed;
         }
 
@@ -177,7 +179,7 @@ public class BabysitterActor extends Actor {
 
         float moveX = dirX * currentSpeed + avoidX;
         float moveY = dirY * currentSpeed + avoidY;
-        setPosition(getX() + moveX * delta, getY() + moveY * delta);
+        setPosition(getX() + moveX * scaledDelta, getY() + moveY * scaledDelta);
     }
 
     private void updateDirection(float dx, float dy) {

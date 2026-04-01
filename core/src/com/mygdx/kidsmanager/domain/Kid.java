@@ -122,9 +122,30 @@ public class Kid extends Actor {
             return;
         }
         foodIcon.setVisible(this.hunger > 70);
+        foodIcon.setUrgency(urgencyAbove(this.hunger, 85, 93));
+
         bathIcon.setVisible(this.higiene < 20);
+        bathIcon.setUrgency(urgencyBelow(this.higiene, 10, 3));
+
         sleepIcon.setVisible(this.energy < 30);
+        sleepIcon.setUrgency(urgencyBelow(this.energy, 15, 5));
+
         spankIcon.setVisible(this.submission < 30);
+        spankIcon.setUrgency(urgencyBelow(this.submission, 15, 5));
+    }
+
+    /** Returns urgency (0/0.5/1.0) when a stat increasing past thresholds is bad. */
+    private static float urgencyAbove(int val, int warnThreshold, int critThreshold) {
+        if (val >= critThreshold) return 1.0f;
+        if (val >= warnThreshold) return 0.5f;
+        return 0f;
+    }
+
+    /** Returns urgency (0/0.5/1.0) when a stat decreasing below thresholds is bad. */
+    private static float urgencyBelow(int val, int warnThreshold, int critThreshold) {
+        if (val <= critThreshold) return 1.0f;
+        if (val <= warnThreshold) return 0.5f;
+        return 0f;
     }
 
     private void showSelector(Batch batch) {

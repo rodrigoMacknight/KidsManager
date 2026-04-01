@@ -71,6 +71,168 @@ The bones are good. The billionaire-world satire angle is what sets it apart —
 
 ---
 
+## Win Condition
+
+**Golden Parachute: Save $500k to Retire**
+
+- **Career length:** 10 years (age 18-28) = 120 months
+- **Monthly income:**
+  - Player salary: $2,000/month = **$240k total over 10 years**
+  - Kids allowance: $2,000/month (for kid expenses: doctor, psychiatrist, activities)
+- **Win target:** $500,000 in personal savings
+- **The challenge:** You're $260k short. Impossible to win just from salary.
+
+**You MUST:**
+- Take risky event choices that offer bonuses
+- Embezzle from kids' budget when desperate
+- Accept morally questionable deals from billionaire dads
+- Find bonus income through blackmail, scandals, performance bonuses
+- Balance keeping kids alive vs. personal profit
+
+**Early runs are "learning runs"** — discover which choices pay off, which events are traps. Winning requires mastery + strategic risk-taking.
+
+**Baby spawn:** New baby every 2-3 minutes (game time), stops at 10 babies. You'll need to hire additional babysitters to manage the chaos.
+
+---
+
+## Roguelike Design Elements
+
+### Meta-Progression (Deferred)
+Unlock new babysitters, actions, starting perks, and kid types across runs. **For now: everything unlocked** to focus on core gameplay loop. Meta-progression system will be added later.
+
+### Run-Based Structure (Clarification)
+Each "career" is a complete run — starts when you're hired, ends on game over (all kids die) or retirement (you quit/get fired after X years). Between runs you'd see unlocks, stats, and start a fresh career with a new billionaire family. Think of it like a Slay the Spire run: self-contained, 30-60 minutes, permadeath within the run, but meta-unlocks persist.
+
+### Meaningful Choices: Events & Dilemmas
+**Inspired by Slay the Spire's question mark nodes** — random events that pause the game and force risk/reward decisions:
+
+**Billionaire Dad Events** (industry-tied):
+- "Dad's oil company had a spill. Kid is bullied at school. [Accept bad press coverage for $5k] or [Ignore it: -20 happiness for 7 days]"
+- "Hostile takeover announced! Dad offers bonus if kids look happy on camera today. [Push kids hard: +$10k, -30 energy all kids] or [Decline]"
+- "Corruption scandal broke. Feds might investigate the house. [Hide the pills: unlock Psychiatrist action] or [Don't risk it]"
+
+**Nursery Events** (day-to-day chaos):
+- "A kid found Dad's whiskey cabinet. [Let them drink: +50 happiness, -30 health] or [Confiscate: -20 happiness]"
+- "Paparazzi outside offering $3k for photos. [Accept: +$3k, random kid gets stressed] or [Refuse]"
+- "Nanny agency offers an intern for free for 30 days. [Accept: low-skill helper] or [Decline: keep control]"
+
+**Resource Scarcity Choices**:
+- Emergency hospital visit: kid is sick. [Pay $8k for private doctor: instant cure] or [Wait 5 days: kid might die, save money]
+- Babysitter salary negotiation: they threaten to quit. [Pay 50% raise] or [Let them leave, scramble solo for 2 weeks]
+
+### Resource Scarcity
+Money should be **tight, not abundant**. Key scarcity levers:
+
+1. **Salary vs. Expenses** — Player earns fixed monthly salary, but kid needs cost money (doctor, psychiatrist, enrichment activities). Can't afford to do everything.
+2. **Babysitter Hiring** — Cheap babysitters have low stamina/skills (might ignore a kid, act slowly). Expensive ones are reliable but drain your budget. Can only afford 1-2 at a time.
+3. **Emergency Fund** — Unexpected events (kid hospitalized, lawsuit from a parent, broken equipment) cost $5k-$15k. Do you keep a reserve or spend on enrichment?
+4. **Time Scarcity** — Only one babysitter, multiple kids with simultaneous needs. You physically can't reach everyone. Triage is forced, not optional.
+
+### RNG with Agency
+**Random, but you control the outcome:**
+
+- **Event Choice Trees** — Random event pops up, but YOU decide the response. No "bad RNG screwed me" — you picked the risky option.
+- **Kid Personality Traits** (rolled at spawn) — Kid might be "Bratty" (hunger decays faster) or "Sickly" (health fragile). You see the trait immediately and adapt strategy.
+- **Babysitter Quirks** — When hiring, each babysitter has a random perk/flaw. "Fast Walker" (moves 50% faster) or "Lazy" (actions take 25% longer). You choose whether to hire them knowing the tradeoff.
+- **Dad Industry Assignment** — Each kid's parent has a random industry (oil, finance, media, tech). You see it upfront and know what event types to expect.
+
+### Real-Time Adaptation (Not Card-Based)
+Unlike Slay the Spire's turn-based card combat, this is **real-time crisis management**:
+
+- **Pause on Events** — When a dilemma pops up, game pauses (like current dialogs). You read the situation, pick an option, then resume the chaos.
+- **Timed Consequences** — "Dad's bonus offer expires in 10 in-game days" — event creates a ticking clock, then resolves automatically if ignored.
+- **Spatial Decisions** — Some events might be location-based: "A kid is throwing a tantrum in the playroom. [Go calm them: walk across nursery, spend 20s] or [Ignore: -10 happiness]"
+- **Compound Chaos** — Multiple events can stack (oil spill + kid sick + babysitter threatens to quit) — managing overlapping crises is the core challenge.
+
+### Escalating Difficulty
+- **More kids over time** — New baby every 2-3 minutes (current system). 1 kid is easy, 5 kids is chaos.
+- **Dad events increase** — Early game: 1 event per week. Late game: 3+ events per week, more severe consequences.
+- **Stat decay accelerates** — Older kids have more complex needs (school stress, social pressure), not just hunger/bath.
+- **Budget tightens** — Early salary is comfortable, but costs scale faster than income. Late game is constant financial stress.
+
+---
+
+## Next Steps: Implementation Roadmap
+
+To make the full win condition work, implement these systems in order:
+
+### Phase 1: Core Economy (Foundation)
+1. **Player class initialization**
+   - Set starting age to 18
+   - Track age progression (increment yearly)
+   - Game over at age 28 (10 year limit) if not won
+2. **Monthly income system**
+   - Player gets $2k salary each month (day 1 of month)
+   - Kids budget gets $2k allowance each month
+   - Add visual feedback when payments arrive
+3. **Expense tracking**
+   - Doctor, Psychiatrist, activities cost money
+   - Deduct from kids budget first
+   - Show "Insufficient funds" warning if kids budget depleted
+   - Option to pay from personal savings (hurts win condition)
+
+### Phase 2: Event System (Core Roguelike Loop)
+1. **Event data structure**
+   - Event text, choices (2-3 options per event)
+   - Each choice has: money impact, stat changes, unlock conditions
+2. **Billionaire dad events** (pause game, show dialog)
+   - Oil spill, hostile takeover, corruption scandal
+   - Choices offer money vs. kid happiness tradeoffs
+   - Pool of 10-15 events, randomly triggered
+3. **Event frequency system**
+   - Week 1-4: 1 event per in-game week
+   - Week 5-8: 2 events per week
+   - Week 9+: 3+ events per week (escalating chaos)
+4. **Bonus income opportunities**
+   - Events that offer $5k-$20k for risky choices
+   - "Embezzle from kids budget" option (transfer $5k to personal savings, -20 happiness all kids)
+   - Performance bonuses (all kids alive at year-end = $10k)
+
+### Phase 3: Babysitter Hiring System
+1. **Hire menu** (accessible from HUD button)
+   - Show available babysitters with stats
+   - Salary cost (deducted monthly from kids budget)
+   - Hire/fire functionality
+2. **Multiple babysitters on screen**
+   - Each babysitter is a BabysitterActor instance
+   - Assign tasks independently
+   - Different movement speeds, action times (based on hire stats)
+3. **Babysitter AI** (if not player-controlled)
+   - Auto-respond to urgent need icons
+   - Prioritize kids below critical thresholds
+
+### Phase 4: Kid Stat Unlocks (Exams)
+1. **Exam action** (unlocked at age 5+)
+   - Costs $500 from kids budget
+   - Reveals Mental Health, Fitness, Intelligence, Creativity
+   - One-time unlock per kid
+2. **Update stats panel**
+   - Show "??" until exam taken
+   - After exam, show actual values
+
+### Phase 5: Polish & Balance
+1. **Win/lose screens**
+   - Win: $500k retirement dialog ✓ (done)
+   - Lose: All kids dead ✓ (done)
+   - Lose: Age 28 reached without $500k (add this)
+2. **Difficulty tuning**
+   - Adjust event reward amounts
+   - Balance stat decay rates vs. action costs
+   - Playtest to ensure $500k is achievable but hard
+3. **Meta-progression** (future)
+   - Track total career wins
+   - Unlock starting perks between runs
+   - Unlock new babysitters, event types
+
+### Quick Wins (Immediate Impact)
+- ✓ Baby spawn stops at 10 kids
+- ✓ Win condition check ($500k triggers victory)
+- Add "Age 28 Game Over" check
+- Add visual feedback for monthly salary (floating text "+$2k")
+- Add "Days until next payment" counter in HUD
+
+---
+
 ## Build & Run
 
 ```bash
@@ -86,3 +248,11 @@ The bones are good. The billionaire-world satire angle is what sets it apart —
 - LibGDX 1.12.1 — Java, Scene2D for world entities
 - Desktop (LWJGL3) and Android targets
 - No persistence yet — state resets on close
+
+ideias
+## mexer na base. 
+## escolher bilionario com atriobutos diferentes. 
+
+
+prioridades
+contratar babar
