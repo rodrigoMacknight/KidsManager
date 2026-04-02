@@ -41,9 +41,16 @@ public class KidsActions {
         if (kid.dead) return "The child is dead.";
         if (kid.energy == 0) return "The child is too tired.";
         if (kid.submission < 30) return "The child is not submissive enough.";
-        if (PlayScreen.player.kidsBalance - price < 0) return "Not enough money.";
 
-        PlayScreen.player.kidsBalance -= price;
+        // Apply PENNY_PINCHER trait: 50% discount
+        int finalPrice = price;
+        if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.PENNY_PINCHER) {
+            finalPrice = price / 2;
+        }
+
+        if (PlayScreen.player.kidsBalance - finalPrice < 0) return "Not enough money.";
+
+        PlayScreen.player.kidsBalance -= finalPrice;
         kid.submission -= 2;
         return null;
     }
@@ -76,7 +83,14 @@ public class KidsActions {
     public static String spank(Kid kid) {
         // Spank has no cost check
         if (kid == null || kid.dead) return "Invalid child.";
-        kid.submission = Math.min(100, kid.submission + 20);
+
+        // DRILL_SERGEANT trait: double submission boost
+        int submissionBoost = 20;
+        if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.DRILL_SERGEANT) {
+            submissionBoost = 40;
+        }
+
+        kid.submission = Math.min(100, kid.submission + submissionBoost);
         kid.mentalHealth -= 2;
         kid.health -= 2;
         return null;
@@ -85,7 +99,14 @@ public class KidsActions {
     public static String playWith(Kid kid) {
         String error = canPerformAction(kid, playWithPrice);
         if (error != null) return error;
-        kid.happiness = Math.min(100, kid.happiness + 20);
+
+        // FUN_AUNT trait: +50% happiness
+        int happinessBoost = 20;
+        if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.FUN_AUNT) {
+            happinessBoost = 30; // 20 * 1.5 = 30
+        }
+
+        kid.happiness = Math.min(100, kid.happiness + happinessBoost);
         return null;
     }
 
@@ -93,6 +114,12 @@ public class KidsActions {
         String error = canPerformAction(kid, socializePrice);
         if (error != null) return error;
         kid.social = Math.min(100, kid.social + 40);
+
+        // FUN_AUNT trait: also boosts happiness
+        if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.FUN_AUNT) {
+            kid.happiness = Math.min(100, kid.happiness + 15);
+        }
+
         return null;
     }
 
@@ -130,7 +157,9 @@ public class KidsActions {
     }
 
     public static String doctor(Kid kid) {
-        String error = canPerformAction(kid, medicCost);
+        // FORMER_EMT trait: doctor visits are free
+        int cost = (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.FORMER_EMT) ? 0 : medicCost;
+        String error = canPerformAction(kid, cost);
         if (error != null) return error;
         kid.health = 100;
         return null;
@@ -141,5 +170,38 @@ public class KidsActions {
         if (error != null) return error;
         kid.mentalHealth = 100;
         return null;
+    }
+
+    /**
+     * Gets the actual feed time, considering trait modifiers.
+     * PROFESSIONAL_CHEF makes it instant.
+     */
+    public static float getModifiedFeedTime() {
+        if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.PROFESSIONAL_CHEF) {
+            return 0f;
+        }
+        return feedTime;
+    }
+
+    /**
+     * Gets the actual sleep time, considering trait modifiers.
+     * INSOMNIAC makes it half time.
+     */
+    public static float getModifiedSleepTime() {
+        if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.INSOMNIAC) {
+            return sleepTime / 2f;
+        }
+        return sleepTime;
+    }
+
+    /**
+     * Gets the actual exercise time, considering trait modifiers.
+     * YOGA_INSTRUCTOR makes it half time.
+     */
+    public static float getModifiedExerciseTime() {
+        if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.YOGA_INSTRUCTOR) {
+            return exerciseTime / 2f;
+        }
+        return exerciseTime;
     }
 }

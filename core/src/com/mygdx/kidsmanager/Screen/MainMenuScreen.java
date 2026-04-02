@@ -3,46 +3,54 @@ package com.mygdx.kidsmanager.Screen;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
+import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
+import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
-import com.badlogic.gdx.scenes.scene2d.ui.Button;
+import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-import com.badlogic.gdx.utils.viewport.*;
+import com.badlogic.gdx.utils.viewport.StretchViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
+import com.mygdx.kidsmanager.view.Fonts;
 
 public class MainMenuScreen extends ScreenAdapter {
 	private static final float WORLD_WIDTH = 1280f;
 	private static final float WORLD_HEIGHT = 720f;
+
 	private Game game;
 	private SpriteBatch batch;
-	private Texture img;
+	private Texture menuBackground;
+	private Texture menuLogo;
 	private Viewport viewport;
 	private OrthographicCamera camera;
 	private Stage stage;
+	private Fonts fonts;
 
-	public MainMenuScreen(Game game) { // Constructor with a Game reference
+	public MainMenuScreen(Game game) {
 		this.game = game;
 		batch = new SpriteBatch();
-		img = new Texture("logo.png");
-		Image logo = new Image(img);
-		logo.setFillParent(true);
+		fonts = new Fonts();
+
+		// Load menu assets
+		menuBackground = new Texture("menu_background_transparent.png");
+		menuLogo = new Texture("menu_logo.png");
 
 		camera = new OrthographicCamera();
 		viewport = new StretchViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
 		viewport.apply();
-		//update the camera
 		camera.update();
 
 		stage = new Stage(viewport, batch);
-
-		Button button = createPlayButton();
-		stage.addActor(logo);
-		stage.addActor(button);
+		buildMenu();
 		Gdx.input.setInputProcessor(stage);
 	}
 
@@ -51,41 +59,137 @@ public class MainMenuScreen extends ScreenAdapter {
 
 	}
 
-	private Button createPlayButton() {
-		Button.ButtonStyle buttonStyle = new Button.ButtonStyle();
-		buttonStyle.up = new TextureRegionDrawable(new Texture(Gdx.files.internal("playBtn.png")));
-		buttonStyle.down = new TextureRegionDrawable(new Texture(Gdx.files.internal("playBtn.png")));
+	private void buildMenu() {
+		// Background image (nursery scene) with transparent background - scale to fit screen
+		Image bg = new Image(menuBackground);
+		float bgScale = Math.min(WORLD_WIDTH / bg.getWidth(), WORLD_HEIGHT / bg.getHeight()) * 0.85f; // Scale down to 85% to leave margin
+		bg.setSize(bg.getWidth() * bgScale, bg.getHeight() * bgScale);
+		bg.setPosition((WORLD_WIDTH - bg.getWidth()) / 2, (WORLD_HEIGHT - bg.getHeight()) / 2 - 20); // Slightly lower
+		stage.addActor(bg);
 
-		Button button = new Button(buttonStyle);
-		button.setSize(350, 100);
-		button.setPosition((stage.getWidth() - button.getWidth()) / 2, 20);
+		// Logo at top center - moved way up
+		Image logo = new Image(menuLogo);
+		float logoScale = 0.3f; // Smaller
+		logo.setSize(logo.getWidth() * logoScale, logo.getHeight() * logoScale);
+		float logoX = (WORLD_WIDTH - logo.getWidth()) / 2;
+		float logoY = WORLD_HEIGHT - logo.getHeight() / 2 - 20; // Positioned higher, partially above screen
+		logo.setPosition(logoX, logoY);
+		stage.addActor(logo);
 
-		// Add a listener to the button to switch screens when pressed
-		button.addListener(new ClickListener() {
+		// Button table
+		Table buttonTable = new Table();
+		buttonTable.setFillParent(true);
+		buttonTable.center();
+
+		// Create button styles
+		TextButton.TextButtonStyle buttonStyle = createButtonStyle();
+		TextButton.TextButtonStyle disabledStyle = createDisabledStyle();
+
+		// Start Game button
+		TextButton startBtn = new TextButton("Start Game", buttonStyle);
+		startBtn.addListener(new ClickListener() {
 			@Override
 			public void clicked(InputEvent event, float x, float y) {
-				// Replace `YourGameScreen.class` with your actual game screen class
+				System.out.println("[MENU] Start Game clicked!");
 				game.setScreen(new PlayScreen());
 			}
 		});
+		addHoverEffect(startBtn);
+		buttonTable.add(startBtn).width(300).height(60).pad(10).row();
 
-		return button;
+		// Continue button (disabled)
+		TextButton continueBtn = new TextButton("Continue", disabledStyle);
+		buttonTable.add(continueBtn).width(300).height(60).pad(10).row();
+
+		// Options button (disabled)
+		TextButton optionsBtn = new TextButton("Options", disabledStyle);
+		buttonTable.add(optionsBtn).width(300).height(60).pad(10).row();
+
+		// Stats button (disabled)
+		TextButton statsBtn = new TextButton("Stats", disabledStyle);
+		buttonTable.add(statsBtn).width(300).height(60).pad(10).row();
+
+		// Exit button
+		TextButton exitBtn = new TextButton("Exit", buttonStyle);
+		exitBtn.addListener(new ClickListener() {
+			@Override
+			public void clicked(InputEvent event, float x, float y) {
+				System.out.println("[MENU] Exit clicked!");
+				Gdx.app.exit();
+			}
+		});
+		addHoverEffect(exitBtn);
+		buttonTable.add(exitBtn).width(300).height(60).pad(10).row();
+
+		stage.addActor(buttonTable);
+	}
+
+	private TextButton.TextButtonStyle createButtonStyle() {
+		TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
+		style.font = fonts.font12;
+		style.fontColor = Color.WHITE;
+
+		// Blue rounded buttons
+		style.up = new TextureRegionDrawable(new TextureRegion(makeRoundedButton(0.3f, 0.5f, 0.85f, 0.9f)));
+		style.down = new TextureRegionDrawable(new TextureRegion(makeRoundedButton(0.25f, 0.45f, 0.75f, 1f)));
+		style.over = new TextureRegionDrawable(new TextureRegion(makeRoundedButton(0.35f, 0.55f, 0.9f, 0.9f)));
+
+		return style;
+	}
+
+	private TextButton.TextButtonStyle createDisabledStyle() {
+		TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
+		style.font = fonts.font12;
+		style.fontColor = Color.GRAY;
+		style.up = new TextureRegionDrawable(new TextureRegion(makeRoundedButton(0.5f, 0.5f, 0.5f, 0.5f)));
+		return style;
+	}
+
+	private Texture makeRoundedButton(float r, float g, float b, float a) {
+		int width = 300;
+		int height = 60;
+		int radius = 15;
+
+		Pixmap pixmap = new Pixmap(width, height, Pixmap.Format.RGBA8888);
+		pixmap.setColor(r, g, b, a);
+
+		// Draw rounded rectangle
+		pixmap.fillRectangle(radius, 0, width - 2 * radius, height);
+		pixmap.fillRectangle(0, radius, width, height - 2 * radius);
+		pixmap.fillCircle(radius, radius, radius);
+		pixmap.fillCircle(width - radius, radius, radius);
+		pixmap.fillCircle(radius, height - radius, radius);
+		pixmap.fillCircle(width - radius, height - radius, radius);
+
+		Texture texture = new Texture(pixmap);
+		pixmap.dispose();
+		return texture;
+	}
+
+	private void addHoverEffect(TextButton button) {
+		button.addListener(new ClickListener() {
+			@Override
+			public void enter(InputEvent event, float x, float y, int pointer, com.badlogic.gdx.scenes.scene2d.Actor fromActor) {
+				button.addAction(Actions.scaleTo(1.05f, 1.05f, 0.1f));
+				System.out.println("[MENU] Hover entered");
+			}
+
+			@Override
+			public void exit(InputEvent event, float x, float y, int pointer, com.badlogic.gdx.scenes.scene2d.Actor toActor) {
+				button.addAction(Actions.scaleTo(1f, 1f, 0.1f));
+				System.out.println("[MENU] Hover exited");
+			}
+		});
 	}
 
 	@Override
 	public void render(float delta) {
-		Gdx.gl.glClearColor(0, 0, 0, 1);
+		// Background color #eedacb (warm beige)
+		// ee=238, da=218, cb=203 in hex -> divide by 255 for GL
+		Gdx.gl.glClearColor(238f/255f, 218f/255f, 203f/255f, 1.0f); // #eedacb
 		Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
 
-//		camera.update();
-//		viewport.apply();
-//		batch.setProjectionMatrix(camera.combined);
-//
-//		batch.begin();
-//		batch.draw(img, (viewport.getWorldWidth() - img.getWidth()) / 2, (viewport.getWorldHeight() - img.getHeight()) / 2);
-//		batch.end();
-
-		stage.act();
+		stage.act(delta);
 		stage.draw();
 	}
 
@@ -100,7 +204,8 @@ public class MainMenuScreen extends ScreenAdapter {
 	@Override
 	public void dispose() {
 		batch.dispose();
-		img.dispose();
+		if (menuBackground != null) menuBackground.dispose();
+		if (menuLogo != null) menuLogo.dispose();
 		stage.dispose();
 	}
 }

@@ -8,6 +8,7 @@ public class Babysitter {
     public  int efficiency;
     public boolean hired = false;
     public int stamina = 0;
+    public BabysitterActor actor = null; // Visual representation in nursery
 
     public Babysitter(String name, int age, int workHours, int salary, int efficiency) {
         this.name = name;

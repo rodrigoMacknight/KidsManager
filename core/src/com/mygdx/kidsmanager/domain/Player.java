@@ -5,4 +5,5 @@ public class Player {
     public float balance = 0;
     public float kidsBalance = 8000;
     public float kidsSalary = 4000;
+    public BabysitterTrait trait = null; // Player's trait (optional)
 }

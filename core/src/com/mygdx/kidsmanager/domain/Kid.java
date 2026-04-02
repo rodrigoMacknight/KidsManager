@@ -16,7 +16,7 @@ public class Kid extends Actor {
 
     //stats
     public int health = 100;
-    public int hunger = 10;
+    public int hunger = 100;
     public int higiene = 100;
     public int energy = 100;
     public int happiness = 100;
@@ -82,6 +82,10 @@ public class Kid extends Actor {
         }
     }
 
+    public boolean isBeingHelped() {
+        return actionIndicator != null;
+    }
+
     public void addIconsToStage(Stage stage) {
         if (!iconsAddedToStage) {
             stage.addActor(foodIcon);
@@ -121,8 +125,8 @@ public class Kid extends Actor {
             spankIcon.setVisible(false);
             return;
         }
-        foodIcon.setVisible(this.hunger > 70);
-        foodIcon.setUrgency(urgencyAbove(this.hunger, 85, 93));
+        foodIcon.setVisible(this.hunger < 30);
+        foodIcon.setUrgency(urgencyBelow(this.hunger, 15, 5));
 
         bathIcon.setVisible(this.higiene < 20);
         bathIcon.setUrgency(urgencyBelow(this.higiene, 10, 3));
@@ -188,7 +192,7 @@ public class Kid extends Actor {
     }
 
     private void checkKidsHealth() {
-        if (this.hunger > 80) {
+        if (this.hunger < 20) {
             this.happiness -= 5;
             this.health -= 4;
         }
@@ -202,7 +206,7 @@ public class Kid extends Actor {
     }
 
     private void subtractDailyStats() {
-        if (this.hunger < 100) this.hunger += 1;
+        if (this.hunger > 0) this.hunger -= 1;
         if (this.higiene > 0) this.higiene -= 1;
         if (this.energy > 0) this.energy -= 1;
         if (this.social > 0) this.social -= 1;

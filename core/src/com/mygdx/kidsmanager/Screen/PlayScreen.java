@@ -77,10 +77,11 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private BabysitterActor babysitterActor;
     private Table actionPopup;
     private Table statsPopup;
+    private Table hirePopup;
     private Kid statsKid;
     private final java.util.Map<String, Label> statValueLabels = new java.util.LinkedHashMap<>();
     private final java.util.Map<String, Label> statKeyLabels   = new java.util.LinkedHashMap<>();
-    private static final int HUNGER_DANGER = 70;
+    private static final int HUNGER_DANGER = 20; // Danger when hunger is LOW (near 0)
 
     // Action icon textures (loaded once, reused for ActionIndicator)
     private java.util.Map<String, com.badlogic.gdx.graphics.Texture> actionIcons;
@@ -93,6 +94,10 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private static final float MAX_SPAWN_INTERVAL = 180f; // 3 minutes at 1x speed
     private float nextBabySpawnTime;
     private float babySpawnTimer = 0;
+
+    // Hired babysitter AI timer (check every 2 seconds)
+    private float babysitterAITimer = 0;
+    private static final float BABYSITTER_AI_INTERVAL = 2f;
 
     public boolean isPaused = false;
 
@@ -124,6 +129,12 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         // Babysitter placeholder in the nursery
         babysitterActor = new BabysitterActor(WORLD_WIDTH / 2, WORLD_HEIGHT / 2);
         babysitterActor.setObstacles(kids);
+
+        // Apply MARATHON_RUNNER trait: 75% faster movement
+        if (player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.MARATHON_RUNNER) {
+            babysitterActor.setSpeedMultiplier(1.75f);
+        }
+
         stage.addActor(babysitterActor);
 
         // Click on empty floor to move the babysitter
@@ -196,6 +207,24 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         hudBar.add(balanceLabel).padRight(16).minWidth(100);
         hudBar.add(kidsBalanceLabel).padRight(16).minWidth(160);
 
+        // Hire button
+        TextButton.TextButtonStyle hireStyle = new TextButton.TextButtonStyle();
+        hireStyle.font      = fonts.font10;
+        hireStyle.fontColor = new Color(1f, 1f, 0f, 1f);
+        hireStyle.up   = new TextureRegionDrawable(new TextureRegion(
+                makeColorTexture(45/255f, 100/255f, 220/255f, 1f)));
+        hireStyle.down = new TextureRegionDrawable(new TextureRegion(
+                makeColorTexture(20/255f,  60/255f, 160/255f, 1f)));
+
+        TextButton hireBtn = new TextButton("Hire", hireStyle);
+        hireBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                showHireDialog();
+            }
+        });
+        hudBar.add(hireBtn).padRight(12).width(60).height(32);
+
         // Speed buttons
         TextButton.TextButtonStyle speedStyle = new TextButton.TextButtonStyle();
         speedStyle.font      = fonts.font7;
@@ -267,9 +296,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     }
 
     private void setupNecessityActions(Kid kid) {
-        kid.foodIcon.setOnClick(() -> sendBabysitterToAction(kid, "Feed",  "Feed",  KidsActions.feedTime,  () -> KidsActions.feed(kid)));
+        kid.foodIcon.setOnClick(() -> sendBabysitterToAction(kid, "Feed",  "Feed",  KidsActions.getModifiedFeedTime(),  () -> KidsActions.feed(kid)));
         kid.bathIcon.setOnClick(() -> sendBabysitterToAction(kid, "Bathe", "Bathe", KidsActions.batheTime, () -> KidsActions.bathe(kid)));
-        kid.sleepIcon.setOnClick(() -> sendBabysitterToAction(kid, "Sleep","Sleep", KidsActions.sleepTime, () -> KidsActions.putToSleep(kid)));
+        kid.sleepIcon.setOnClick(() -> sendBabysitterToAction(kid, "Sleep","Sleep", KidsActions.getModifiedSleepTime(), () -> KidsActions.putToSleep(kid)));
         kid.spankIcon.setOnClick(() -> sendBabysitterToAction(kid, "Spank","Spank", KidsActions.spankTime, () -> KidsActions.spank(kid)));
     }
 
@@ -359,14 +388,14 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         // Grid layout matching the reference image (3 columns)
         // Row 1: Bathe, Feed, Sleep
         addImageAction(content, kid, "bathBtnUp.png",   "bathBtnDown.png",   "Bathe", KidsActions.batheTime, () -> KidsActions.bathe(kid));
-        addImageAction(content, kid, "foodBtnUp.png",   "foodBtnDown.png",   "Feed",  KidsActions.feedTime,  () -> KidsActions.feed(kid));
-        addImageAction(content, kid, "napBtnUp.png",    "napBtnDown.png",    "Sleep", KidsActions.sleepTime, () -> KidsActions.putToSleep(kid));
+        addImageAction(content, kid, "foodBtnUp.png",   "foodBtnDown.png",   "Feed",  KidsActions.getModifiedFeedTime(),  () -> KidsActions.feed(kid));
+        addImageAction(content, kid, "napBtnUp.png",    "napBtnDown.png",    "Sleep", KidsActions.getModifiedSleepTime(), () -> KidsActions.putToSleep(kid));
         content.row();
 
         // Row 2: Play, Socialize, Exercise
         addImageAction(content, kid, "playBtnUp.png",      "playBtnDown.png",      "Play",      KidsActions.playTime,      () -> KidsActions.playWith(kid));
         addImageAction(content, kid, "socializeBtnUp.png", "socializeBtnDown.png", "Socialize", KidsActions.socializeTime, () -> KidsActions.socialize(kid));
-        addImageAction(content, kid, "exerciseBtnUp.png",  "exerciseBtnDown.png",  "Exercise",  KidsActions.exerciseTime,  () -> KidsActions.exercise(kid));
+        addImageAction(content, kid, "exerciseBtnUp.png",  "exerciseBtnDown.png",  "Exercise",  KidsActions.getModifiedExerciseTime(),  () -> KidsActions.exercise(kid));
         content.row();
 
         // Row 3: Study, Music, Videogame
@@ -484,7 +513,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         statValueLabels.get("Intelligence").setText("??");
         statValueLabels.get("Creativity").setText("??");
 
-        setStatColor("Hunger",     statsKid.hunger  >= HUNGER_DANGER);
+        setStatColor("Hunger",     statsKid.hunger  < HUNGER_DANGER);
         setStatColor("Hygiene",    statsKid.higiene  < 20);
         setStatColor("Energy",     statsKid.energy   < 30);
         setStatColor("Submission", statsKid.submission < 30);
@@ -495,6 +524,93 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         Label valLabel = statValueLabels.get(key);
         if (keyLabel != null) keyLabel.setColor(danger ? 1f : 1f, danger ? 0f : 1f, danger ? 0f : 1f, 1f); // red or white
         if (valLabel != null) valLabel.setColor(danger ? 1f : 1f, danger ? 0f : 1f, danger ? 0f : 0f, 1f); // red or yellow
+    }
+
+    // Available babysitters for hire
+    private static final Babysitter[] AVAILABLE_BABYSITTERS = {
+        new Babysitter("Colley Marley", 20, 8, 2000, 2),
+        new Babysitter("Anitta Chemical Romance", 20, 8, 2000, 80),
+        new Babysitter("Charles Paulman", 20, 8, 2000, 80),
+        new Babysitter("Carlita Karen", 20, 8, 2000, 80),
+        new Babysitter("Lolita", 20, 8, 2000, 80),
+        new Babysitter("Captain Bronson", 20, 8, 2000, 80),
+        new Babysitter("Coach Carter", 20, 8, 2000, 80),
+        new Babysitter("Grandma", 20, 8, 2000, 80),
+        new Babysitter("Chucruts", 20, 8, 2000, 80)
+    };
+
+    private void showHireDialog() {
+        if (hirePopup != null) hirePopup.remove();
+
+        Table[] panel = buildPanel("Hire Babysitter", () -> { hirePopup.remove(); hirePopup = null; });
+        Table content = panel[1];
+        content.defaults().pad(8);
+
+        Label.LabelStyle plain = new Label.LabelStyle(fonts.font10, Color.WHITE);
+        Label.LabelStyle yellow = new Label.LabelStyle(fonts.font10, new Color(1f, 1f, 0f, 1f));
+
+        // Grid: 3 columns of babysitters
+        for (int i = 0; i < AVAILABLE_BABYSITTERS.length; i++) {
+            Babysitter bs = AVAILABLE_BABYSITTERS[i];
+            Table card = new Table();
+            card.setBackground(new TextureRegionDrawable(new TextureRegion(
+                makeColorTexture(0.25f, 0.25f, 0.35f, 1f))));
+            card.pad(10);
+
+            card.add(new Label(bs.name, plain)).colspan(2).left().padBottom(6).row();
+            card.add(new Label("Salary: ", plain)).left().padRight(4);
+            card.add(new Label("$" + bs.salary, yellow)).left().expandX().row();
+            card.add(new Label("Efficiency: ", plain)).left().padRight(4);
+            card.add(new Label("" + bs.efficiency, yellow)).left().expandX().row();
+
+            TextButton.TextButtonStyle btnStyle = new TextButton.TextButtonStyle();
+            btnStyle.font = fonts.font10;
+            btnStyle.fontColor = bs.hired ? Color.GRAY : Color.WHITE;
+            btnStyle.up = new TextureRegionDrawable(new TextureRegion(
+                makeColorTexture(0.2f, 0.4f, 0.8f, 1f)));
+            btnStyle.down = new TextureRegionDrawable(new TextureRegion(
+                makeColorTexture(0.15f, 0.3f, 0.6f, 1f)));
+
+            TextButton hireBtn = new TextButton(bs.hired ? "Hired" : "Hire", btnStyle);
+            if (!bs.hired) {
+                hireBtn.addListener(new ClickListener() {
+                    @Override
+                    public void clicked(InputEvent event, float x, float y) {
+                        hireBabysitter(bs);
+                    }
+                });
+            }
+            card.add(hireBtn).colspan(2).fillX().height(30).padTop(8).row();
+
+            content.add(card).width(240).height(140).pad(6);
+            if ((i + 1) % 3 == 0) content.row();
+        }
+
+        hirePopup = panel[0];
+        hirePopup.pack();
+        hirePopup.setPosition((WORLD_WIDTH - hirePopup.getWidth()) / 2, (WORLD_HEIGHT - hirePopup.getHeight()) / 2);
+        stage.addActor(hirePopup);
+    }
+
+    private void hireBabysitter(Babysitter babysitter) {
+        if (babysitter.hired) return;
+        babysitter.hired = true;
+        hires.add(babysitter);
+
+        // Spawn the babysitter actor in the nursery
+        Random random = new Random();
+        float x = FLOOR_MIN_X + random.nextFloat() * (FLOOR_MAX_X - FLOOR_MIN_X);
+        float y = FLOOR_MIN_Y + random.nextFloat() * (FLOOR_MAX_Y - FLOOR_MIN_Y);
+
+        babysitter.actor = new BabysitterActor(x, y);
+        babysitter.actor.setObstacles(kids);
+        babysitter.actor.setAutonomous(true); // Enable idle wandering
+        stage.addActor(babysitter.actor);
+
+        // Refresh dialog to show "Hired" state
+        showHireDialog();
+
+        System.out.println("[HIRE] Hired " + babysitter.name);
     }
 
     @Override
@@ -515,6 +631,13 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 nextBabySpawnTime = getRandomSpawnInterval();
                 Kid newBaby = spawnBaby();
                 dialogs.showNewBabyDialog(stage, newBaby.name);
+            }
+
+            // Hired babysitter AI: check every 2 seconds if kids need help
+            babysitterAITimer += delta * speedMultiplier;
+            if (babysitterAITimer >= BABYSITTER_AI_INTERVAL) {
+                babysitterAITimer = 0;
+                makeHiresTakeCareOfKids();
             }
         }
 
@@ -572,6 +695,13 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
             player.kidsBalance += player.kidsSalary;
             player.balance += player.salary;
+
+            // Apply CREATIVE_ACCOUNTANT trait: steal $1k from kids budget to personal savings
+            if (player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.CREATIVE_ACCOUNTANT) {
+                float stolen = Math.min(1000f, player.kidsBalance); // Can't steal more than available
+                player.kidsBalance -= stolen;
+                player.balance += stolen;
+            }
         }
     }
 
@@ -588,10 +718,14 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         }
         for (Kid kid : kids) {
             kid.passDay();
+
+            // Apply SOCIAL_BUTTERFLY trait: +2 social per day
+            if (!kid.dead && player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.SOCIAL_BUTTERFLY) {
+                kid.social = Math.min(100, kid.social + 2);
+            }
+
             checkOnlyChildDead(kid);
         }
-
-        makeHiresTakeCareOfKids();
 
         if (areAllKidsDead()) {
             dialogs.showEveryKidDiedDialog(stage,
@@ -600,24 +734,87 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     }
 
     private void makeHiresTakeCareOfKids() {
+        // Hired babysitters work autonomously via their actors
+        // They decide which kid needs care most and walk to them to perform actions
+        // Called every 2 seconds to continuously assess and help kids in need
         for (Babysitter hire : hires) {
-            while (hire.stamina >= 0) {
-                for (Kid kid : kids) {
-                    if (kid.dead) continue;
-                    if (kid.energy < 70) {
-                        hire.stamina -= 1;
-                        kid.energy = 100;
-                    }
-                    if (kid.hunger > 40) {
-                        hire.stamina -= 1;
-                        kid.hunger -= 20;
-                    }
-                    if (kid.higiene < 50) {
-                        hire.stamina -= 1;
-                        kid.higiene = 100;
-                    }
+            if (hire.actor == null) continue;
+
+            // Skip if currently moving OR if already performing an action
+            if (hire.actor.isMoving()) {
+                System.out.println("[AI] " + hire.name + " is moving, skip");
+                continue;
+            }
+            if (hire.actor.isPerformingAction()) {
+                System.out.println("[AI] " + hire.name + " is performing action, skip");
+                continue;
+            }
+
+            System.out.println("[AI] " + hire.name + " checking kids");
+
+            // Find kid that needs care most urgently (who isn't already being helped)
+            Kid targetKid = null;
+            int maxUrgency = 0;
+
+            for (Kid kid : kids) {
+                if (kid.dead || kid.isBeingHelped()) continue; // Skip if dead or already being helped
+
+                int urgency = 0;
+                if (kid.hunger < 30) urgency += 3; // hunger is critical
+                if (kid.energy < 30) urgency += 2;
+                if (kid.higiene < 30) urgency += 2;
+
+                if (urgency > maxUrgency) {
+                    maxUrgency = urgency;
+                    targetKid = kid;
                 }
-                hire.stamina = -1;
+            }
+
+            // Send babysitter to help the kid
+            if (targetKid != null) {
+                System.out.println("[AI] " + hire.name + " targeting " + targetKid.name + " (urgency: " + maxUrgency + ")");
+                Kid kid = targetKid;
+                float kidCenterX = kid.getX() + kid.getWidth() / 2;
+                float kidCenterY = kid.getY() + kid.getHeight() / 2;
+
+                hire.actor.moveToAndDo(kidCenterX, kidCenterY, () -> {
+                    // Check again - kid might have been helped by someone else while we were walking
+                    if (kid.isBeingHelped()) {
+                        System.out.println("[AI] " + hire.name + " arrived but " + kid.name + " already being helped");
+                        return;
+                    }
+
+                    // Arrived - perform auto-care with visual indicator
+                    if (kid.hunger < 30) {
+                        hire.actor.setPerformingAction(true); // Mark as busy
+                        Texture icon = actionIcons.get("Feed");
+                        kid.showActionIndicator(icon, stage, KidsActions.getModifiedFeedTime(), () -> {
+                            kid.hunger = Math.min(100, kid.hunger + 30);
+                            System.out.println("[AUTO-CARE] " + hire.name + " fed " + kid.name);
+                            hire.actor.setPerformingAction(false); // Action complete
+                        });
+                    } else if (kid.energy < 30) {
+                        hire.actor.setPerformingAction(true); // Mark as busy
+                        Texture icon = actionIcons.get("Sleep");
+                        kid.showActionIndicator(icon, stage, KidsActions.getModifiedSleepTime(), () -> {
+                            kid.energy = 100;
+                            System.out.println("[AUTO-CARE] " + hire.name + " put " + kid.name + " to sleep");
+                            hire.actor.setPerformingAction(false); // Action complete
+                        });
+                    } else if (kid.higiene < 30) {
+                        hire.actor.setPerformingAction(true); // Mark as busy
+                        Texture icon = actionIcons.get("Bathe");
+                        kid.showActionIndicator(icon, stage, KidsActions.batheTime, () -> {
+                            kid.higiene = 100;
+                            System.out.println("[AUTO-CARE] " + hire.name + " bathed " + kid.name);
+                            hire.actor.setPerformingAction(false); // Action complete
+                        });
+                    } else {
+                        System.out.println("[AI] " + hire.name + " arrived but " + kid.name + " no longer needs help");
+                    }
+                });
+            } else {
+                System.out.println("[AI] " + hire.name + " found no kids needing help (all being helped or healthy)");
             }
         }
     }

@@ -1,13 +1,13 @@
 package com.mygdx.kidsmanager;
 
 import com.badlogic.gdx.Game;
-import com.mygdx.kidsmanager.Screen.PlayScreen;
+import com.mygdx.kidsmanager.Screen.MainMenuScreen;
 
 
 public class KidsManagerGame extends Game {
     @Override
     public void create() {
-        // Set the initial screen to your MainMenuScreen (previously KidsManager)
-        this.setScreen(new PlayScreen());
+        // Set the initial screen to MainMenuScreen
+        this.setScreen(new MainMenuScreen(this));
     }
 }

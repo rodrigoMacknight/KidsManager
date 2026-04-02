@@ -36,16 +36,29 @@ This is the most original mechanic and the main differentiator from a standard c
 Hiring a cheap babysitter vs. a reliable one. Spending on kid enrichment vs. saving for emergencies. 
 Money should create meaningful tradeoffs, not just be a score.
 
-## Current State
+## Current State (April 2, 2026)
 
-The nursery room is fully playable:
-- Kids spawn and display need icons when stats drop
-- Babysitter walks across the room and performs timed actions (circular countdown indicator)
+### ✅ Recently Implemented
+- **Player trait system** — 12 traits modify player abilities (speed, costs, action times, etc.)
+- **Babysitter hiring** — "Hire" button opens dialog, 9 babysitters available with stats
+- **Autonomous hired babysitters** — Hired babysitters spawn as AI agents that:
+  - Walk around nursery autonomously when idle
+  - Check kids every 2 seconds for urgent needs
+  - Automatically perform care actions (feed, bathe, sleep)
+  - Show action indicators above kids
+  - Multiple babysitters coordinate (no duplicate actions on same kid)
+  - Work continuously (no stamina limits for now)
+- **Hunger system fix** — Flipped to match other stats (100=full → 0=starving)
+
+### Core Gameplay Loop
+- Kids spawn randomly every 2-3 minutes (max 10)
+- Player-controlled main babysitter (click floor to move)
 - Left-click kid → action popup / Right-click → stats popup
-- HUD shows date, balance, and speed controls
+- Hired babysitters work autonomously in background
+- HUD shows date, balance, speed controls, and Hire button
 - Game over when all kids die; restart works correctly
 
-See [`docs/nursery-rework.md`](docs/nursery-rework.md) for full technical history and roadmap.
+See [`docs/nursery-rework.md`](docs/nursery-rework.md) for full technical history and [`memory/project_april2_traits_and_hiring.md`](.claude/projects/C--dev-KidsManager/memory/project_april2_traits_and_hiring.md) for today's implementation details.
 
 ## Design Feedback
 
@@ -263,11 +276,14 @@ To make the full win condition work, implement these systems in order:
 ### Quick Wins (Immediate Impact)
 - ✓ Baby spawn stops at 10 kids
 - ✓ Win condition check ($750k triggers victory)
-- ✓ Babysitter trait selection at game start (12 traits, choose 1 of 4 random)
-- **TODO:** Implement trait effects (currently traits are selected but not applied)
-- Add "Age 28 Game Over" check
-- Add visual feedback for monthly salary (floating text "+$1k + $500 per baby")
-- Add "Days until next payment" counter in HUD
+- ✓ Babysitter trait effects (10/12 traits fully working)
+- ✓ Babysitter hiring system with autonomous AI
+- ✓ Hunger system fixed (100 → 0 direction)
+- **TODO:** Trait selection UI at game start (currently hardcoded in PlayScreen)
+- **TODO:** LICENSED_THERAPIST + HELICOPTER_PARENT traits (need UI changes)
+- **TODO:** Add "Age 28 Game Over" check
+- **TODO:** Add visual feedback for monthly salary (floating text "+$1k + $500 per baby")
+- **TODO:** Add "Days until next payment" counter in HUD
 
 ---
 
@@ -287,10 +303,20 @@ To make the full win condition work, implement these systems in order:
 - Desktop (LWJGL3) and Android targets
 - No persistence yet — state resets on close
 
-ideias
-## mexer na base. 
-## escolher bilionario com atriobutos diferentes. 
+---
 
+## Ideas & Priorities
 
-prioridades
-contratar babar
+### Ideas
+- Mexer na base (rework foundation/structure)
+- Escolher bilionario com atributos diferentes (choose billionaire with different attributes)
+
+### Completed
+- ✅ Contratar babá (hired babysitters with AI) — April 2, 2026
+
+### Next Priorities
+1. **Trait selection UI** — Let player choose trait at game start (currently hardcoded)
+2. **Event system** — Billionaire dad events (oil spill, scandals, etc.)
+3. **Balance babysitter efficiency** — Most have efficiency=80, one has 2 (unbalanced)
+4. **Age 28 game over** — End run when player reaches age limit
+5. **Kid wandering** — Make kids walk around nursery (not just static)

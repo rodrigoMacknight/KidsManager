@@ -24,7 +24,8 @@ public class BabysitterActor extends Actor {
     private boolean moving = false;
     private float currentSpeed = 0f;
 
-    private static final float MAX_SPEED = 300f;
+    private static final float BASE_SPEED = 300f;
+    private float speedMultiplier = 1.0f; // Can be modified by traits
     private static final float ACCELERATION = 600f;
     private static final float DECELERATION = 800f;
     private static final float SLOW_DOWN_RADIUS = 100f;
@@ -33,6 +34,14 @@ public class BabysitterActor extends Actor {
 
     private List<Kid> obstacles;
     private Runnable onArrival;
+
+    // Idle behavior
+    private boolean isAutonomous = false; // True for hired babysitters
+    private boolean isPerformingAction = false; // True while action indicator is active
+    private float idleTimer = 0f;
+    private static final float MIN_IDLE_INTERVAL = 2f;
+    private static final float MAX_IDLE_INTERVAL = 3f;
+    private float nextIdleTime = 2f;
 
     public BabysitterActor(float x, float y) {
         setPosition(x, y);
@@ -61,6 +70,31 @@ public class BabysitterActor extends Actor {
 
     public void setObstacles(List<Kid> kids) {
         this.obstacles = kids;
+    }
+
+    public void setSpeedMultiplier(float multiplier) {
+        this.speedMultiplier = multiplier;
+    }
+
+    /** Enable autonomous idle wandering for hired babysitters */
+    public void setAutonomous(boolean autonomous) {
+        this.isAutonomous = autonomous;
+        if (autonomous) {
+            java.util.Random random = new java.util.Random();
+            this.nextIdleTime = MIN_IDLE_INTERVAL + random.nextFloat() * (MAX_IDLE_INTERVAL - MIN_IDLE_INTERVAL);
+        }
+    }
+
+    /** Mark babysitter as performing an action (prevents idle wandering) */
+    public void setPerformingAction(boolean performing) {
+        this.isPerformingAction = performing;
+        if (performing) {
+            idleTimer = 0; // Reset idle timer when starting action
+        }
+    }
+
+    public boolean isPerformingAction() {
+        return isPerformingAction;
     }
 
     private boolean avoidObstacles = true;
@@ -103,9 +137,29 @@ public class BabysitterActor extends Actor {
     @Override
     public void act(float delta) {
         super.act(delta);
+
+        float scaledDelta = delta * com.mygdx.kidsmanager.Screen.PlayScreen.speedMultiplier;
+
         if (!moving) {
             currentFrame = getDirectionFrames()[0];
             currentSpeed = 0f;
+
+            // Idle wandering for autonomous babysitters (but not while performing actions)
+            if (isAutonomous && !isPerformingAction) {
+                idleTimer += scaledDelta;
+                if (idleTimer >= nextIdleTime) {
+                    idleTimer = 0f;
+                    java.util.Random random = new java.util.Random();
+                    nextIdleTime = MIN_IDLE_INTERVAL + random.nextFloat() * (MAX_IDLE_INTERVAL - MIN_IDLE_INTERVAL);
+
+                    // Pick random destination within nursery bounds
+                    // Matches PlayScreen: FLOOR_MIN_X=50, FLOOR_MAX_X=1180, FLOOR_MIN_Y=100, FLOOR_MAX_Y=576
+                    float randomX = 50 + random.nextFloat() * 1130;
+                    float randomY = 100 + random.nextFloat() * 476;
+                    moveTo(randomX, randomY);
+                }
+            }
+
             return;
         }
 
@@ -131,20 +185,19 @@ public class BabysitterActor extends Actor {
 
         updateDirection(dx, dy);
 
-        float scaledDelta = delta * com.mygdx.kidsmanager.Screen.PlayScreen.speedMultiplier;
-
         // Walk animation: alternate between walk1 and walk2
         animTimer += scaledDelta;
         int walkFrame = ((int) (animTimer / FRAME_DURATION)) % 2;
         currentFrame = getDirectionFrames()[walkFrame + 1];
 
         // Speed: ramp up, cruise, brake near target
+        float maxSpeed = BASE_SPEED * speedMultiplier;
         float desiredSpeed;
         if (dist < SLOW_DOWN_RADIUS) {
-            desiredSpeed = MAX_SPEED * (dist / SLOW_DOWN_RADIUS);
+            desiredSpeed = maxSpeed * (dist / SLOW_DOWN_RADIUS);
             desiredSpeed = Math.max(desiredSpeed, 20f);
         } else {
-            desiredSpeed = MAX_SPEED;
+            desiredSpeed = maxSpeed;
         }
 
         if (currentSpeed < desiredSpeed) {
@@ -217,7 +270,8 @@ public class BabysitterActor extends Actor {
         float dx = worldX - cx;
         float dy = worldY - cy;
         float distance = (float) Math.sqrt(dx * dx + dy * dy);
+        float maxSpeed = BASE_SPEED * speedMultiplier;
         // 0.75 factor accounts for acceleration ramp-up and deceleration near target
-        return distance / (MAX_SPEED * 0.75f);
+        return distance / (maxSpeed * 0.75f);
     }
 }
