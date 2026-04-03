@@ -58,7 +58,7 @@ Money should create meaningful tradeoffs, not just be a score.
 - HUD shows date, balance, speed controls, and Hire button
 - Game over when all kids die; restart works correctly
 
-See [`docs/nursery-rework.md`](docs/nursery-rework.md) for full technical history and [`memory/project_april2_traits_and_hiring.md`](.claude/projects/C--dev-KidsManager/memory/project_april2_traits_and_hiring.md) for today's implementation details.
+See [`docs/nursery-rework.md`](docs/old/nursery-rework.md) for full technical history and [`memory/project_april2_traits_and_hiring.md`](.claude/projects/C--dev-KidsManager/memory/project_april2_traits_and_hiring.md) for today's implementation details.
 
 ## Design Feedback
 

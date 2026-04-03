@@ -6,7 +6,6 @@ import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.mygdx.kidsmanager.service.KidNameGenerator;
-
 import java.util.Random;
 
 public class Kid extends Actor {
@@ -19,6 +18,11 @@ public class Kid extends Actor {
     public int hunger = 100;
     public int higiene = 100;
     public int energy = 100;
+
+    // Fractional decay accumulators
+    private float hungerDecay  = 0f;
+    private float higieneDecay = 0f;
+    private float energyDecay  = 0f;
     public int happiness = 100;
     public int submission = 80;
 
@@ -33,6 +37,7 @@ public class Kid extends Actor {
     public Texture kidTexture;
     public Texture[] kidsTextures = new Texture[4];
     public boolean dead = false;
+    public Babysitter claimedBy = null; // babysitter walking toward this kid
 
     public Texture selectorTexture = new Texture(Gdx.files.internal("selector.png"));
     public boolean selected;
@@ -217,9 +222,21 @@ public class Kid extends Actor {
     }
 
     private void subtractDailyStats() {
-        if (this.hunger > 0) this.hunger -= 1;
-        if (this.higiene > 0) this.higiene -= 1;
-        if (this.energy > 0) this.energy -= 1;
+        hungerDecay  += 1.8f;
+        higieneDecay += 0.75f;
+        energyDecay  += 0.5f;
+
+        int hungerLost  = (int) hungerDecay;
+        int hygieneLost = (int) higieneDecay;
+        int energyLost  = (int) energyDecay;
+
+        hungerDecay  -= hungerLost;
+        higieneDecay -= hygieneLost;
+        energyDecay  -= energyLost;
+
+        this.hunger  = Math.max(0, this.hunger  - hungerLost);
+        this.higiene = Math.max(0, this.higiene - hygieneLost);
+        this.energy  = Math.max(0, this.energy  - energyLost);
         if (this.social > 0) this.social -= 1;
     }
 

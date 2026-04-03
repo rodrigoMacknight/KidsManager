@@ -50,7 +50,7 @@ All source code lives in `core/src/com/mygdx/kidsmanager/`. Platform launchers a
 
 **UI layout:** Full-screen nursery room. Kids are free-roaming `Actor`s on the Stage. Babysitter walks across the room to perform actions. Minimal HUD bar at bottom-left (date, money, speed). Left-click kid = action popup, right-click = stats popup. Top 20% of screen is a no-walk/no-spawn zone.
 
-> **Active rework in progress** — see [`docs/nursery-rework.md`](docs/nursery-rework.md) for full history, current state, and next steps.
+> **Active rework in progress** — see [`docs/nursery-rework.md`](docs/old/nursery-rework.md) for full history, current state, and next steps.
 
 ## Key Patterns
 

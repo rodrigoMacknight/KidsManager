@@ -1,4 +1,4 @@
-# Main Menu Assets Needed
+ Main Menu Assets Needed
 
 The main menu is now implemented with cute design! It has **fallback programmatic buttons** that work right now, but for the full design shown in `main-screen-to-be.png`, you need to add these assets:
 

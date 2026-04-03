@@ -17,19 +17,22 @@ public class KidsActions {
     public static int medicCost = 2000;
     public static int psychatristCost = 2000;
 
+    // Global multiplier applied to all action durations — increase to make actions slower
+    public static float actionTimeMultiplier = 1.2f;
+
     // How long each action takes once the babysitter is next to the kid (real seconds)
-    public static float feedTime        = 2f;
-    public static float batheTime       = 3f;
-    public static float sleepTime       = 4f;
-    public static float spankTime       = 1f;
-    public static float playTime        = 3f;
-    public static float socializeTime   = 3f;
-    public static float exerciseTime    = 4f;
-    public static float studyTime       = 4f;
-    public static float musicTime       = 3f;
-    public static float videogameTime   = 2f;
-    public static float doctorTime      = 5f;
-    public static float psychiatristTime= 5f;
+    public static float feedTime         = 2f  * actionTimeMultiplier;
+    public static float batheTime        = 3f  * actionTimeMultiplier;
+    public static float sleepTime        = 4f  * actionTimeMultiplier;
+    public static float spankTime        = 1f  * actionTimeMultiplier;
+    public static float playTime         = 3f  * actionTimeMultiplier;
+    public static float socializeTime    = 3f  * actionTimeMultiplier;
+    public static float exerciseTime     = 4f  * actionTimeMultiplier;
+    public static float studyTime        = 4f  * actionTimeMultiplier;
+    public static float musicTime        = 3f  * actionTimeMultiplier;
+    public static float videogameTime    = 2f  * actionTimeMultiplier;
+    public static float doctorTime       = 5f  * actionTimeMultiplier;
+    public static float psychiatristTime = 5f  * actionTimeMultiplier;
 
     /**
      * Checks if the babysitter can perform a paid action on the kid.
@@ -178,7 +181,7 @@ public class KidsActions {
      */
     public static float getModifiedFeedTime() {
         if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.PROFESSIONAL_CHEF) {
-            return 0f;
+            return 0.5f;
         }
         return feedTime;
     }

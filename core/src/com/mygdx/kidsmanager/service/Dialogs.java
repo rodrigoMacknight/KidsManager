@@ -164,11 +164,14 @@ public class Dialogs {
     public void showTraitSelectionDialog(Stage stage, TraitSelectionCallback callback) {
         notifyDialogShown();
 
-        // Pick 4 random traits
-        List<BabysitterTrait> allTraits = new ArrayList<>();
-        Collections.addAll(allTraits, BabysitterTrait.values());
-        Collections.shuffle(allTraits);
-        List<BabysitterTrait> options = allTraits.subList(0, 4);
+        // Pick 4 traits: Professional Chef is always available, rest are random
+        List<BabysitterTrait> pool = new ArrayList<>();
+        Collections.addAll(pool, BabysitterTrait.values());
+        pool.remove(BabysitterTrait.PROFESSIONAL_CHEF);
+        Collections.shuffle(pool);
+        List<BabysitterTrait> options = new ArrayList<>();
+        options.add(BabysitterTrait.PROFESSIONAL_CHEF);
+        options.addAll(pool.subList(0, 3));
 
         Color borderColor = new Color(61/255f, 166/255f, 255/255f, 1f);
         Color bgColor = new Color(90/255f, 124/255f, 255/255f, 1f);
