@@ -757,12 +757,22 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             int maxUrgency = 0;
 
             for (Kid kid : kids) {
-                if (kid.dead || kid.isBeingHelped()) continue; // Skip if dead or already being helped
+                if (kid.dead) {
+                    System.out.println("[AI]   " + kid.name + " is dead, skip");
+                    continue;
+                }
+                if (kid.isBeingHelped()) {
+                    System.out.println("[AI]   " + kid.name + " is being helped (has indicator: " + kid.isBeingHelped() + "), skip");
+                    continue;
+                }
 
+                // More proactive thresholds - help before it becomes critical
                 int urgency = 0;
-                if (kid.hunger < 30) urgency += 3; // hunger is critical
-                if (kid.energy < 30) urgency += 2;
-                if (kid.higiene < 30) urgency += 2;
+                if (kid.hunger < 60) urgency += 3; // help when moderately hungry
+                if (kid.energy < 50) urgency += 2;
+                if (kid.higiene < 50) urgency += 2;
+
+                System.out.println("[AI]   " + kid.name + " - H:" + kid.hunger + " E:" + kid.energy + " Hy:" + kid.higiene + " urgency:" + urgency);
 
                 if (urgency > maxUrgency) {
                     maxUrgency = urgency;
@@ -784,16 +794,16 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                         return;
                     }
 
-                    // Arrived - perform auto-care with visual indicator
-                    if (kid.hunger < 30) {
+                    // Arrived - perform auto-care with visual indicator (match urgency thresholds)
+                    if (kid.hunger < 60) {
                         hire.actor.setPerformingAction(true); // Mark as busy
                         Texture icon = actionIcons.get("Feed");
                         kid.showActionIndicator(icon, stage, KidsActions.getModifiedFeedTime(), () -> {
-                            kid.hunger = Math.min(100, kid.hunger + 30);
+                            kid.hunger = Math.min(100, kid.hunger + 40); // Larger boost to keep them fed longer
                             System.out.println("[AUTO-CARE] " + hire.name + " fed " + kid.name);
                             hire.actor.setPerformingAction(false); // Action complete
                         });
-                    } else if (kid.energy < 30) {
+                    } else if (kid.energy < 50) {
                         hire.actor.setPerformingAction(true); // Mark as busy
                         Texture icon = actionIcons.get("Sleep");
                         kid.showActionIndicator(icon, stage, KidsActions.getModifiedSleepTime(), () -> {
@@ -801,7 +811,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                             System.out.println("[AUTO-CARE] " + hire.name + " put " + kid.name + " to sleep");
                             hire.actor.setPerformingAction(false); // Action complete
                         });
-                    } else if (kid.higiene < 30) {
+                    } else if (kid.higiene < 50) {
                         hire.actor.setPerformingAction(true); // Mark as busy
                         Texture icon = actionIcons.get("Bathe");
                         kid.showActionIndicator(icon, stage, KidsActions.batheTime, () -> {

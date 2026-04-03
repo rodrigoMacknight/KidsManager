@@ -2,10 +2,9 @@ package com.mygdx.kidsmanager.view;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 
 public class Fonts {
@@ -17,34 +16,36 @@ public class Fonts {
     public BitmapFont font7;
 
     public Fonts() {
-        font12 = loadWhiteFont("pressStart12.fnt", "pressStart12.png");
+        // Generate smooth TrueType fonts from Roboto (no pixelation, no shadow artifacts!)
+        FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/Roboto-Regular.ttf"));
+
+        // font12 - main UI text
+        FreeTypeFontGenerator.FreeTypeFontParameter params12 = new FreeTypeFontGenerator.FreeTypeFontParameter();
+        params12.size = 18;
+        params12.color = Color.WHITE;
+        params12.minFilter = Texture.TextureFilter.Linear;
+        params12.magFilter = Texture.TextureFilter.Linear;
+        font12 = generator.generateFont(params12);
         font12LabelStyle = new Label.LabelStyle(font12, Color.WHITE);
 
-        font10 = loadWhiteFont("pressStart10.fnt", "pressStart10.png");
+        // font10 - smaller text
+        FreeTypeFontGenerator.FreeTypeFontParameter params10 = new FreeTypeFontGenerator.FreeTypeFontParameter();
+        params10.size = 15;
+        params10.color = Color.WHITE;
+        params10.minFilter = Texture.TextureFilter.Linear;
+        params10.magFilter = Texture.TextureFilter.Linear;
+        font10 = generator.generateFont(params10);
         font10LabelStyle = new Label.LabelStyle(font10, Color.WHITE);
 
-        font7 = loadWhiteFont("pressStart7.fnt", "pressStart7.png");
+        // font7 - tiny text
+        FreeTypeFontGenerator.FreeTypeFontParameter params7 = new FreeTypeFontGenerator.FreeTypeFontParameter();
+        params7.size = 12;
+        params7.color = Color.WHITE;
+        params7.minFilter = Texture.TextureFilter.Linear;
+        params7.magFilter = Texture.TextureFilter.Linear;
+        font7 = generator.generateFont(params7);
         font7LabelStyle = new Label.LabelStyle(font7, Color.WHITE);
-    }
 
-    /**
-     * Loads a BitmapFont and replaces all glyph pixels with white (preserving alpha).
-     * This allows the font to be tinted to any color via setColor() or LabelStyle.
-     */
-    private static BitmapFont loadWhiteFont(String fntFile, String pngFile) {
-        Pixmap src = new Pixmap(Gdx.files.internal(pngFile));
-        Pixmap white = new Pixmap(src.getWidth(), src.getHeight(), Pixmap.Format.RGBA8888);
-        white.setBlending(Pixmap.Blending.None);
-        for (int x = 0; x < src.getWidth(); x++) {
-            for (int y = 0; y < src.getHeight(); y++) {
-                int p = src.getPixel(x, y);
-                int a = p & 0xFF;
-                white.drawPixel(x, y, a > 10 ? (0xFFFFFF00 | a) : 0);
-            }
-        }
-        Texture tex = new Texture(white);
-        white.dispose();
-        src.dispose();
-        return new BitmapFont(Gdx.files.internal(fntFile), new TextureRegion(tex), false);
+        generator.dispose();
     }
 }

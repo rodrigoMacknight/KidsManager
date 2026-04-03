@@ -108,9 +108,35 @@ BabysitterActor.act():
 - **Constant movement:** Idle timer working correctly? Check `isAutonomous` flag
 - **No actions happening:** Check console for "[AI] found no kids needing help"
 
+## End of Day Updates (Late April 2)
+
+### ✅ Main Menu System
+- Fullscreen mode enabled (native resolution)
+- FitViewport for proper scaling on all screen sizes
+- Cute menu with background, logo, 5 buttons
+- Uses menu assets: `menu_background_transparent.png`, `menu_logo.png`
+- Buttons: Start Game, Continue (disabled), Options (disabled), Stats (disabled), Exit
+- Background color: #eedacb (warm beige)
+
+### ✅ Font System Overhaul
+- **FreeType integration** — Added to core + desktop modules
+- **Roboto TrueType font** — Smooth, professional, anti-aliased
+- **All fonts replaced:**
+  - font12 → 18px Roboto (main UI)
+  - font10 → 15px Roboto (smaller text)
+  - font7 → 12px Roboto (tiny text)
+  - menuFont → 24px Roboto (menu buttons)
+- **No more:** Pixelated PressStart, shadow artifacts, blur edges
+- **Result:** Clean, readable text everywhere
+
+### ✅ Babysitter AI Fixed
+- Added `isPerformingAction` flag to prevent idle wandering during actions
+- Babysitters now properly complete actions before moving
+- Debug logging shows AI decision-making
+
 ## Next Steps Ideas
 
-1. **Trait selection screen** — Pick trait at game start
+1. **Trait selection screen** — Pick trait at game start (before PlayScreen)
 2. **Balance babysitter stats** — Fix efficiency values
 3. **Fire babysitters** — UI to dismiss hired staff
 4. **Upfront hire cost** — Charge $X to hire (not just monthly)

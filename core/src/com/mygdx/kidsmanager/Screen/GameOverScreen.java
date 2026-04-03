@@ -4,26 +4,36 @@ import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.GL20;
+import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton.TextButtonStyle;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
+import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.Viewport;
 
 public class GameOverScreen extends ScreenAdapter {
+    private static final float WORLD_WIDTH = 1280f;
+    private static final float WORLD_HEIGHT = 720f;
+
     private SpriteBatch batch;
     private BitmapFont font;
     private Stage stage;
     private TextButton playAgainButton;
+    private Viewport viewport;
+    private OrthographicCamera camera;
 
     public GameOverScreen() {
         batch = new SpriteBatch();
         font = new BitmapFont();
-        stage = new Stage();
+
+        camera = new OrthographicCamera();
+        viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
+        stage = new Stage(viewport, batch);
         Gdx.input.setInputProcessor(stage);
 
         TextButtonStyle textButtonStyle = new TextButtonStyle();
@@ -31,7 +41,7 @@ public class GameOverScreen extends ScreenAdapter {
         textButtonStyle.fontColor = Color.WHITE;
 
         playAgainButton = new TextButton("Play Again", textButtonStyle);
-        playAgainButton.setPosition(Gdx.graphics.getWidth() / 2, Gdx.graphics.getHeight() / 2 - 50);
+        playAgainButton.setPosition(WORLD_WIDTH / 2 - 100, WORLD_HEIGHT / 2 - 50);
         playAgainButton.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -52,12 +62,21 @@ public class GameOverScreen extends ScreenAdapter {
     public void render(float delta) {
         Gdx.gl.glClearColor(0, 0, 0, 1);
         Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+
+        batch.setProjectionMatrix(camera.combined);
         batch.begin();
-        font.draw(batch, "Game Over", Gdx.graphics.getWidth() / 2, Gdx.graphics.getHeight() / 2);
+        font.draw(batch, "Game Over", WORLD_WIDTH / 2 - 50, WORLD_HEIGHT / 2);
         batch.end();
 
         stage.act();
         stage.draw();
+    }
+
+    @Override
+    public void resize(int width, int height) {
+        viewport.update(width, height, true);
+        camera.position.set(WORLD_WIDTH / 2, WORLD_HEIGHT / 2, 0);
+        camera.update();
     }
 
     @Override

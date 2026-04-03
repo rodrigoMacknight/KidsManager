@@ -58,10 +58,10 @@ public class KidsActions {
     public static String feed(Kid kid) {
         String error = canPerformAction(kid, foodCost);
         if (error != null) return error;
-        kid.hunger -= 20;
-        if (kid.hunger < 0) {
-            kid.hunger = 0;
-            kid.fitness -= 2;
+        kid.hunger += 20; // Add hunger toward 100 (full)
+        if (kid.hunger > 100) {
+            kid.hunger = 100;
+            kid.fitness -= 2; // Overfed
         }
         return null;
     }

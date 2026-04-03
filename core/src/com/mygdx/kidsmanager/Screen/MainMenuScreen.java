@@ -8,8 +8,10 @@ import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
+import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
+import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
@@ -18,9 +20,8 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-import com.badlogic.gdx.utils.viewport.StretchViewport;
+import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
-import com.mygdx.kidsmanager.view.Fonts;
 
 public class MainMenuScreen extends ScreenAdapter {
 	private static final float WORLD_WIDTH = 1280f;
@@ -33,19 +34,28 @@ public class MainMenuScreen extends ScreenAdapter {
 	private Viewport viewport;
 	private OrthographicCamera camera;
 	private Stage stage;
-	private Fonts fonts;
+	private BitmapFont menuFont;
 
 	public MainMenuScreen(Game game) {
 		this.game = game;
 		batch = new SpriteBatch();
-		fonts = new Fonts();
+
+		// Generate smooth TrueType font from Roboto
+		FreeTypeFontGenerator generator = new FreeTypeFontGenerator(Gdx.files.internal("fonts/Roboto-Regular.ttf"));
+		FreeTypeFontGenerator.FreeTypeFontParameter parameter = new FreeTypeFontGenerator.FreeTypeFontParameter();
+		parameter.size = 24;
+		parameter.color = Color.WHITE;
+		parameter.minFilter = Texture.TextureFilter.Linear;
+		parameter.magFilter = Texture.TextureFilter.Linear;
+		menuFont = generator.generateFont(parameter);
+		generator.dispose();
 
 		// Load menu assets
 		menuBackground = new Texture("menu_background_transparent.png");
 		menuLogo = new Texture("menu_logo.png");
 
 		camera = new OrthographicCamera();
-		viewport = new StretchViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
+		viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
 		viewport.apply();
 		camera.update();
 
@@ -67,12 +77,12 @@ public class MainMenuScreen extends ScreenAdapter {
 		bg.setPosition((WORLD_WIDTH - bg.getWidth()) / 2, (WORLD_HEIGHT - bg.getHeight()) / 2 - 20); // Slightly lower
 		stage.addActor(bg);
 
-		// Logo at top center - moved way up
+		// Logo at top center - moved down 50px total
 		Image logo = new Image(menuLogo);
 		float logoScale = 0.3f; // Smaller
 		logo.setSize(logo.getWidth() * logoScale, logo.getHeight() * logoScale);
 		float logoX = (WORLD_WIDTH - logo.getWidth()) / 2;
-		float logoY = WORLD_HEIGHT - logo.getHeight() / 2 - 20; // Positioned higher, partially above screen
+		float logoY = WORLD_HEIGHT - logo.getHeight() / 2 - 70; // Moved down another 20px (was -50, now -70)
 		logo.setPosition(logoX, logoY);
 		stage.addActor(logo);
 
@@ -95,19 +105,19 @@ public class MainMenuScreen extends ScreenAdapter {
 			}
 		});
 		addHoverEffect(startBtn);
-		buttonTable.add(startBtn).width(300).height(60).pad(10).row();
+		buttonTable.add(startBtn).width(240).height(50).pad(6).row();
 
 		// Continue button (disabled)
 		TextButton continueBtn = new TextButton("Continue", disabledStyle);
-		buttonTable.add(continueBtn).width(300).height(60).pad(10).row();
+		buttonTable.add(continueBtn).width(240).height(50).pad(6).row();
 
 		// Options button (disabled)
 		TextButton optionsBtn = new TextButton("Options", disabledStyle);
-		buttonTable.add(optionsBtn).width(300).height(60).pad(10).row();
+		buttonTable.add(optionsBtn).width(240).height(50).pad(6).row();
 
 		// Stats button (disabled)
 		TextButton statsBtn = new TextButton("Stats", disabledStyle);
-		buttonTable.add(statsBtn).width(300).height(60).pad(10).row();
+		buttonTable.add(statsBtn).width(240).height(50).pad(6).row();
 
 		// Exit button
 		TextButton exitBtn = new TextButton("Exit", buttonStyle);
@@ -119,14 +129,14 @@ public class MainMenuScreen extends ScreenAdapter {
 			}
 		});
 		addHoverEffect(exitBtn);
-		buttonTable.add(exitBtn).width(300).height(60).pad(10).row();
+		buttonTable.add(exitBtn).width(240).height(50).pad(6).row();
 
 		stage.addActor(buttonTable);
 	}
 
 	private TextButton.TextButtonStyle createButtonStyle() {
 		TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
-		style.font = fonts.font12;
+		style.font = menuFont;
 		style.fontColor = Color.WHITE;
 
 		// Blue rounded buttons
@@ -139,16 +149,16 @@ public class MainMenuScreen extends ScreenAdapter {
 
 	private TextButton.TextButtonStyle createDisabledStyle() {
 		TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
-		style.font = fonts.font12;
-		style.fontColor = Color.GRAY;
+		style.font = menuFont;
+		style.fontColor = new Color(0.6f, 0.6f, 0.6f, 1f);
 		style.up = new TextureRegionDrawable(new TextureRegion(makeRoundedButton(0.5f, 0.5f, 0.5f, 0.5f)));
 		return style;
 	}
 
 	private Texture makeRoundedButton(float r, float g, float b, float a) {
-		int width = 300;
-		int height = 60;
-		int radius = 15;
+		int width = 240;
+		int height = 50;
+		int radius = 12;
 
 		Pixmap pixmap = new Pixmap(width, height, Pixmap.Format.RGBA8888);
 		pixmap.setColor(r, g, b, a);
@@ -206,6 +216,7 @@ public class MainMenuScreen extends ScreenAdapter {
 		batch.dispose();
 		if (menuBackground != null) menuBackground.dispose();
 		if (menuLogo != null) menuLogo.dispose();
+		if (menuFont != null) menuFont.dispose();
 		stage.dispose();
 	}
 }

@@ -47,9 +47,16 @@ public class ActionIndicator extends Actor {
         if (completed) return;
         elapsed += delta * com.mygdx.kidsmanager.Screen.PlayScreen.speedMultiplier;
         if (elapsed >= duration) {
+            System.out.println("[INDICATOR-ACT] Action countdown finished for " + kid.name + " after " + elapsed + "s");
             completed = true;
+            if (onComplete != null) {
+                System.out.println("[INDICATOR-ACT] Running completion callback for " + kid.name);
+                onComplete.run();
+            }
+            // Clear the kid's reference to this indicator
+            kid.clearActionIndicator();
             remove();
-            if (onComplete != null) onComplete.run();
+            System.out.println("[INDICATOR-ACT] Removed indicator from stage for " + kid.name);
         }
     }
 

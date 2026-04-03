@@ -45,7 +45,7 @@ public class BabysitterActor extends Actor {
 
     public BabysitterActor(float x, float y) {
         setPosition(x, y);
-        setSize(108, 144);
+        setSize(97.2f, 129.6f); // 10% smaller (was 108x144)
         targetX = x;
         targetY = y;
 
@@ -144,21 +144,10 @@ public class BabysitterActor extends Actor {
             currentFrame = getDirectionFrames()[0];
             currentSpeed = 0f;
 
-            // Idle wandering for autonomous babysitters (but not while performing actions)
-            if (isAutonomous && !isPerformingAction) {
-                idleTimer += scaledDelta;
-                if (idleTimer >= nextIdleTime) {
-                    idleTimer = 0f;
-                    java.util.Random random = new java.util.Random();
-                    nextIdleTime = MIN_IDLE_INTERVAL + random.nextFloat() * (MAX_IDLE_INTERVAL - MIN_IDLE_INTERVAL);
-
-                    // Pick random destination within nursery bounds
-                    // Matches PlayScreen: FLOOR_MIN_X=50, FLOOR_MAX_X=1180, FLOOR_MIN_Y=100, FLOOR_MAX_Y=576
-                    float randomX = 50 + random.nextFloat() * 1130;
-                    float randomY = 100 + random.nextFloat() * 476;
-                    moveTo(randomX, randomY);
-                }
-            }
+            // Idle wandering disabled - babysitters stay still when not working
+            // if (isAutonomous && !isPerformingAction) {
+            //     // ... wandering code removed
+            // }
 
             return;
         }
