@@ -108,6 +108,7 @@ Thumbs.db
 ## Large audio files
 assets/Iran_jazz.mp3
 docs/sound/Iran_jazz.mp3
+assets/music/
 
 ## iOS
 /ios/xcode/*.xcodeproj/*

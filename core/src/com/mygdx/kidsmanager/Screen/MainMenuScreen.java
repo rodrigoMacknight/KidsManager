@@ -22,7 +22,6 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
-
 public class MainMenuScreen extends ScreenAdapter {
 	private static final float WORLD_WIDTH = 1280f;
 	private static final float WORLD_HEIGHT = 720f;
@@ -107,8 +106,19 @@ public class MainMenuScreen extends ScreenAdapter {
 		addHoverEffect(startBtn);
 		buttonTable.add(startBtn).width(240).height(50).pad(6).row();
 
-		// Continue button (disabled)
-		TextButton continueBtn = new TextButton("Continue", disabledStyle);
+		// Continue button (enabled only when a save exists)
+		boolean hasSave = Gdx.app.getPreferences("KidsManagerSave").getBoolean("save.exists", false);
+		TextButton continueBtn = new TextButton("Continue", hasSave ? buttonStyle : disabledStyle);
+		if (hasSave) {
+			continueBtn.addListener(new ClickListener() {
+				@Override
+				public void clicked(InputEvent event, float x, float y) {
+					PlayScreen.shouldLoad = true;
+					game.setScreen(new PlayScreen());
+				}
+			});
+			addHoverEffect(continueBtn);
+		}
 		buttonTable.add(continueBtn).width(240).height(50).pad(6).row();
 
 		// Options button (disabled)

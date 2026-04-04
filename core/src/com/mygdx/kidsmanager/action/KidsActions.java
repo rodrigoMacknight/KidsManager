@@ -20,6 +20,13 @@ public class KidsActions {
     // Global multiplier applied to all action durations — increase to make actions slower
     public static float actionTimeMultiplier = 1.2f;
 
+    // Upgrade bonuses (modified by shop purchases)
+    public static int   feedHungerBonus      = 0;  // extra hunger restored on feed
+    public static int   feedHealthBonus      = 0;  // extra health on feed
+    public static int   batheHappinessBonus  = 0;  // happiness bonus on bathe
+    public static int   sleepHealthBonus     = 0;  // extra health on sleep
+    public static int   spankSubmissionBonus = 0;  // extra submission on spank
+
     // How long each action takes once the babysitter is next to the kid (real seconds)
     public static float feedTime         = 2f  * actionTimeMultiplier;
     public static float batheTime        = 3f  * actionTimeMultiplier;
@@ -54,18 +61,16 @@ public class KidsActions {
         if (PlayScreen.player.kidsBalance - finalPrice < 0) return "Not enough money.";
 
         PlayScreen.player.kidsBalance -= finalPrice;
-        kid.submission -= 2;
+        kid.submission -= 4;
         return null;
     }
 
     public static String feed(Kid kid) {
         String error = canPerformAction(kid, foodCost);
         if (error != null) return error;
-        kid.hunger += 20; // Add hunger toward 100 (full)
-        if (kid.hunger > 100) {
-            kid.hunger = 100;
-            kid.fitness -= 2; // Overfed
-        }
+        kid.hunger = Math.min(100, kid.hunger + 20 + feedHungerBonus);
+        if (feedHealthBonus > 0)
+            kid.health = Math.min(100, kid.health + feedHealthBonus);
         return null;
     }
 
@@ -73,13 +78,18 @@ public class KidsActions {
         String error = canPerformAction(kid, bathCost);
         if (error != null) return error;
         kid.higiene = 100;
+        if (batheHappinessBonus > 0)
+            kid.happiness = Math.min(100, kid.happiness + batheHappinessBonus);
         return null;
     }
 
     public static String putToSleep(Kid kid) {
-        // Sleep has no cost/submission check
         if (kid == null || kid.dead) return "Invalid child.";
+        if (kid.submission < 30) return "The child is not submissive enough.";
         kid.energy = 100;
+        kid.submission = Math.max(0, kid.submission - 4);
+        if (sleepHealthBonus > 0)
+            kid.health = Math.min(100, kid.health + sleepHealthBonus);
         return null;
     }
 
@@ -88,9 +98,9 @@ public class KidsActions {
         if (kid == null || kid.dead) return "Invalid child.";
 
         // DRILL_SERGEANT trait: double submission boost
-        int submissionBoost = 20;
+        int submissionBoost = 20 + spankSubmissionBonus;
         if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.DRILL_SERGEANT) {
-            submissionBoost = 40;
+            submissionBoost *= 2;
         }
 
         kid.submission = Math.min(100, kid.submission + submissionBoost);

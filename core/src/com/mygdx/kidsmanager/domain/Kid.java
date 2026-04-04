@@ -24,7 +24,7 @@ public class Kid extends Actor {
     private float higieneDecay = 0f;
     private float energyDecay  = 0f;
     public int happiness = 100;
-    public int submission = 80;
+    public int submission = 50;
 
     //attributes
     public int social = 50;
@@ -34,6 +34,7 @@ public class Kid extends Actor {
     public int creativity = 50;
 
     public String textureName;
+    public int textureVariant; // 0-3, original random index, never changes
     public Texture kidTexture;
     public Texture[] kidsTextures = new Texture[4];
     public boolean dead = false;
@@ -113,17 +114,36 @@ public class Kid extends Actor {
     }
 
     private void getRandomBabyTextureArray() {
-        String baby = "baby";
-        String child = "child";
-        String teen = "teen";
-        String adult = "adult";
-        Random random = new Random();
-        int index = random.nextInt(4);
-        kidsTextures[0] = new Texture(Gdx.files.internal("kids/" + baby + (index + 1) + ".png"));
-        kidsTextures[1] = new Texture(Gdx.files.internal("kids/" + child + (index + 1) + ".png"));
-        kidsTextures[2] = new Texture(Gdx.files.internal("kids/" + teen + (index + 1) + ".png"));
-        kidsTextures[3] = new Texture(Gdx.files.internal("kids/" + adult + (index + 1) + ".png"));
+        int index = new Random().nextInt(4);
+        this.textureVariant = index;
+        loadTextureArray(index);
         this.textureName = "baby" + (index + 1) + ".png";
+    }
+
+    private void loadTextureArray(int index) {
+        kidsTextures[0] = new Texture(Gdx.files.internal("kids/baby"  + (index + 1) + ".png"));
+        kidsTextures[1] = new Texture(Gdx.files.internal("kids/child" + (index + 1) + ".png"));
+        kidsTextures[2] = new Texture(Gdx.files.internal("kids/teen"  + (index + 1) + ".png"));
+        kidsTextures[3] = new Texture(Gdx.files.internal("kids/adult" + (index + 1) + ".png"));
+    }
+
+    /** Restores textures after loading from save. stage = "baby"/"child"/"teen"/"adult". */
+    public void restoreTextures(int idx, String stage) {
+        this.textureVariant = idx;
+        loadTextureArray(idx);
+        switch (stage) {
+            case "child": this.kidTexture = kidsTextures[1]; this.textureName = "child" + (char)('0' + idx + 1); break;
+            case "teen":  this.kidTexture = kidsTextures[2]; this.textureName = "teen"  + (char)('0' + idx + 1); break;
+            case "adult": this.kidTexture = kidsTextures[3]; this.textureName = "adult" + (char)('0' + idx + 1); break;
+            default:      this.kidTexture = kidsTextures[0]; this.textureName = "baby" + (idx + 1) + ".png"; break;
+        }
+    }
+
+    /** Sets dead state directly (used when loading a save). */
+    public void forceDead() {
+        this.dead = true;
+        this.health = 0;
+        this.kidTexture = new Texture(Gdx.files.internal("deadKids/grave.png"));
     }
 
     @Override
