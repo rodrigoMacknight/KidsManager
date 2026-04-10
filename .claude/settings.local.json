@@ -8,7 +8,12 @@
       "Bash(cp \"C:/dev/KidsManager/docs/sound/giggle_7_secs.mp3\" \"C:/dev/KidsManager/assets/giggle_7_secs.mp3\")",
       "Bash(cp \"C:/dev/KidsManager/docs/sound/giggle_10_secs.mp3\" \"C:/dev/KidsManager/assets/giggle_10_secs.mp3\")",
       "Bash(cp \"C:/dev/KidsManager/docs/sound/giggle_17_secs.mp3\" \"C:/dev/KidsManager/assets/giggle_17_secs.mp3\")",
-      "Bash(cp \"C:/dev/KidsManager/docs/sound/insightful_giggle_10secs.mp3\" \"C:/dev/KidsManager/assets/insightful_giggle_10secs.mp3\")"
+      "Bash(cp \"C:/dev/KidsManager/docs/sound/insightful_giggle_10secs.mp3\" \"C:/dev/KidsManager/assets/insightful_giggle_10secs.mp3\")",
+      "Bash(java -version)",
+      "Bash(javac -version)",
+      "Bash(powershell.exe:*)",
+      "Bash(rm -rf dist/KidsManager)",
+      "Bash('C:/Program Files/Eclipse Adoptium/jdk-17.0.17.10-hotspot/bin/jpackage' --type app-image --name KidsManager --input desktop/build/libs --main-jar desktop-1.0.jar --main-class com.mygdx.kidsmanager.DesktopLauncher --dest dist)"
     ]
   }
 }

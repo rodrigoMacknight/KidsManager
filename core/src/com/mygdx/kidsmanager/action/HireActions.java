@@ -8,15 +8,15 @@ import com.mygdx.kidsmanager.domain.Babysitter;
 
 public class HireActions {
     HireMenu hireMenu;
-    Babysitter reggaeBoy = new Babysitter("Colley Marley", 20, 8, 2000, 2);
-    Babysitter emoGirl = new Babysitter("Anitta Chemical Romance", 20, 8, 2000, 80);
-    Babysitter babySitterMan = new Babysitter("Charles Paulman", 20, 8, 2000, 80);
-    Babysitter babySitterWoman = new Babysitter("Carlita Karen", 20, 8, 2000, 80);
-    Babysitter blondChick = new Babysitter("Lolita", 20, 8, 2000, 80);
-    Babysitter armyMan = new Babysitter("Captain Bronson", 20, 8, 2000, 80);
-    Babysitter coach = new Babysitter("Coach Carter", 20, 8, 2000, 80);
-    Babysitter grandma = new Babysitter("Grandma", 20, 8, 2000, 80);
-    Babysitter punk = new Babysitter("Chucruts", 20, 8, 2000, 80);
+    Babysitter reggaeBoy      = new Babysitter("Colley Marley",           20, 8, 2000, 2,  "hires/reggaeBoy.png");
+    Babysitter emoGirl        = new Babysitter("Anitta Chemical Romance", 20, 8, 2000, 80, "hires/emogirl.png");
+    Babysitter babySitterMan  = new Babysitter("Charles Paulman",         20, 8, 2000, 80, "hires/babysitterMatureMan.png");
+    Babysitter babySitterWoman= new Babysitter("Carlita Karen",           20, 8, 2000, 80, "hires/babySitterMatureWoman.png");
+    Babysitter blondChick     = new Babysitter("Lolita",                  20, 8, 2000, 80, "hires/blondy.png");
+    Babysitter armyMan        = new Babysitter("Captain Bronson",         20, 8, 2000, 80, "hires/armyMan.png");
+    Babysitter coach          = new Babysitter("Coach Carter",            20, 8, 2000, 80, "hires/coach.png");
+    Babysitter grandma        = new Babysitter("Grandma",                 20, 8, 2000, 80, "hires/veia.png");
+    Babysitter punk           = new Babysitter("Chucruts",                20, 8, 2000, 80, "hires/punkMan.png");
 
     public HireActions(HireMenu hireMenu) {
 

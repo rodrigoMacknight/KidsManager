@@ -2,13 +2,18 @@ package com.mygdx.kidsmanager.action;
 
 import com.mygdx.kidsmanager.Screen.PlayScreen;
 import com.mygdx.kidsmanager.domain.Kid;
+import com.mygdx.kidsmanager.domain.KidStatus;
+
+import java.util.Random;
 
 public class KidsActions {
+    private static final Random rng = new Random();
+
     public static int exercisePrice = 120;
     public static int studyPrice = 120;
     public static int guitarPrice = 120;
     public static int socializePrice = 80;
-    public static int playWithPrice = 80;
+    public static int playWithPrice = 0;
     public static int playVideoGamePrice = 80;
     public static int sleepPrice = 0;
     public static int spankPrice = 0;
@@ -26,6 +31,11 @@ public class KidsActions {
     public static int   batheHappinessBonus  = 0;  // happiness bonus on bathe
     public static int   sleepHealthBonus     = 0;  // extra health on sleep
     public static int   spankSubmissionBonus = 0;  // extra submission on spank
+    public static int   playHappinessBonus   = 0;  // extra happiness on play
+    public static int   playCreativityBonus  = 0;  // creativity gained on play (0 = none)
+    public static boolean videoGameUnlocked  = false; // requires Game Console from shop
+    public static int   videoGameHappinessBonus = 0;  // extra happiness on videogame
+    public static int   videoGameMentalBonus    = 0;  // extra mental health on videogame
 
     // How long each action takes once the babysitter is next to the kid (real seconds)
     public static float feedTime         = 2f  * actionTimeMultiplier;
@@ -52,6 +62,11 @@ public class KidsActions {
         if (kid.energy == 0) return "The child is too tired.";
         if (kid.submission < 30) return "The child is not submissive enough.";
 
+        // Mental health tantrum: very low mental health = random refusal even with submission
+        if (kid.mentalHealth < 20 && rng.nextInt(100) < 25) {
+            return kid.name + " is having a tantrum!";
+        }
+
         // Apply PENNY_PINCHER trait: 50% discount
         int finalPrice = price;
         if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.PENNY_PINCHER) {
@@ -61,7 +76,10 @@ public class KidsActions {
         if (PlayScreen.player.kidsBalance - finalPrice < 0) return "Not enough money.";
 
         PlayScreen.player.kidsBalance -= finalPrice;
-        kid.submission -= 4;
+
+        // Low mental health doubles submission loss per action
+        int submissionLoss = (kid.mentalHealth < 30) ? 8 : 4;
+        kid.submission = Math.max(0, kid.submission - submissionLoss);
         return null;
     }
 
@@ -114,19 +132,41 @@ public class KidsActions {
         if (error != null) return error;
 
         // FUN_AUNT trait: +50% happiness
-        int happinessBoost = 20;
+        int happinessBoost = 20 + playHappinessBonus;
         if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.FUN_AUNT) {
-            happinessBoost = 30; // 20 * 1.5 = 30
+            happinessBoost = (int)(happinessBoost * 1.5f);
         }
 
         kid.happiness = Math.min(100, kid.happiness + happinessBoost);
+        if (playCreativityBonus > 0)
+            kid.creativity = Math.min(100, kid.creativity + playCreativityBonus);
         return null;
     }
 
     public static String socialize(Kid kid) {
-        String error = canPerformAction(kid, socializePrice);
+        // Requires at least 2 alive kids
+        long aliveCount = PlayScreen.kids == null ? 0 :
+            PlayScreen.kids.stream().filter(k -> !k.dead).count();
+        if (aliveCount < 2) return "Need 2+ kids to socialize!";
+
+        // DIAGNOSED_AUTISM: socialize costs 2x
+        int cost = socializePrice;
+        if (kid.status == KidStatus.DIAGNOSED_AUTISM) {
+            cost *= 2;
+        }
+
+        String error = canPerformAction(kid, cost);
         if (error != null) return error;
-        kid.social = Math.min(100, kid.social + 40);
+
+        // Scale social boost: +40 base at 2 kids, +15 per extra kid
+        int socialBoost = (int)(40 + (aliveCount - 2) * 15);
+
+        // DIAGNOSED_AUTISM: socialize gives half the social bonus
+        if (kid.status == KidStatus.DIAGNOSED_AUTISM) {
+            socialBoost /= 2;
+        }
+
+        kid.social = Math.min(100, kid.social + socialBoost);
 
         // FUN_AUNT trait: also boosts happiness
         if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.FUN_AUNT) {
@@ -162,10 +202,12 @@ public class KidsActions {
     }
 
     public static String playVideogame(Kid kid) {
+        if (!videoGameUnlocked) return "No console! Buy one in the shop.";
         String error = canPerformAction(kid, playVideoGamePrice);
         if (error != null) return error;
-        kid.happiness = Math.min(100, kid.happiness + 5);
-        kid.mentalHealth = Math.min(100, kid.mentalHealth + 5);
+        kid.happiness = Math.min(100, kid.happiness + 15 + videoGameHappinessBonus);
+        kid.mentalHealth = Math.min(100, kid.mentalHealth + 10 + videoGameMentalBonus);
+        kid.videoGameUses++;  // tracked for autism diagnosis trigger
         return null;
     }
 

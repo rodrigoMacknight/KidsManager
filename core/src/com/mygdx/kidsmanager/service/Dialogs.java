@@ -386,6 +386,18 @@ public class Dialogs {
         list.add(new Upgrade("Disciplinary Manual", "Spank gives +10 extra submission", 1000,
             () -> KidsActions.spankSubmissionBonus += 10));
 
+        list.add(new Upgrade("Toy Box", "Play costs $40/use, gives +10 happiness & +5 creativity", 1200,
+            () -> { KidsActions.playWithPrice += 40; KidsActions.playHappinessBonus += 10; KidsActions.playCreativityBonus += 5; }));
+
+        list.add(new Upgrade("Premium Toys", "Play costs +$60/use, gives +10 extra happiness", 2000,
+            () -> { KidsActions.playWithPrice += 60; KidsActions.playHappinessBonus += 10; }));
+
+        list.add(new Upgrade("Game Console", "Unlocks video game action (+15 happiness, +10 mental health)", 900,
+            () -> KidsActions.videoGameUnlocked = true));
+
+        list.add(new Upgrade("New Game Bundle", "Video game gives +5 extra happiness & mental health", 1400,
+            () -> { KidsActions.videoGameHappinessBonus += 5; KidsActions.videoGameMentalBonus += 5; }));
+
         list.add(new Upgrade("Express Doctor", "Doctor action time -50%", 4000,
             () -> KidsActions.doctorTime *= 0.5f));
 
@@ -393,6 +405,90 @@ public class Dialogs {
             () -> KidsActions.psychatristCost /= 2));
 
         return list;
+    }
+
+    public void showBabysitterLeavingDialog(Stage stage, com.mygdx.kidsmanager.domain.Babysitter bs, Runnable onContinue) {
+        com.badlogic.gdx.graphics.Texture portrait = new com.badlogic.gdx.graphics.Texture(
+            com.badlogic.gdx.Gdx.files.internal(bs.portraitFile));
+
+        String message = "I'm done! You didn't pay me this month.\n" +
+            "Don't worry, I'll make sure everyone knows\nyou don't pay your staff.";
+
+        Color borderColor = new Color(61/255f, 166/255f, 255/255f, 1f);
+        Color bgColor     = new Color(90/255f, 124/255f, 255/255f, 1f);
+        Color titleBgColor = new Color(45/255f, 100/255f, 220/255f, 1f);
+
+        Table outer = new Table();
+        outer.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(borderColor.r, borderColor.g, borderColor.b, 1f))));
+        outer.pad(3);
+
+        Table inner = new Table();
+        inner.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(bgColor.r, bgColor.g, bgColor.b, 1f))));
+
+        // Title bar
+        Table titleBar = new Table();
+        titleBar.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(titleBgColor.r, titleBgColor.g, titleBgColor.b, 1f))));
+        titleBar.pad(8, 12, 8, 12);
+        titleBar.add(new Label(bs.name + " is leaving!", new Label.LabelStyle(fonts.font12, Color.WHITE))).expandX().center();
+        inner.add(titleBar).fillX().row();
+
+        Table sep = new Table();
+        sep.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.2f, 0.2f, 0.2f, 1f))));
+        inner.add(sep).fillX().height(2).row();
+
+        Table content = new Table();
+        content.pad(16, 20, 12, 20);
+
+        // Babysitter portrait
+        Table portraitFrame = new Table();
+        portraitFrame.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.15f, 0.15f, 0.15f, 1f))));
+        portraitFrame.pad(2);
+        Table portraitInner = new Table();
+        portraitInner.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.25f, 0.25f, 0.35f, 1f))));
+        portraitInner.pad(5);
+        com.badlogic.gdx.scenes.scene2d.ui.Image portraitImg = new com.badlogic.gdx.scenes.scene2d.ui.Image(portrait);
+        portraitImg.setSize(80, 80);
+        portraitInner.add(portraitImg).size(80, 80);
+        portraitFrame.add(portraitInner);
+        content.add(portraitFrame).padBottom(12).row();
+
+        Label msgLabel = new Label(message, new Label.LabelStyle(fonts.font12, Color.WHITE));
+        msgLabel.setWrap(true);
+        msgLabel.setAlignment(com.badlogic.gdx.utils.Align.center);
+        content.add(msgLabel).center().width(400).row();
+
+        inner.add(content).fillX().minWidth(460).row();
+
+        // Button
+        Table buttonArea = new Table();
+        buttonArea.pad(0, 20, 16, 20);
+        TextButton.TextButtonStyle btnStyle = new TextButton.TextButtonStyle();
+        btnStyle.font = fonts.font12;
+        btnStyle.fontColor = new Color(1f, 1f, 0f, 1f);
+        btnStyle.up   = new TextureRegionDrawable(new TextureRegion(makeColorTexture(45/255f, 100/255f, 220/255f, 1f)));
+        btnStyle.down = new TextureRegionDrawable(new TextureRegion(makeColorTexture(30/255f,  70/255f, 180/255f, 1f)));
+        TextButton btn = new TextButton("Understood", btnStyle);
+        btn.addListener(new ClickListener() {
+            @Override public void clicked(InputEvent event, float x, float y) {
+                outer.remove();
+                portrait.dispose();
+                notifyDialogHidden();
+                if (onContinue != null) onContinue.run();
+            }
+        });
+        buttonArea.add(btn).width(160).height(32);
+        inner.add(buttonArea).fillX().row();
+
+        outer.add(inner).fill();
+        outer.pack();
+        outer.setPosition(
+            (stage.getWidth()  - outer.getWidth())  / 2,
+            (stage.getHeight() - outer.getHeight()) / 2
+        );
+        stage.addActor(outer);
     }
 
     public void showShopDialog(Stage stage, List<Upgrade> upgrades) {
@@ -519,6 +615,61 @@ public class Dialogs {
         if (col % 2 != 0) grid.row();
 
         inner.add(grid).fill().minWidth(700).row();
+
+        // ── Services section ──
+        Table servicesSep = new Table();
+        servicesSep.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(0.2f, 0.2f, 0.2f, 1f))));
+        inner.add(servicesSep).fillX().height(2).row();
+
+        Label servicesTitle = new Label("Services", new Label.LabelStyle(fonts.font12, new Color(1f, 1f, 0.4f, 1f)));
+        inner.add(servicesTitle).left().padLeft(16).padTop(8).padBottom(6).row();
+
+        final int PERF_DOCTOR_COST = 500;
+        Table serviceRow = new Table();
+        serviceRow.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(rowBg.r, rowBg.g, rowBg.b, 1f))));
+        serviceRow.pad(8, 12, 8, 12);
+
+        Table serviceInfo = new Table();
+        serviceInfo.add(new Label("Performance Doctor Visit", nameStyle)).left().row();
+        Label serviceDesc = new Label("Reveals Intelligence, Fitness & Creativity of all kids", descStyle);
+        serviceDesc.setColor(0.85f, 0.85f, 0.85f, 1f);
+        serviceInfo.add(serviceDesc).left();
+        serviceRow.add(serviceInfo).expandX().left().padRight(8);
+
+        boolean canAffordService = PlayScreen.player.kidsBalance >= PERF_DOCTOR_COST;
+        Label serviceCostLbl = new Label("$" + PERF_DOCTOR_COST, plain);
+        serviceCostLbl.setColor(canAffordService ? new Color(0.3f, 1f, 0.3f, 1f) : new Color(0.6f, 0.6f, 0.6f, 1f));
+        serviceRow.add(serviceCostLbl).width(60).right().padRight(6);
+
+        TextButton.TextButtonStyle svcBtnStyle = new TextButton.TextButtonStyle();
+        svcBtnStyle.font = fonts.font12;
+        if (!canAffordService) {
+            svcBtnStyle.fontColor = new Color(0.5f, 0.5f, 0.5f, 1f);
+            svcBtnStyle.up = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.3f, 0.3f, 0.3f, 1f)));
+            TextButton svcBtn = new TextButton("Buy", svcBtnStyle);
+            svcBtn.setDisabled(true);
+            serviceRow.add(svcBtn).width(70).height(28);
+        } else {
+            svcBtnStyle.fontColor = new Color(1f, 1f, 0f, 1f);
+            svcBtnStyle.up   = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.2f, 0.6f, 0.2f, 1f)));
+            svcBtnStyle.down = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.1f, 0.4f, 0.1f, 1f)));
+            TextButton svcBtn = new TextButton("Buy", svcBtnStyle);
+            svcBtn.addListener(new ClickListener() {
+                @Override public void clicked(InputEvent event, float x, float y) {
+                    PlayScreen.player.kidsBalance -= PERF_DOCTOR_COST;
+                    PlayScreen.performanceAssessedKids.addAll(PlayScreen.kids);
+                    outer.remove();
+                    notifyDialogHidden();
+                    showPerformanceReport(stage, upgrades);
+                }
+            });
+            serviceRow.add(svcBtn).width(70).height(28);
+        }
+
+        inner.add(serviceRow).fillX().pad(0, 12, 12, 12).row();
+
         outer.add(inner).fill();
         outer.pack();
         outer.setPosition(
@@ -526,6 +677,113 @@ public class Dialogs {
             (stage.getHeight() - outer.getHeight()) / 2
         );
         stage.addActor(outer);
+    }
+
+    private void showPerformanceReport(Stage stage, List<Upgrade> upgrades) {
+        notifyDialogShown();
+
+        Color borderColor  = new Color(61/255f,  166/255f, 255/255f, 1f);
+        Color bgColor      = new Color(90/255f,  124/255f, 255/255f, 1f);
+        Color titleBgColor = new Color(45/255f,  100/255f, 220/255f, 1f);
+        Color rowBg        = new Color(70/255f,  104/255f, 235/255f, 1f);
+
+        Table outer = new Table();
+        outer.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(borderColor.r, borderColor.g, borderColor.b, 1f))));
+        outer.pad(3);
+
+        Table inner = new Table();
+        inner.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(bgColor.r, bgColor.g, bgColor.b, 1f))));
+
+        // Title bar
+        Table titleBar = new Table();
+        titleBar.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(titleBgColor.r, titleBgColor.g, titleBgColor.b, 1f))));
+        titleBar.pad(8, 12, 8, 12);
+        titleBar.add(new Label("Performance Report", new Label.LabelStyle(fonts.font12, Color.WHITE))).expandX().left();
+
+        TextButton.TextButtonStyle closeStyle = new TextButton.TextButtonStyle();
+        closeStyle.font = fonts.font12;
+        closeStyle.fontColor = Color.WHITE;
+        closeStyle.up = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.7f, 0.1f, 0.1f, 1f)));
+        TextButton closeBtn = new TextButton("X", closeStyle);
+        closeBtn.addListener(new ClickListener() {
+            @Override public void clicked(InputEvent event, float x, float y) {
+                outer.remove();
+                notifyDialogHidden();
+                showShopDialog(stage, upgrades);
+            }
+        });
+        titleBar.add(closeBtn).width(28).height(28);
+        inner.add(titleBar).fillX().row();
+
+        Table sep = new Table();
+        sep.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.2f, 0.2f, 0.2f, 1f))));
+        inner.add(sep).fillX().height(2).row();
+
+        // Stats table
+        Label.LabelStyle header = new Label.LabelStyle(fonts.font12, new Color(1f, 1f, 0.4f, 1f));
+        Label.LabelStyle plain  = new Label.LabelStyle(fonts.font12, Color.WHITE);
+        Label.LabelStyle small  = new Label.LabelStyle(fonts.font7,  Color.WHITE);
+
+        Table statsTable = new Table();
+        statsTable.pad(16, 20, 16, 20);
+        statsTable.defaults().padBottom(6);
+
+        // Header row
+        statsTable.add(new Label("Kid", header)).expandX().left().minWidth(160).padRight(16);
+        statsTable.add(new Label("Mental Health", header)).expandX().center().minWidth(110).padRight(16);
+        statsTable.add(new Label("Intelligence", header)).expandX().center().minWidth(110).padRight(16);
+        statsTable.add(new Label("Fitness", header)).expandX().center().minWidth(90).padRight(16);
+        statsTable.add(new Label("Creativity", header)).expandX().center().minWidth(90);
+        statsTable.row();
+
+        Table divider = new Table();
+        divider.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(1f, 1f, 1f, 0.2f))));
+        statsTable.add(divider).colspan(5).fillX().height(1).padBottom(8).row();
+
+        List<com.mygdx.kidsmanager.domain.Kid> kids = PlayScreen.kids;
+        if (kids == null || kids.isEmpty()) {
+            statsTable.add(new Label("No kids yet.", small)).colspan(5).center().row();
+        } else {
+            for (com.mygdx.kidsmanager.domain.Kid k : kids) {
+                Color bg = k.dead ? new Color(0.4f, 0.1f, 0.1f, 1f) : new Color(rowBg.r, rowBg.g, rowBg.b, 1f);
+                Label.LabelStyle rowStyle = k.dead
+                    ? new Label.LabelStyle(fonts.font12, new Color(0.6f, 0.6f, 0.6f, 1f))
+                    : plain;
+
+                Table kidRow = new Table();
+                kidRow.setBackground(new TextureRegionDrawable(new TextureRegion(
+                    makeColorTexture(bg.r, bg.g, bg.b, 1f))));
+                kidRow.pad(8, 12, 8, 12);
+                kidRow.add(new Label(k.dead ? k.name + " †" : k.name, rowStyle)).expandX().left().minWidth(160).padRight(16);
+                kidRow.add(statCell(k.mentalHealth, rowStyle)).expandX().center().minWidth(110).padRight(16);
+                kidRow.add(statCell(k.intelligence, rowStyle)).expandX().center().minWidth(110).padRight(16);
+                kidRow.add(statCell(k.fitness,      rowStyle)).expandX().center().minWidth(90).padRight(16);
+                kidRow.add(statCell(k.creativity,   rowStyle)).expandX().center().minWidth(90);
+
+                statsTable.add(kidRow).fillX().colspan(5).padBottom(4).row();
+            }
+        }
+
+        inner.add(statsTable).fill().minWidth(640).row();
+        outer.add(inner).fill();
+        outer.pack();
+        outer.setPosition(
+            (stage.getWidth()  - outer.getWidth())  / 2,
+            (stage.getHeight() - outer.getHeight()) / 2
+        );
+        stage.addActor(outer);
+    }
+
+    private Label statCell(int value, Label.LabelStyle base) {
+        Color color = value >= 70 ? new Color(0.3f, 1f, 0.3f, 1f)
+                    : value >= 40 ? Color.WHITE
+                    :               new Color(1f, 0.35f, 0.35f, 1f);
+        Label lbl = new Label(value + "", base);
+        lbl.setColor(color);
+        return lbl;
     }
 
     @FunctionalInterface

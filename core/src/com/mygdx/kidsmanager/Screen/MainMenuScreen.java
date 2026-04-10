@@ -16,13 +16,18 @@ import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.badlogic.gdx.scenes.scene2d.actions.Actions;
 import com.badlogic.gdx.scenes.scene2d.ui.Image;
+import com.badlogic.gdx.scenes.scene2d.ui.Label;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.mygdx.kidsmanager.service.SoftwareCursor;
 public class MainMenuScreen extends ScreenAdapter {
+	public static final String VERSION = "v0.03";
+
 	private static final float WORLD_WIDTH = 1280f;
 	private static final float WORLD_HEIGHT = 720f;
 
@@ -34,6 +39,7 @@ public class MainMenuScreen extends ScreenAdapter {
 	private OrthographicCamera camera;
 	private Stage stage;
 	private BitmapFont menuFont;
+	private SoftwareCursor softwareCursor;
 
 	public MainMenuScreen(Game game) {
 		this.game = game;
@@ -61,6 +67,7 @@ public class MainMenuScreen extends ScreenAdapter {
 		stage = new Stage(viewport, batch);
 		buildMenu();
 		Gdx.input.setInputProcessor(stage);
+		softwareCursor = new SoftwareCursor();
 	}
 
 	@Override
@@ -121,6 +128,17 @@ public class MainMenuScreen extends ScreenAdapter {
 		}
 		buttonTable.add(continueBtn).width(240).height(50).pad(6).row();
 
+		// How to Play button
+		TextButton howToPlayBtn = new TextButton("How to Play", buttonStyle);
+		howToPlayBtn.addListener(new ClickListener() {
+			@Override
+			public void clicked(InputEvent event, float x, float y) {
+				showHowToPlay();
+			}
+		});
+		addHoverEffect(howToPlayBtn);
+		buttonTable.add(howToPlayBtn).width(240).height(50).pad(6).row();
+
 		// Options button (disabled)
 		TextButton optionsBtn = new TextButton("Options", disabledStyle);
 		buttonTable.add(optionsBtn).width(240).height(50).pad(6).row();
@@ -142,6 +160,12 @@ public class MainMenuScreen extends ScreenAdapter {
 		buttonTable.add(exitBtn).width(240).height(50).pad(6).row();
 
 		stage.addActor(buttonTable);
+
+		// Version label — bottom-right corner
+		Label.LabelStyle versionStyle = new Label.LabelStyle(menuFont, new Color(1f, 1f, 0.6f, 1f));
+		Label versionLabel = new Label(VERSION, versionStyle);
+		versionLabel.setPosition(WORLD_WIDTH - versionLabel.getPrefWidth() - 10, 10);
+		stage.addActor(versionLabel);
 	}
 
 	private TextButton.TextButtonStyle createButtonStyle() {
@@ -202,6 +226,116 @@ public class MainMenuScreen extends ScreenAdapter {
 		});
 	}
 
+	private Texture makeColorTexture(float r, float g, float b, float a) {
+		Pixmap p = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+		p.setColor(r, g, b, a);
+		p.fill();
+		Texture t = new Texture(p);
+		p.dispose();
+		return t;
+	}
+
+	private void showHowToPlay() {
+		// Dim overlay
+		Table overlay = new Table();
+		overlay.setFillParent(true);
+		overlay.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0f, 0f, 0f, 0.6f))));
+
+		// Panel
+		Table panel = new Table();
+		panel.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.18f, 0.22f, 0.38f, 1f))));
+		panel.pad(0);
+
+		// Title bar
+		Table titleBar = new Table();
+		titleBar.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.12f, 0.16f, 0.32f, 1f))));
+		titleBar.pad(10, 20, 10, 20);
+		titleBar.add(new Label("How to Play", new Label.LabelStyle(menuFont, Color.WHITE))).expandX().center();
+		panel.add(titleBar).fillX().row();
+
+		// Separator
+		Table sep = new Table();
+		sep.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.4f, 0.6f, 1f, 1f))));
+		panel.add(sep).fillX().height(2).row();
+
+		// Scrollable content
+		Table content = new Table();
+		content.pad(20, 28, 20, 28);
+		content.left();
+
+		Label.LabelStyle heading  = new Label.LabelStyle(menuFont, new Color(1f, 1f, 0.4f, 1f));
+		Label.LabelStyle body     = new Label.LabelStyle(menuFont, Color.WHITE);
+
+		String[][] sections = {
+			{"GOAL",
+			 "Save $750,000 in personal savings to retire and win the game.\n" +
+			 "You earn a monthly salary + a kids budget from your employer."},
+			{"KIDS",
+			 "Left-click a kid to open the action menu.\n" +
+			 "Right-click a kid to view their stats.\n" +
+			 "Stats decay over time — if Health reaches 0 the kid dies.\n" +
+			 "Game over when all kids are dead."},
+			{"STATS",
+			 "Hunger, Hygiene, Energy, Health, Happiness — keep them all up.\n" +
+			 "Submission — must be 30+ for kids to accept most actions.\n" +
+			 "Social, Fitness, Intelligence, Creativity — long-term attributes."},
+			{"ACTIONS",
+			 "Feed ($20)       — restores Hunger\n" +
+			 "Bathe ($10)      — restores Hygiene\n" +
+			 "Sleep (free)     — restores Energy\n" +
+			 "Play ($80)       — boosts Happiness\n" +
+			 "Socialize ($80)  — boosts Social\n" +
+			 "Videogame ($80)  — boosts Happiness & Mental Health\n" +
+			 "Study ($120)     — boosts Intelligence\n" +
+			 "Music ($120)     — boosts Creativity\n" +
+			 "Exercise ($120)  — boosts Fitness\n" +
+			 "Spank (free)     — raises Submission (lowers Mental Health)\n" +
+			 "Doctor ($2000)   — fully restores Health\n" +
+			 "Psychiatrist     — fully restores Mental Health (trait required)"},
+			{"SUBMISSION",
+			 "Every action costs 4 Submission.\n" +
+			 "If Submission drops below 30 the kid refuses all actions.\n" +
+			 "Use Spank to restore Submission before it's too late."},
+			{"BABYSITTERS",
+			 "Hire babysitters from the HUD — they care for kids automatically.\n" +
+			 "Each babysitter takes a monthly salary from your Kids Budget.\n" +
+			 "If you can't pay a salary they quit and your reputation suffers.\n" +
+			 "Bad reputation adds a hiring fee for future babysitters."},
+			{"MONEY",
+			 "Kids Budget — used for all actions and babysitter salaries.\n" +
+			 "Personal Balance — your savings toward the $750k goal.\n" +
+			 "Both grow with your monthly salary from Elon."},
+		};
+
+		for (String[] section : sections) {
+			content.add(new Label(section[0], heading)).left().padBottom(4).row();
+			Label bodyLbl = new Label(section[1], body);
+			bodyLbl.setWrap(true);
+			content.add(bodyLbl).left().width(620).padBottom(16).row();
+		}
+
+		ScrollPane scroll = new ScrollPane(content);
+		scroll.setScrollingDisabled(true, false);
+		scroll.setFadeScrollBars(false);
+		panel.add(scroll).width(680).height(440).row();
+
+		// Close button
+		Table btnRow = new Table();
+		btnRow.pad(10);
+		TextButton closeBtn = new TextButton("Got it!", createButtonStyle());
+		closeBtn.addListener(new ClickListener() {
+			@Override
+			public void clicked(InputEvent event, float x, float y) {
+				overlay.remove();
+			}
+		});
+		btnRow.add(closeBtn).width(160).height(44);
+		panel.add(btnRow).center().row();
+
+		overlay.add(panel);
+		stage.addActor(overlay);
+	}
+
 	@Override
 	public void render(float delta) {
 		// Background color #eedacb (warm beige)
@@ -211,6 +345,8 @@ public class MainMenuScreen extends ScreenAdapter {
 
 		stage.act(delta);
 		stage.draw();
+
+		if (softwareCursor != null) softwareCursor.render(camera);
 	}
 
 	@Override
@@ -227,6 +363,7 @@ public class MainMenuScreen extends ScreenAdapter {
 		if (menuBackground != null) menuBackground.dispose();
 		if (menuLogo != null) menuLogo.dispose();
 		if (menuFont != null) menuFont.dispose();
+		if (softwareCursor != null) softwareCursor.dispose();
 		stage.dispose();
 	}
 }

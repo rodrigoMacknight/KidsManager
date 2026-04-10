@@ -1,6 +1,7 @@
 package com.mygdx.kidsmanager.service;
 
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Preferences;
 import com.badlogic.gdx.audio.Music;
 import com.badlogic.gdx.audio.Sound;
 
@@ -18,6 +19,9 @@ public class AudioManager {
 
     private static final float MUSIC_VOLUME      = 0.6f;
     private static final float MUSIC_DUCK_VOLUME = 0.15f;
+
+    private float musicVolume = 1.0f;  // 0–1 user multiplier
+    private float sfxVolume   = 1.0f;  // 0–1 user multiplier for giggles
 
     // Giggle interval range in real-world seconds
     private static final float GIGGLE_MIN_INTERVAL = 30f;
@@ -51,14 +55,21 @@ public class AudioManager {
     private final Sound[] giggles;
     private final Random random = new Random();
 
+    // Set to true to play two tracks simultaneously (each at half volume)
+    public boolean dualSongMode = false;
+
     private final List<Integer> playlist = new ArrayList<>();
     private int playlistIndex = 0;
     private Music currentTrack;
+    private Music dualTrack;
+    private int dualPlaylistIndex = 0;
 
     private float giggleTimer;
     private float nextGiggleIn;
     private float duckTimer          = 0f;
     private float currentDuckDuration = 0f;
+
+    private static final String PREFS_NAME = "KidsManagerAudio";
 
     public AudioManager() {
         // Build shuffled playlist
@@ -75,7 +86,17 @@ public class AudioManager {
         giggleTimer  = 0f;
         nextGiggleIn = randomInterval();
 
+        // Load saved audio settings
+        loadSettings();
+
         playTrack(0);
+        setDualSongMode(dualSongMode);
+    }
+
+    private float trackVolume() {
+        float base = dualSongMode ? MUSIC_VOLUME / 2f : MUSIC_VOLUME;
+        float vol  = duckTimer > 0 ? MUSIC_DUCK_VOLUME / (dualSongMode ? 2f : 1f) : base;
+        return vol * musicVolume;
     }
 
     private void playTrack(int index) {
@@ -86,7 +107,7 @@ public class AudioManager {
         playlistIndex = index;
         String file = TRACK_FILES[playlist.get(playlistIndex)];
         currentTrack = Gdx.audio.newMusic(Gdx.files.internal(file));
-        currentTrack.setVolume(duckTimer > 0 ? MUSIC_DUCK_VOLUME : MUSIC_VOLUME);
+        currentTrack.setVolume(trackVolume());
         currentTrack.setLooping(false);
         int nextIndex = playlistIndex + 1;
         if (nextIndex >= playlist.size()) {
@@ -98,6 +119,42 @@ public class AudioManager {
         currentTrack.play();
     }
 
+    private void playDualTrack(int index) {
+        if (dualTrack != null) {
+            dualTrack.stop();
+            dualTrack.dispose();
+        }
+        dualPlaylistIndex = index % playlist.size();
+        if (playlist.get(dualPlaylistIndex).equals(playlist.get(playlistIndex))) {
+            dualPlaylistIndex = (dualPlaylistIndex + 1) % playlist.size();
+        }
+        String file = TRACK_FILES[playlist.get(dualPlaylistIndex)];
+        dualTrack = Gdx.audio.newMusic(Gdx.files.internal(file));
+        dualTrack.setVolume(trackVolume());
+        dualTrack.setLooping(false);
+        final int next = (dualPlaylistIndex + 1) % playlist.size();
+        dualTrack.setOnCompletionListener(m -> playDualTrack(next));
+        dualTrack.play();
+    }
+
+    /** Enable or disable dual-song mode at runtime. */
+    public void setDualSongMode(boolean enabled) {
+        boolean changed = dualSongMode != enabled;
+        dualSongMode = enabled;
+        if (enabled) {
+            playDualTrack(playlistIndex + playlist.size() / 2);
+            if (currentTrack != null) currentTrack.setVolume(trackVolume());
+        } else {
+            if (dualTrack != null) {
+                dualTrack.stop();
+                dualTrack.dispose();
+                dualTrack = null;
+            }
+            if (currentTrack != null) currentTrack.setVolume(trackVolume());
+        }
+        if (changed) saveSettings();
+    }
+
     /** Call every frame with real delta (not scaled). */
     public void update(float delta) {
         giggleTimer += delta;
@@ -106,7 +163,8 @@ public class AudioManager {
             duckTimer -= delta;
             if (duckTimer <= 0) {
                 duckTimer = 0f;
-                currentTrack.setVolume(MUSIC_VOLUME);
+                if (currentTrack != null) currentTrack.setVolume(trackVolume());
+                if (dualTrack != null) dualTrack.setVolume(trackVolume());
             }
         }
 
@@ -119,21 +177,51 @@ public class AudioManager {
 
     private void playGiggle() {
         int idx = random.nextInt(giggles.length);
-        giggles[idx].play(1f);
+        giggles[idx].play(sfxVolume);
         currentDuckDuration = GIGGLE_DURATIONS[idx];
         duckTimer           = currentDuckDuration;
-        currentTrack.setVolume(MUSIC_DUCK_VOLUME);
+        float duckVol = MUSIC_DUCK_VOLUME / (dualSongMode ? 2f : 1f) * musicVolume;
+        if (currentTrack != null) currentTrack.setVolume(duckVol);
+        if (dualTrack != null) dualTrack.setVolume(duckVol);
     }
 
     private float randomInterval() {
         return GIGGLE_MIN_INTERVAL + random.nextFloat() * (GIGGLE_MAX_INTERVAL - GIGGLE_MIN_INTERVAL);
     }
 
+    public float getMusicVolume() { return musicVolume; }
+    public float getSfxVolume()   { return sfxVolume; }
+
+    public void setMusicVolume(float v) {
+        musicVolume = Math.max(0f, Math.min(1f, v));
+        if (currentTrack != null) currentTrack.setVolume(trackVolume());
+        if (dualTrack != null)    dualTrack.setVolume(trackVolume());
+        saveSettings();
+    }
+
+    public void setSfxVolume(float v) {
+        sfxVolume = Math.max(0f, Math.min(1f, v));
+        saveSettings();
+    }
+
+    private void saveSettings() {
+        Preferences prefs = Gdx.app.getPreferences(PREFS_NAME);
+        prefs.putFloat("musicVolume", musicVolume);
+        prefs.putFloat("sfxVolume", sfxVolume);
+        prefs.putBoolean("dualSongMode", dualSongMode);
+        prefs.flush();
+    }
+
+    private void loadSettings() {
+        Preferences prefs = Gdx.app.getPreferences(PREFS_NAME);
+        musicVolume  = prefs.getFloat("musicVolume", 1.0f);
+        sfxVolume    = prefs.getFloat("sfxVolume", 1.0f);
+        dualSongMode = prefs.getBoolean("dualSongMode", true);
+    }
+
     public void dispose() {
-        if (currentTrack != null) {
-            currentTrack.stop();
-            currentTrack.dispose();
-        }
+        if (currentTrack != null) { currentTrack.stop(); currentTrack.dispose(); currentTrack = null; }
+        if (dualTrack != null)    { dualTrack.stop();    dualTrack.dispose();    dualTrack = null; }
         for (Sound s : giggles) s.dispose();
     }
 }

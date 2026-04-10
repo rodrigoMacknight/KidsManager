@@ -15,6 +15,7 @@ import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.utils.viewport.FitViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
+import com.mygdx.kidsmanager.service.SoftwareCursor;
 
 public class GameOverScreen extends ScreenAdapter {
     private static final float WORLD_WIDTH = 1280f;
@@ -26,6 +27,7 @@ public class GameOverScreen extends ScreenAdapter {
     private TextButton playAgainButton;
     private Viewport viewport;
     private OrthographicCamera camera;
+    private SoftwareCursor softwareCursor;
 
     public GameOverScreen() {
         batch = new SpriteBatch();
@@ -56,6 +58,7 @@ public class GameOverScreen extends ScreenAdapter {
         });
 
         stage.addActor(playAgainButton);
+        softwareCursor = new SoftwareCursor();
     }
 
     @Override
@@ -70,6 +73,8 @@ public class GameOverScreen extends ScreenAdapter {
 
         stage.act();
         stage.draw();
+
+        if (softwareCursor != null) softwareCursor.render(camera);
     }
 
     @Override
@@ -83,6 +88,7 @@ public class GameOverScreen extends ScreenAdapter {
     public void dispose() {
         batch.dispose();
         font.dispose();
+        if (softwareCursor != null) softwareCursor.dispose();
         stage.dispose();
     }
 }

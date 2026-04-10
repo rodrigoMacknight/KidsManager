@@ -33,6 +33,14 @@ public class Kid extends Actor {
     public int fitness = 50;
     public int creativity = 50;
 
+    // Layer 2 tracking — sustained neglect counters
+    public int daysLowHappiness = 0;   // consecutive days happiness < 20
+    public int daysVeryLow = 0;        // consecutive days happiness < 15 AND mentalHealth < 15
+    public int daysLowSocial = 0;      // consecutive days social < 10
+    public int videoGameUses = 0;      // total video game actions performed
+    public KidStatus status = KidStatus.NONE;
+    public int happinessCap = 100;     // max happiness (lowered by some statuses)
+
     public String textureName;
     public int textureVariant; // 0-3, original random index, never changes
     public Texture kidTexture;
@@ -149,7 +157,11 @@ public class Kid extends Actor {
     @Override
     public void draw(Batch batch, float parentAlpha) {
         showSelector(batch);
+        // Tint red as HP drops: full white at 100 HP, deep red at 0 HP
+        float hpRatio = Math.max(0f, Math.min(1f, this.health / 100f));
+        batch.setColor(1f, hpRatio, hpRatio, parentAlpha);
         batch.draw(kidTexture, getX(), getY(), getWidth(), getHeight());
+        batch.setColor(1f, 1f, 1f, parentAlpha);
         updateIconVisibility();
     }
 
@@ -219,12 +231,25 @@ public class Kid extends Actor {
         }
     }
 
-    public void passDay() {
+    /**
+     * Called once per in-game day. Applies Layer 1 decay, Layer 2 well-being effects,
+     * and tracks sustained neglect counters for dark comedy status triggers.
+     * Returns a KidStatus if a NEW status was just triggered this tick, or null.
+     */
+    public KidStatus passDay() {
+        if (dead) return null;
+
         subtractDailyStats();
+        applyLayer2Effects();
         checkKidsHealth();
+
+        KidStatus triggered = trackSustainedNeglect();
+
         if (this.health <= 0) {
             killKid();
         }
+
+        return triggered;
     }
 
     private void checkKidsHealth() {
@@ -236,9 +261,112 @@ public class Kid extends Actor {
             this.happiness -= 5;
             this.health -= 1;
         }
+
+        // Self-harm: extra health drain when status is active
+        if (this.status == KidStatus.SELF_HARMING) {
+            this.health -= 2;
+        }
+
+        // Enforce happiness cap (set by statuses like INCEL)
+        if (this.happiness > this.happinessCap) {
+            this.happiness = this.happinessCap;
+        }
         if (this.happiness < 0) {
             this.happiness = 0;
         }
+    }
+
+    /** Layer 2: Well-being effects that make Layer 1 harder when neglected. */
+    private void applyLayer2Effects() {
+        // --- Happiness effects ---
+        // Low happiness drains submission passively (unhappy kids misbehave more)
+        if (this.happiness < 40) {
+            this.submission = Math.max(0, this.submission - 2);
+        }
+        if (this.happiness < 20) {
+            this.submission = Math.max(0, this.submission - 3); // stacks: total -5/day
+        }
+
+        // Low happiness speeds up energy decay
+        if (this.happiness < 30) {
+            this.energy = Math.max(0, this.energy - 1); // extra energy drain
+        }
+
+        // --- Social effects ---
+        // Low social makes happiness drain faster (loneliness compounds unhappiness)
+        if (this.social < 20) {
+            this.happiness = Math.max(0, this.happiness - 2);
+        }
+        if (this.social < 10) {
+            this.happiness = Math.max(0, this.happiness - 3); // stacks: total -5/day from loneliness
+        }
+
+        // --- Mental Health effects ---
+        // Very low mental health: passive happiness drain (despair)
+        if (this.mentalHealth < 20) {
+            this.happiness = Math.max(0, this.happiness - 2);
+        }
+    }
+
+    /**
+     * Tracks consecutive days of low stats and triggers dark comedy statuses.
+     * Returns a newly triggered KidStatus, or null if nothing new happened.
+     */
+    private KidStatus trackSustainedNeglect() {
+        // Already has a terminal status — don't overwrite
+        if (this.status == KidStatus.SUICIDE) return null;
+
+        KidStatus newlyTriggered = null;
+
+        // --- Track low happiness for self-harm ---
+        if (this.happiness < 20) {
+            this.daysLowHappiness++;
+        } else {
+            this.daysLowHappiness = Math.max(0, this.daysLowHappiness - 1); // slow recovery
+        }
+
+        // Self-harm triggers after 7 consecutive days of low happiness
+        if (this.daysLowHappiness >= 7 && this.status == KidStatus.NONE) {
+            this.status = KidStatus.SELF_HARMING;
+            newlyTriggered = KidStatus.SELF_HARMING;
+        }
+
+        // --- Track very low happiness + mental health for suicide ---
+        if (this.happiness < 15 && this.mentalHealth < 15) {
+            this.daysVeryLow++;
+        } else {
+            this.daysVeryLow = Math.max(0, this.daysVeryLow - 1);
+        }
+
+        // Suicide triggers after 14 days of sustained crisis
+        if (this.daysVeryLow >= 14 && this.status != KidStatus.SUICIDE) {
+            this.status = KidStatus.SUICIDE;
+            newlyTriggered = KidStatus.SUICIDE;
+            killKid();
+        }
+
+        // --- Track low social for incel pipeline ---
+        if (this.social < 10) {
+            this.daysLowSocial++;
+        } else {
+            this.daysLowSocial = Math.max(0, this.daysLowSocial - 1);
+        }
+
+        // Incel triggers after 21 days (3 weeks) of social deprivation
+        if (this.daysLowSocial >= 21 && this.status == KidStatus.NONE) {
+            this.status = KidStatus.INCEL;
+            this.happinessCap = 40;
+            newlyTriggered = KidStatus.INCEL;
+        }
+
+        // --- Autism diagnosis: tracked via videoGameUses + low social ---
+        // (videoGameUses incremented in KidsActions.playVideogame)
+        if (this.videoGameUses >= 15 && this.social < 20 && this.status == KidStatus.NONE) {
+            this.status = KidStatus.DIAGNOSED_AUTISM;
+            newlyTriggered = KidStatus.DIAGNOSED_AUTISM;
+        }
+
+        return newlyTriggered;
     }
 
     private void subtractDailyStats() {
@@ -257,7 +385,8 @@ public class Kid extends Actor {
         this.hunger  = Math.max(0, this.hunger  - hungerLost);
         this.higiene = Math.max(0, this.higiene - hygieneLost);
         this.energy  = Math.max(0, this.energy  - energyLost);
-        if (this.social > 0) this.social -= 1;
+        // Social only decays after age 3 — babies/toddlers don't need socialization
+        if (this.social > 0 && this.age >= 3) this.social -= 1;
     }
 
     private void killKid() {

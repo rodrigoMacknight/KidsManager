@@ -144,6 +144,25 @@ At the start of each run, you choose **1 of 4 random traits** that define your b
 
 ---
 
+## Ascension Mode (Future Idea)
+
+Inspired by Slay the Spire's ascension system — a difficulty ladder that modifies the base run:
+
+| Ascension | Change |
+|---|---|
+| 1 | Start with 2 babies instead of 1 |
+| 2 | Start with less money ($4000 kids budget instead of $8000) |
+| 3 | First event fires at 30s (no grace period) |
+| 4 | Stat decay rates increased across the board |
+| 5 | Baby spawn interval reduced to 90s |
+| ... | Escalating combinations of the above |
+
+**Design goal:** Each ascension level adds exactly one modifier, stacking. Players unlock levels by winning at the previous one. Keeps the base game approachable while giving veterans a real challenge.
+
+*Not implemented — save for after core loop is complete.*
+
+---
+
 ## Roguelike Design Elements
 
 ### Meta-Progression (Deferred)
@@ -296,6 +315,30 @@ To make the full win condition work, implement these systems in order:
 # Android
 ./gradlew android:assembleDebug
 ```
+
+## Distributable Executable (no Java required)
+
+Produces `dist/KidsManager/KidsManager.exe` bundled with its own JRE — share the whole `dist/KidsManager/` folder.
+
+Requires JDK 17 (Eclipse Adoptium). Run from repo root:
+
+```powershell
+# 1. Build fat JAR
+$env:JAVA_HOME = "C:/Program Files/Eclipse Adoptium/jdk-17.0.17.10-hotspot"
+./gradlew desktop:dist
+
+# 2. Package with bundled JRE (delete old output first if it exists)
+Remove-Item -Recurse -Force dist/KidsManager -ErrorAction SilentlyContinue
+& "C:/Program Files/Eclipse Adoptium/jdk-17.0.17.10-hotspot/bin/jpackage" `
+  --type app-image `
+  --name "KidsManager" `
+  --input desktop/build/libs `
+  --main-jar desktop-1.0.jar `
+  --main-class com.mygdx.kidsmanager.DesktopLauncher `
+  --dest dist
+```
+
+Output: `dist/KidsManager/KidsManager.exe` (zip the `dist/KidsManager/` folder to share).
 
 ## Stack
 
