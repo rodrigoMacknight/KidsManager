@@ -47,6 +47,7 @@ public class Kid extends Actor {
     public Texture[] kidsTextures = new Texture[4];
     public boolean dead = false;
     public Babysitter claimedBy = null; // babysitter walking toward this kid
+    public int spawnSlot = -1; // index into SPAWN_POSITIONS, freed on death
 
     public Texture selectorTexture = new Texture(Gdx.files.internal("selector.png"));
     public boolean selected;

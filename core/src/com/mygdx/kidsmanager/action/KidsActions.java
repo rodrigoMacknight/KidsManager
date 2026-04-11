@@ -179,7 +179,7 @@ public class KidsActions {
     public static String exercise(Kid kid) {
         String error = canPerformAction(kid, exercisePrice);
         if (error != null) return error;
-        kid.energy = Math.max(0, kid.energy - 5);
+        kid.energy = Math.max(0, kid.energy - 6);
         kid.happiness = Math.min(100, kid.happiness + 2);
         kid.fitness = Math.min(100, kid.fitness + 20);
         return null;
@@ -188,7 +188,7 @@ public class KidsActions {
     public static String study(Kid kid) {
         String error = canPerformAction(kid, studyPrice);
         if (error != null) return error;
-        kid.energy = Math.max(0, kid.energy - 5);
+        kid.energy = Math.max(0, kid.energy - 3);
         kid.intelligence = Math.min(100, kid.intelligence + 5);
         return null;
     }
@@ -196,7 +196,7 @@ public class KidsActions {
     public static String playMusic(Kid kid) {
         String error = canPerformAction(kid, guitarPrice);
         if (error != null) return error;
-        kid.energy = Math.max(0, kid.energy - 5);
+        kid.energy = Math.max(0, kid.energy - 3);
         kid.creativity = Math.min(100, kid.creativity + 5);
         return null;
     }

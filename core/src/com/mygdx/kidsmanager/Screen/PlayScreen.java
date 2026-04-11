@@ -57,6 +57,17 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private static final float FLOOR_MIN_Y = 55;                 // above HUD bar (~45px)
     private static final float FLOOR_MAX_Y = 400;                // kid feet on floor, head (~485) near baseboard
 
+    // 15 fixed spawn positions (5 columns x 3 rows), well-spaced within the floor area
+    private static final float[][] SPAWN_POSITIONS = {
+        // Row 1 (back, y=340)
+        {120, 340}, {360, 340}, {600, 340}, {840, 340}, {1080, 340},
+        // Row 2 (middle, y=210)
+        {180, 210}, {420, 210}, {660, 210}, {900, 210}, {1120, 210},
+        // Row 3 (front, y=90)
+        {100, 90},  {340, 90},  {580, 90},  {820, 90},  {1060, 90},
+    };
+    private final boolean[] spawnSlotUsed = new boolean[SPAWN_POSITIONS.length];
+
     public static final List<String> runLog = new ArrayList<>();
     public static ImageButton selectedHireBtn;
     public static final List<Babysitter> hires = new ArrayList<>();
@@ -83,8 +94,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private final List<TextButton> speedButtons = new ArrayList<>();
 
     // Speed buttons
-    private static final float[] SPEED_OPTIONS = {0, 1, 2, 4, 8};
-    private static final String[] SPEED_LABELS = {"0x", "1x", "2x", "4x", "8x"};
+    private static final float[] SPEED_OPTIONS = {0, 1, 2, 4};
+    private static final String[] SPEED_LABELS = {"0x", "1x", "2x", "4x"};
 
     public static List<Kid> kids;
     private BabysitterActor babysitterActor;
@@ -96,10 +107,28 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private Kid statsKid;
     private final java.util.Map<String, Label> statValueLabels = new java.util.LinkedHashMap<>();
     private final java.util.Map<String, Label> statKeyLabels   = new java.util.LinkedHashMap<>();
+    private final java.util.Map<String, ProgressBarWidget> statBars = new java.util.LinkedHashMap<>();
     private static final int HUNGER_DANGER = 20; // Danger when hunger is LOW (near 0)
 
     // Action icon textures (loaded once, reused for ActionIndicator)
     private java.util.Map<String, com.badlogic.gdx.graphics.Texture> actionIcons;
+
+    // Action queue: per-kid queue of actions the player has lined up
+    private static class QueuedAction {
+        final Kid kid;
+        final String actionName;
+        final float actionTime;
+        final ActionOnKid action;
+        QueuedAction(Kid kid, String actionName, float actionTime, ActionOnKid action) {
+            this.kid = kid; this.actionName = actionName; this.actionTime = actionTime; this.action = action;
+        }
+    }
+    private final java.util.LinkedList<QueuedAction> actionQueue = new java.util.LinkedList<>();
+    private boolean babysitterBusy = false;
+    private Table queueDisplay;       // visual queue row shown below action popup
+    private Kid actionPopupKid;       // which kid the action popup is currently showing for
+    private ImageButton socializeBtn; // tracked for live locked/unlocked tint
+    private ImageButton videogameBtn;
 
     private float elapsedTime = 0;
     private LocalDate currentDate;
@@ -191,8 +220,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             public void clicked(InputEvent event, float x, float y) {
                 // Only move if the click didn't hit a kid or UI element
                 if (event.getTarget() == stage.getRoot()) {
-                    if (actionPopup != null) closeActionPopup();
-                    // Stats popup stays open - must use X button to close
+                    // Action popup and stats popup stay open — must use X button to close
                     float clampedX = Math.max(FLOOR_MIN_X, Math.min(x, FLOOR_MAX_X));
                     float clampedY = Math.max(FLOOR_MIN_Y, Math.min(y, FLOOR_MAX_Y));
                     babysitterActor.moveTo(clampedX, clampedY);
@@ -229,7 +257,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private void buildHud() {
         hudTable = new Table();
         hudTable.setFillParent(true);
-        hudTable.bottom().left().pad(10);
+        hudTable.bottom().left().pad(10, 2, 10, 10);
 
         Label.LabelStyle labelStyle = new Label.LabelStyle(fonts.font12, Color.WHITE);
 
@@ -320,10 +348,22 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     }
 
     private Kid spawnBaby() {
-        Random random = new Random();
-        float x = FLOOR_MIN_X + random.nextFloat() * (FLOOR_MAX_X - FLOOR_MIN_X);
-        float y = FLOOR_MIN_Y + random.nextFloat() * (FLOOR_MAX_Y - FLOOR_MIN_Y);
+        // Pick a free spawn slot; if all used, pick a random one
+        List<Integer> free = new ArrayList<>();
+        for (int i = 0; i < SPAWN_POSITIONS.length; i++) {
+            if (!spawnSlotUsed[i]) free.add(i);
+        }
+        int slot;
+        if (!free.isEmpty()) {
+            slot = free.get(new Random().nextInt(free.size()));
+            spawnSlotUsed[slot] = true;
+        } else {
+            slot = new Random().nextInt(SPAWN_POSITIONS.length);
+        }
+        float x = SPAWN_POSITIONS[slot][0];
+        float y = SPAWN_POSITIONS[slot][1];
         Kid newKid = new Kid(x, y);
+        newKid.spawnSlot = slot;
         kids.add(newKid);
         if (selectedKid == null) { selectedKid = newKid; newKid.selected = true; }
         addKidToStage(newKid);
@@ -356,31 +396,49 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     }
 
     private void setupNecessityActions(Kid kid) {
-        kid.foodIcon.setOnClick(() -> sendBabysitterToAction(kid, "Feed",  "Feed",  KidsActions.getModifiedFeedTime(),  () -> KidsActions.feed(kid)));
-        kid.bathIcon.setOnClick(() -> sendBabysitterToAction(kid, "Bathe", "Bathe", KidsActions.batheTime, () -> KidsActions.bathe(kid)));
-        kid.sleepIcon.setOnClick(() -> sendBabysitterToAction(kid, "Sleep","Sleep", KidsActions.getModifiedSleepTime(), () -> KidsActions.putToSleep(kid)));
-        kid.spankIcon.setOnClick(() -> sendBabysitterToAction(kid, "Spank","Spank", KidsActions.spankTime, () -> KidsActions.spank(kid)));
+        kid.foodIcon.setOnClick(() -> enqueueAction(kid, "Feed",  KidsActions.getModifiedFeedTime(),  () -> KidsActions.feed(kid)));
+        kid.bathIcon.setOnClick(() -> enqueueAction(kid, "Bathe", KidsActions.batheTime, () -> KidsActions.bathe(kid)));
+        kid.sleepIcon.setOnClick(() -> enqueueAction(kid, "Sleep", KidsActions.getModifiedSleepTime(), () -> KidsActions.putToSleep(kid)));
+        kid.spankIcon.setOnClick(() -> enqueueAction(kid, "Spank", KidsActions.spankTime, () -> KidsActions.spank(kid)));
     }
 
-    /** Sends the babysitter to walk to a kid, then perform an action on arrival. */
-    private void sendBabysitterToAction(Kid kid, String actionName, String iconKey, float actionTime, ActionOnKid action) {
-        System.out.println("[ACTION] " + actionName + " clicked for " + kid.name);
-        float kidCenterX = kid.getX() + kid.getWidth() / 2;
-        float kidCenterY = kid.getY() + kid.getHeight() / 2;
-        Texture icon = actionIcons.get(iconKey);
+    /** Queues an action. If babysitter is idle, dispatches immediately. */
+    private void enqueueAction(Kid kid, String actionName, float actionTime, ActionOnKid action) {
+        actionQueue.add(new QueuedAction(kid, actionName, actionTime, action));
+        System.out.println("[QUEUE] Added " + actionName + " for " + kid.name + " (queue size: " + actionQueue.size() + ")");
+        refreshQueueDisplay();
+        if (!babysitterBusy) dispatchNextAction();
+    }
+
+    /** Dispatches the next action from the queue to the babysitter. */
+    private void dispatchNextAction() {
+        if (actionQueue.isEmpty()) {
+            babysitterBusy = false;
+            refreshQueueDisplay();
+            return;
+        }
+        babysitterBusy = true;
+        QueuedAction qa = actionQueue.poll();
+        refreshQueueDisplay();
+        System.out.println("[ACTION] Dispatching " + qa.actionName + " for " + qa.kid.name);
+        float kidCenterX = qa.kid.getX() + qa.kid.getWidth() / 2;
+        float kidCenterY = qa.kid.getY() + qa.kid.getHeight() / 2;
+        Texture icon = actionIcons.get(qa.actionName);
         babysitterActor.moveToAndDo(kidCenterX, kidCenterY, () -> {
-            if (actionTime <= 0f) {
-                // Instant action — no indicator, execute immediately
-                String error = action.perform();
-                if (error != null) { System.out.println("[ACTION] Failed: " + error); showFloatingLabel(kid, error); }
+            if (qa.actionTime <= 0f) {
+                String error = qa.action.perform();
+                if (error != null) { System.out.println("[ACTION] Failed: " + error); showFloatingLabel(qa.kid, error); }
+                dispatchNextAction();
             } else if (icon != null) {
-                kid.showActionIndicator(icon, stage, actionTime, () -> {
-                    String error = action.perform();
-                    if (error != null) { System.out.println("[ACTION] Failed: " + error); showFloatingLabel(kid, error); }
+                qa.kid.showActionIndicator(icon, stage, qa.actionTime, () -> {
+                    String error = qa.action.perform();
+                    if (error != null) { System.out.println("[ACTION] Failed: " + error); showFloatingLabel(qa.kid, error); }
+                    dispatchNextAction();
                 });
             } else {
-                String error = action.perform();
-                if (error != null) { System.out.println("[ACTION] Failed: " + error); showFloatingLabel(kid, error); }
+                String error = qa.action.perform();
+                if (error != null) { System.out.println("[ACTION] Failed: " + error); showFloatingLabel(qa.kid, error); }
+                dispatchNextAction();
             }
         });
     }
@@ -388,6 +446,52 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     @FunctionalInterface
     private interface ActionOnKid {
         String perform();
+    }
+
+    /** A simple progress bar widget drawn with pre-colored textures (no setColor to avoid batch bleed). */
+    private static class ProgressBarWidget extends Table {
+        private static final TextureRegionDrawable GREEN_DRAW  = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.2f, 0.85f, 0.3f, 1f)));
+        private static final TextureRegionDrawable YELLOW_DRAW = new TextureRegionDrawable(new TextureRegion(makeColorTexture(1f, 0.85f, 0.1f, 1f)));
+        private static final TextureRegionDrawable RED_DRAW    = new TextureRegionDrawable(new TextureRegion(makeColorTexture(1f, 0.25f, 0.2f, 1f)));
+
+        private final com.badlogic.gdx.scenes.scene2d.ui.Image fillImage;
+        @SuppressWarnings("rawtypes")
+        private final com.badlogic.gdx.scenes.scene2d.ui.Cell fillCell;
+        private final float maxWidth;
+        private final float barHeight;
+        private int value;
+
+        ProgressBarWidget(float barWidth, float barHeight) {
+            this.maxWidth = barWidth;
+            this.barHeight = barHeight;
+            this.value = 100;
+
+            // Background (dark)
+            Texture bgTex = makeColorTexture(0.15f, 0.15f, 0.15f, 1f);
+            this.setBackground(new TextureRegionDrawable(new TextureRegion(bgTex)));
+
+            // Fill — use a pre-colored drawable, no setColor needed
+            this.left(); // align contents to left edge
+            fillImage = new com.badlogic.gdx.scenes.scene2d.ui.Image(GREEN_DRAW);
+            fillCell = this.add(fillImage).size(barWidth, barHeight).left();
+            this.setSize(barWidth, barHeight);
+        }
+
+        void setValue(int val) {
+            this.value = Math.max(0, Math.min(100, val));
+            float ratio = this.value / 100f;
+            float w = Math.max(1, maxWidth * ratio);
+            fillCell.size(w, barHeight);
+
+            // Swap drawable based on value range
+            TextureRegionDrawable draw;
+            if (value > 60)      draw = GREEN_DRAW;
+            else if (value > 30) draw = YELLOW_DRAW;
+            else                 draw = RED_DRAW;
+            fillImage.setDrawable(draw);
+
+            this.invalidate();
+        }
     }
 
     private void shakeActor(ImageButton btn) {
@@ -471,6 +575,24 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             });
             titleRow.add(closeX).right().padLeft(14);
         }
+
+        // Drag the panel by its title bar
+        titleRow.addListener(new com.badlogic.gdx.scenes.scene2d.InputListener() {
+            float grabX, grabY;
+
+            @Override
+            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+                grabX = x;
+                grabY = y;
+                return true;
+            }
+
+            @Override
+            public void touchDragged(InputEvent event, float x, float y, int pointer) {
+                outer.moveBy(x - grabX, y - grabY);
+            }
+        });
+
         inner.add(titleRow).fillX().row();
 
         // Separator
@@ -491,10 +613,71 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
     private void closeActionPopup() {
         if (actionPopup != null) { actionPopup.remove(); actionPopup = null; }
+        if (queueDisplay != null) { queueDisplay.remove(); queueDisplay = null; }
+        actionPopupKid = null;
+        socializeBtn = null;
+        videogameBtn = null;
+    }
+
+    /** Rebuilds the visual queue row below the action popup. */
+    private void refreshQueueDisplay() {
+        if (queueDisplay != null) { queueDisplay.remove(); queueDisplay = null; }
+        if (actionPopup == null || actionQueue.isEmpty()) return;
+
+        Table row = new Table();
+        row.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(30/255f, 30/255f, 30/255f, 0.85f))));
+        row.pad(3);
+
+        int iconSize = 28;
+
+        int index = 0;
+        for (QueuedAction qa : actionQueue) {
+            Texture icon = actionIcons.get(qa.actionName);
+            if (icon != null) {
+                com.badlogic.gdx.scenes.scene2d.ui.Image img = new com.badlogic.gdx.scenes.scene2d.ui.Image(icon);
+                final int idx = index;
+                img.addListener(new ClickListener() {
+                    @Override
+                    public void clicked(InputEvent event, float x, float y) {
+                        if (idx < actionQueue.size()) {
+                            actionQueue.remove(idx);
+                            System.out.println("[QUEUE] Removed item at " + idx);
+                            refreshQueueDisplay();
+                        }
+                    }
+                });
+                row.add(img).size(iconSize, iconSize).pad(1);
+            }
+            index++;
+        }
+
+        // Clear queue button (same size as icons)
+        Label.LabelStyle clearStyle = new Label.LabelStyle(fonts.font7, new Color(1f, 0.4f, 0.4f, 1f));
+        Label clearBtn = new Label("X", clearStyle);
+        clearBtn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                actionQueue.clear();
+                System.out.println("[QUEUE] Cleared");
+                refreshQueueDisplay();
+            }
+        });
+        row.add(clearBtn).size(iconSize, iconSize).pad(1);
+
+        row.pack();
+        // Position below the action popup
+        float qx = actionPopup.getX();
+        float qy = actionPopup.getY() - row.getHeight() - 2;
+        row.setPosition(Math.max(0, qx), Math.max(0, qy));
+        queueDisplay = row;
+        stage.addActor(queueDisplay);
     }
 
     private void showActionPopup(Kid kid) {
         if (actionPopup != null) actionPopup.remove();
+        if (queueDisplay != null) { queueDisplay.remove(); queueDisplay = null; }
+        actionPopupKid = kid;
         currentSpankBtn = null;
 
         Table[] panel = buildPanel(kid.name, () -> closeActionPopup());
@@ -516,19 +699,16 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
         // Row 2: Play, Socialize, Videogame
         addImageAction(content, kid, "playBtnUp.png", "playBtnDown.png", "Play", KidsActions.playTime, true, KidsActions.playWithPrice, () -> KidsActions.playWith(kid));
-        // Socialize requires 2+ alive kids
-        long aliveKids = kids.stream().filter(k -> !k.dead).count();
-        if (aliveKids >= 2) {
-            addImageAction(content, kid, "socializeBtnUp.png", "socializeBtnDown.png", "Socialize", KidsActions.socializeTime, true, KidsActions.socializePrice, () -> KidsActions.socialize(kid));
-        } else {
-            addLockedAction(content, "socializeBtnUp.png", "Need 2+ kids");
-        }
-        // Videogame requires console from shop
-        if (KidsActions.videoGameUnlocked) {
-            addImageAction(content, kid, "videogameBtnUp.png", "videogameBtnDown.png", "Videogame", KidsActions.videogameTime, true, KidsActions.playVideoGamePrice, () -> KidsActions.playVideogame(kid));
-        } else {
-            addLockedAction(content, "videogameBtnUp.png", "Buy console in shop");
-        }
+        // Socialize — always present, grayed out when locked
+        socializeBtn = addConditionalAction(content, kid, "socializeBtnUp.png", "socializeBtnDown.png", "Socialize", KidsActions.socializeTime, true, KidsActions.socializePrice,
+            () -> KidsActions.socialize(kid),
+            () -> kids.stream().filter(k -> !k.dead).count() >= 2,
+            "Need 2+ kids");
+        // Videogame — always present, grayed out when locked
+        videogameBtn = addConditionalAction(content, kid, "videogameBtnUp.png", "videogameBtnDown.png", "Videogame", KidsActions.videogameTime, true, KidsActions.playVideoGamePrice,
+            () -> KidsActions.playVideogame(kid),
+            () -> KidsActions.videoGameUnlocked,
+            "Buy console in shop");
         content.row();
 
         // Row 3: Study, Music, Exercise
@@ -554,6 +734,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         float py = Math.min(kid.getY(), WORLD_HEIGHT - actionPopup.getHeight());
         actionPopup.setPosition(Math.max(0, px), Math.max(0, py));
         stage.addActor(actionPopup);
+        refreshQueueDisplay();
     }
 
     private ImageButton addImageAction(Table content, Kid kid, String upImagePath, String downImagePath, String actionName, float actionTime, boolean requiresSubmission, int price, ActionOnKid action) {
@@ -578,8 +759,43 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                     showMisbehavingLabel(kid);
                     return;
                 }
-                sendBabysitterToAction(kid, actionName, actionName, actionTime, action);
-                closeActionPopup();
+                enqueueAction(kid, actionName, actionTime, action);
+            }
+        });
+        content.add(btn).size(48, 48).pad(2);
+        return btn;
+    }
+
+    /** Like addImageAction but checks a condition — grayed out when locked, colorful when available. */
+    private ImageButton addConditionalAction(Table content, Kid kid, String upImagePath, String downImagePath,
+            String actionName, float actionTime, boolean requiresSubmission, int price,
+            ActionOnKid action, java.util.function.BooleanSupplier unlocked, String lockedMsg) {
+        Texture upTexture = new Texture(Gdx.files.internal("buttons/" + upImagePath));
+        Texture downTexture = new Texture(Gdx.files.internal("buttons/" + downImagePath));
+
+        ImageButton.ImageButtonStyle btnStyle = new ImageButton.ImageButtonStyle();
+        btnStyle.imageUp = new TextureRegionDrawable(new TextureRegion(upTexture));
+        btnStyle.imageDown = new TextureRegionDrawable(new TextureRegion(downTexture));
+
+        ImageButton btn = new ImageButton(btnStyle);
+        btn.addListener(new ClickListener() {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (!unlocked.getAsBoolean()) {
+                    showFloatingLabel(kid, lockedMsg);
+                    return;
+                }
+                int effectivePrice = (player.trait == BabysitterTrait.PENNY_PINCHER) ? price / 2 : price;
+                if (price > 0 && player.kidsBalance < effectivePrice) {
+                    showFloatingLabel(kid, "Not enough money!");
+                    return;
+                }
+                if (requiresSubmission && kid.submission < 30) {
+                    if (currentSpankBtn != null) shakeActor(currentSpankBtn);
+                    showMisbehavingLabel(kid);
+                    return;
+                }
+                enqueueAction(kid, actionName, actionTime, action);
             }
         });
         content.add(btn).size(48, 48).pad(2);
@@ -606,8 +822,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                     showMisbehavingLabel(kid);
                     return;
                 }
-                sendBabysitterToAction(kid, actionName, actionName, actionTime, action);
-                closeActionPopup();
+                enqueueAction(kid, actionName, actionTime, action);
             }
         });
         content.add(btn).size(48, 48).pad(2);
@@ -625,61 +840,91 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
     private void showStatsPopup(Kid kid) {
         if (statsPopup != null) statsPopup.remove();
-        if (actionPopup != null) { actionPopup.remove(); actionPopup = null; }
 
         statsKid = kid;
         statValueLabels.clear();
         statKeyLabels.clear();
+        statBars.clear();
 
-        Label.LabelStyle plain = new Label.LabelStyle(fonts.font12, Color.WHITE);
+        Label.LabelStyle headerStyle = new Label.LabelStyle(fonts.font7, new Color(0.7f, 0.8f, 1f, 1f));
+        Label.LabelStyle labelStyle  = new Label.LabelStyle(fonts.font10, Color.WHITE);
+        Label.LabelStyle numStyle    = new Label.LabelStyle(fonts.font10, new Color(1f, 1f, 0.6f, 1f));
 
         Table[] panel = buildPanel(kid.name, () -> { statsPopup.remove(); statsPopup = null; statsKid = null; });
         Table content = panel[1];
-        content.defaults().padBottom(5);
+        content.pad(8, 12, 8, 12);
 
-        // Two columns: left 6 stats | right 6 stats
-        String[][] left = {
-            {"Age",        kid.age + " yrs " + kid.monthAge + " mo"},
-            {"Health",     kid.health + ""},
-            {"Hunger",     kid.hunger + ""},
-            {"Hygiene",    kid.higiene + ""},
-            {"Energy",     kid.energy + ""},
-            {"Happiness",  kid.happiness + ""},
-        };
+        // --- Age row (centered, prominent) ---
+        Label ageLabel = new Label(kid.age + " yrs " + kid.monthAge + " mo", numStyle);
+        statValueLabels.put("Age", ageLabel);
+        content.add(new Label("Age: ", labelStyle)).left();
+        content.add(ageLabel).left().colspan(3).padBottom(6);
+        content.row();
+
+        // --- Section: Vitals (progress bars) ---
+        Label vitalsHeader = new Label("VITALS", headerStyle);
+        content.add(vitalsHeader).left().colspan(4).padTop(4).padBottom(2);
+        content.row();
+
+        float barWidth = 80f;
+        float barHeight = 10f;
+
+        // Bar stats: two columns of (label + bar)
+        String[] barStatsLeft  = {"Health", "Hunger", "Hygiene", "Energy"};
+        int[]    barValsLeft   = {kid.health, kid.hunger, kid.higiene, kid.energy};
+        String[] barStatsRight = {"Happiness", "Submission", "Social", "Mental Health"};
         boolean helicopterParent = player.trait == BabysitterTrait.HELICOPTER_PARENT;
         boolean revealPerf = helicopterParent || performanceAssessedKids.contains(kid);
-        String[][] right = {
-            {"Submission",   kid.submission + ""},
-            {"Social",       kid.social + ""},
-            {"Mental Health", revealPerf ? kid.mentalHealth + "" : "??"},
-            {"Fitness",       revealPerf ? kid.fitness      + "" : "??"},
-            {"Intelligence",  revealPerf ? kid.intelligence + "" : "??"},
-            {"Creativity",    revealPerf ? kid.creativity   + "" : "??"},
-        };
+        int[]    barValsRight  = {kid.happiness, kid.submission, kid.social, revealPerf ? kid.mentalHealth : -1};
 
-        for (int i = 0; i < left.length; i++) {
-            Label lk = new Label(left[i][0] + ": ", plain);
-            lk.setColor(1f, 1f, 1f, 1f);
-            statKeyLabels.put(left[i][0], lk);
-            content.add(lk).left().padRight(8).minWidth(120);
+        for (int i = 0; i < barStatsLeft.length; i++) {
+            // Left column
+            Label lk = new Label(barStatsLeft[i], labelStyle);
+            statKeyLabels.put(barStatsLeft[i], lk);
+            content.add(lk).left().padRight(6).minWidth(80);
 
-            Label lv = new Label(left[i][1], plain);
-            lv.setColor(1f, 1f, 0f, 1f);
-            statValueLabels.put(left[i][0], lv);
-            content.add(lv).left().minWidth(55).padRight(28);
+            ProgressBarWidget lBar = new ProgressBarWidget(barWidth, barHeight);
+            lBar.setValue(barValsLeft[i]);
+            statBars.put(barStatsLeft[i], lBar);
+            content.add(lBar).left().size(barWidth, barHeight).padRight(16);
 
-            Label rk = new Label(right[i][0] + ": ", plain);
-            rk.setColor(1f, 1f, 1f, 1f);
-            statKeyLabels.put(right[i][0], rk);
-            content.add(rk).left().padRight(8).minWidth(160);
+            // Right column
+            Label rk = new Label(barStatsRight[i], labelStyle);
+            statKeyLabels.put(barStatsRight[i], rk);
+            content.add(rk).left().padRight(6).minWidth(100);
 
-            Label rv = new Label(right[i][1], plain);
-            rv.setColor(1f, 1f, 0f, 1f);
-            statValueLabels.put(right[i][0], rv);
-            content.add(rv).left().minWidth(40);
+            if (barValsRight[i] >= 0) {
+                ProgressBarWidget rBar = new ProgressBarWidget(barWidth, barHeight);
+                rBar.setValue(barValsRight[i]);
+                statBars.put(barStatsRight[i], rBar);
+                content.add(rBar).left().size(barWidth, barHeight);
+            } else {
+                Label ql = new Label("??", numStyle);
+                statValueLabels.put(barStatsRight[i], ql);
+                content.add(ql).left();
+            }
 
-            content.row();
+            content.row().padTop(3);
         }
+
+        // --- Section: Skills (numbers) ---
+        Label skillsHeader = new Label("SKILLS", headerStyle);
+        content.add(skillsHeader).left().colspan(4).padTop(8).padBottom(2);
+        content.row();
+
+        String[] skillNames = {"Fitness", "Intelligence", "Creativity"};
+        int[]    skillVals  = {kid.fitness, kid.intelligence, kid.creativity};
+
+        Table skillRow = new Table();
+        for (int i = 0; i < skillNames.length; i++) {
+            Label sk = new Label(skillNames[i] + ": ", labelStyle);
+            Label sv = new Label(revealPerf ? skillVals[i] + "" : "??", numStyle);
+            statValueLabels.put(skillNames[i], sv);
+            skillRow.add(sk).left();
+            skillRow.add(sv).left().padRight(16);
+        }
+        content.add(skillRow).left().colspan(4);
+        content.row();
 
         statsPopup = panel[0];
         statsPopup.pack();
@@ -689,31 +934,33 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
     private void updateStatsPanel() {
         statValueLabels.get("Age").setText(statsKid.age + " yrs " + statsKid.monthAge + " mo");
-        statValueLabels.get("Health").setText(statsKid.health + "");
-        statValueLabels.get("Hunger").setText(statsKid.hunger + "");
-        statValueLabels.get("Hygiene").setText(statsKid.higiene + "");
-        statValueLabels.get("Energy").setText(statsKid.energy + "");
-        statValueLabels.get("Happiness").setText(statsKid.happiness + "");
-        statValueLabels.get("Submission").setText(statsKid.submission + "");
-        statValueLabels.get("Social").setText(statsKid.social + "");
+
+        // Update progress bars
+        updateBar("Health",  statsKid.health);
+        updateBar("Hunger",  statsKid.hunger);
+        updateBar("Hygiene", statsKid.higiene);
+        updateBar("Energy",  statsKid.energy);
+        updateBar("Happiness",  statsKid.happiness);
+        updateBar("Submission", statsKid.submission);
+        updateBar("Social",     statsKid.social);
+
         boolean heli = player.trait == BabysitterTrait.HELICOPTER_PARENT;
         boolean revealPerf = heli || performanceAssessedKids.contains(statsKid);
-        statValueLabels.get("Mental Health").setText(revealPerf ? statsKid.mentalHealth + "" : "??");
+        if (revealPerf) {
+            if (statBars.containsKey("Mental Health")) {
+                updateBar("Mental Health", statsKid.mentalHealth);
+            } else if (statValueLabels.containsKey("Mental Health")) {
+                statValueLabels.get("Mental Health").setText(statsKid.mentalHealth + "");
+            }
+        }
         statValueLabels.get("Fitness").setText(      revealPerf ? statsKid.fitness      + "" : "??");
         statValueLabels.get("Intelligence").setText( revealPerf ? statsKid.intelligence + "" : "??");
         statValueLabels.get("Creativity").setText(   revealPerf ? statsKid.creativity   + "" : "??");
-
-        setStatColor("Hunger",     statsKid.hunger  < HUNGER_DANGER);
-        setStatColor("Hygiene",    statsKid.higiene  < 20);
-        setStatColor("Energy",     statsKid.energy   < 30);
-        setStatColor("Submission", statsKid.submission < 30);
     }
 
-    private void setStatColor(String key, boolean danger) {
-        Label keyLabel = statKeyLabels.get(key);
-        Label valLabel = statValueLabels.get(key);
-        if (keyLabel != null) keyLabel.setColor(danger ? 1f : 1f, danger ? 0f : 1f, danger ? 0f : 1f, 1f); // red or white
-        if (valLabel != null) valLabel.setColor(danger ? 1f : 1f, danger ? 0f : 1f, danger ? 0f : 0f, 1f); // red or yellow
+    private void updateBar(String key, int value) {
+        ProgressBarWidget bar = statBars.get(key);
+        if (bar != null) bar.setValue(value);
     }
 
     // Available babysitters for hire
@@ -888,6 +1135,22 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
         if (statsPopup != null && statsKid != null) updateStatsPanel();
 
+        // Update conditional button tints (locked = dark, unlocked = normal)
+        if (socializeBtn != null) {
+            boolean canSocialize = kids.stream().filter(k -> !k.dead).count() >= 2;
+            socializeBtn.setColor(canSocialize ? Color.WHITE : new Color(0.25f, 0.25f, 0.25f, 1f));
+        }
+        if (videogameBtn != null) {
+            videogameBtn.setColor(KidsActions.videoGameUnlocked ? Color.WHITE : new Color(0.25f, 0.25f, 0.25f, 1f));
+        }
+
+        // Keep queue display anchored below action popup when dragged
+        if (queueDisplay != null && actionPopup != null) {
+            queueDisplay.setPosition(
+                Math.max(0, actionPopup.getX()),
+                Math.max(0, actionPopup.getY() - queueDisplay.getHeight() - 2));
+        }
+
         stage.act(delta);
 
         // Y-sort: babysitter and kids — lower Y = closer to camera = drawn on top
@@ -962,6 +1225,11 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             // Show dark comedy events when a new status is triggered
             if (triggered != null) {
                 handleStatusTrigger(kid, triggered);
+            }
+
+            // Free spawn slot when kid dies
+            if (kid.dead && kid.spawnSlot >= 0 && kid.spawnSlot < spawnSlotUsed.length && spawnSlotUsed[kid.spawnSlot]) {
+                spawnSlotUsed[kid.spawnSlot] = false;
             }
 
             checkOnlyChildDead(kid);
