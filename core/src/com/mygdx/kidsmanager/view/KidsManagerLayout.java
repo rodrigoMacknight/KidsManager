@@ -166,7 +166,13 @@ public class KidsManagerLayout {
         ActionMenu actionMenu = new ActionMenu(fonts);
         actionMenu.buildActionMenu(menuTable);
         // KidsActions is now static, actions wired in PlayScreen
-        return menuTable;
+
+        Table wrapper = new Table();
+        ScrollPane scroll = new ScrollPane(menuTable);
+        scroll.setScrollingDisabled(true, false);
+        scroll.setFadeScrollBars(false);
+        wrapper.add(scroll).expand().fill();
+        return wrapper;
     }
 
     private Table buildHiresMenu() {

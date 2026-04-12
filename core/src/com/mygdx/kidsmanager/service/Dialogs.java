@@ -11,6 +11,7 @@ import com.badlogic.gdx.scenes.scene2d.ui.Image;
 import com.badlogic.gdx.scenes.scene2d.ui.Label;
 import com.badlogic.gdx.scenes.scene2d.ui.Skin;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
+import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
@@ -307,7 +308,7 @@ public class Dialogs {
         portraitInner.setBackground(new TextureRegionDrawable(new TextureRegion(
             makeColorTexture(0.25f, 0.25f, 0.35f, 1f))));
         portraitInner.pad(5);
-        portraitInner.add(elon);
+        portraitInner.add(elon).size(120, 140);
         portraitFrame.add(portraitInner);
         content.add(portraitFrame).padBottom(12).row();
 
@@ -359,50 +360,52 @@ public class Dialogs {
     public static List<Upgrade> buildUpgradeList() {
         List<Upgrade> list = new ArrayList<>();
 
+        // ── Survival upgrades ──
         list.add(new Upgrade("Better Food", "Feed restores +10 extra hunger", 1600,
-            () -> KidsActions.feedHungerBonus += 10));
+            Upgrade.CAT_SURVIVAL, () -> KidsActions.feedHungerBonus += 10));
 
         list.add(new Upgrade("Quick Feeding", "Feed action time -25%", 1200,
-            () -> KidsActions.feedTime *= 0.75f));
+            Upgrade.CAT_SURVIVAL, () -> KidsActions.feedTime *= 0.75f));
 
         list.add(new Upgrade("Organic Meals", "Feed also gives +5 health", 2000,
-            () -> KidsActions.feedHealthBonus += 5));
+            Upgrade.CAT_SURVIVAL, () -> KidsActions.feedHealthBonus += 5));
 
         list.add(new Upgrade("Bulk Food Order", "Feed cost halved", 2400,
-            () -> KidsActions.foodCost /= 2));
+            Upgrade.CAT_SURVIVAL, () -> KidsActions.foodCost /= 2));
 
         list.add(new Upgrade("Premium Soap", "Bathe also gives +10 happiness", 1000,
-            () -> KidsActions.batheHappinessBonus += 10));
+            Upgrade.CAT_SURVIVAL, () -> KidsActions.batheHappinessBonus += 10));
 
         list.add(new Upgrade("Quick Bath", "Bathe action time -25%", 1400,
-            () -> KidsActions.batheTime *= 0.75f));
+            Upgrade.CAT_SURVIVAL, () -> KidsActions.batheTime *= 0.75f));
 
         list.add(new Upgrade("Sleep Training", "Sleep action time -30%", 1800,
-            () -> KidsActions.sleepTime *= 0.7f));
+            Upgrade.CAT_SURVIVAL, () -> KidsActions.sleepTime *= 0.7f));
 
         list.add(new Upgrade("Energy Tonic", "Sleep also gives +10 health", 1400,
-            () -> KidsActions.sleepHealthBonus += 10));
+            Upgrade.CAT_SURVIVAL, () -> KidsActions.sleepHealthBonus += 10));
 
         list.add(new Upgrade("Disciplinary Manual", "Spank gives +10 extra submission", 1000,
-            () -> KidsActions.spankSubmissionBonus += 10));
-
-        list.add(new Upgrade("Toy Box", "Play costs $40/use, gives +10 happiness & +5 creativity", 1200,
-            () -> { KidsActions.playWithPrice += 40; KidsActions.playHappinessBonus += 10; KidsActions.playCreativityBonus += 5; }));
-
-        list.add(new Upgrade("Premium Toys", "Play costs +$60/use, gives +10 extra happiness", 2000,
-            () -> { KidsActions.playWithPrice += 60; KidsActions.playHappinessBonus += 10; }));
-
-        list.add(new Upgrade("Game Console", "Unlocks video game action (+15 happiness, +10 mental health)", 900,
-            () -> KidsActions.videoGameUnlocked = true));
-
-        list.add(new Upgrade("New Game Bundle", "Video game gives +5 extra happiness & mental health", 1400,
-            () -> { KidsActions.videoGameHappinessBonus += 5; KidsActions.videoGameMentalBonus += 5; }));
+            Upgrade.CAT_SURVIVAL, () -> KidsActions.spankSubmissionBonus += 10));
 
         list.add(new Upgrade("Express Doctor", "Doctor action time -50%", 4000,
-            () -> KidsActions.doctorTime *= 0.5f));
+            Upgrade.CAT_SURVIVAL, () -> KidsActions.doctorTime *= 0.5f));
 
         list.add(new Upgrade("Psych Discount", "Psychiatrist cost -50%", 3000,
-            () -> KidsActions.psychatristCost /= 2));
+            Upgrade.CAT_SURVIVAL, () -> KidsActions.psychatristCost /= 2));
+
+        // ── Well-being upgrades ──
+        list.add(new Upgrade("Toy Box", "Play costs $40/use, gives +10 happiness & +5 creativity", 1200,
+            Upgrade.CAT_WELLBEING, () -> { KidsActions.playWithPrice += 40; KidsActions.playHappinessBonus += 10; KidsActions.playCreativityBonus += 5; }));
+
+        list.add(new Upgrade("Premium Toys", "Play costs +$60/use, gives +10 extra happiness", 2000,
+            Upgrade.CAT_WELLBEING, () -> { KidsActions.playWithPrice += 60; KidsActions.playHappinessBonus += 10; }));
+
+        list.add(new Upgrade("Game Console", "Unlocks video game action (+15 happiness, +10 mental health)", 900,
+            Upgrade.CAT_WELLBEING, () -> KidsActions.videoGameUnlocked = true));
+
+        list.add(new Upgrade("New Game Bundle", "Video game gives +5 extra happiness & mental health", 1400,
+            Upgrade.CAT_WELLBEING, () -> { KidsActions.videoGameHappinessBonus += 5; KidsActions.videoGameMentalBonus += 5; }));
 
         return list;
     }
@@ -492,6 +495,10 @@ public class Dialogs {
     }
 
     public void showShopDialog(Stage stage, List<Upgrade> upgrades) {
+        showShopDialog(stage, upgrades, false);
+    }
+
+    private void showShopDialog(Stage stage, List<Upgrade> upgrades, boolean showServices) {
         notifyDialogShown();
 
         Color borderColor  = new Color(61/255f,  166/255f, 255/255f, 1f);
@@ -514,7 +521,7 @@ public class Dialogs {
         titleBar.setBackground(new TextureRegionDrawable(new TextureRegion(
             makeColorTexture(titleBgColor.r, titleBgColor.g, titleBgColor.b, 1f))));
         titleBar.pad(8, 12, 8, 12);
-        titleBar.add(new Label("Shop — Upgrades",
+        titleBar.add(new Label("Shop",
             new Label.LabelStyle(fonts.font12, Color.WHITE))).expandX().left();
 
         TextButton.TextButtonStyle closeStyle = new TextButton.TextButtonStyle();
@@ -532,143 +539,156 @@ public class Dialogs {
         titleBar.add(closeBtn).width(28).height(28);
         inner.add(titleBar).fillX().row();
 
+        // ── Tab bar ──
+        Table tabBar = new Table();
+        tabBar.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(0.18f, 0.22f, 0.50f, 1f))));
+        tabBar.pad(4, 12, 4, 12);
+
+        TextButton.TextButtonStyle activeTabStyle = new TextButton.TextButtonStyle();
+        activeTabStyle.font = fonts.font12;
+        activeTabStyle.fontColor = new Color(1f, 1f, 0f, 1f);
+        activeTabStyle.up = new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(titleBgColor.r, titleBgColor.g, titleBgColor.b, 1f)));
+
+        TextButton.TextButtonStyle inactiveTabStyle = new TextButton.TextButtonStyle();
+        inactiveTabStyle.font = fonts.font12;
+        inactiveTabStyle.fontColor = new Color(0.7f, 0.7f, 0.7f, 1f);
+        inactiveTabStyle.up = new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(0.22f, 0.28f, 0.55f, 1f)));
+
+        TextButton upgradesTab = new TextButton("Upgrades", showServices ? inactiveTabStyle : activeTabStyle);
+        upgradesTab.addListener(new ClickListener() {
+            @Override public void clicked(InputEvent event, float x, float y) {
+                if (showServices) {
+                    outer.remove();
+                    notifyDialogHidden();
+                    showShopDialog(stage, upgrades, false);
+                }
+            }
+        });
+        TextButton servicesTab = new TextButton("Services", showServices ? activeTabStyle : inactiveTabStyle);
+        servicesTab.addListener(new ClickListener() {
+            @Override public void clicked(InputEvent event, float x, float y) {
+                if (!showServices) {
+                    outer.remove();
+                    notifyDialogHidden();
+                    showShopDialog(stage, upgrades, true);
+                }
+            }
+        });
+        tabBar.add(upgradesTab).width(90).height(28).padRight(4);
+        tabBar.add(servicesTab).width(90).height(28);
+        tabBar.add().expandX(); // push tabs left
+        inner.add(tabBar).fillX().row();
+
         // Separator
         Table sep = new Table();
         sep.setBackground(new TextureRegionDrawable(new TextureRegion(
             makeColorTexture(0.2f, 0.2f, 0.2f, 1f))));
         inner.add(sep).fillX().height(2).row();
 
-        // Balance label (live reference — rebuilt on reopen)
+        // Balance label
         Label.LabelStyle plain = new Label.LabelStyle(fonts.font12, Color.WHITE);
         Label balanceLbl = new Label("Kids budget: $" + (int) PlayScreen.player.kidsBalance, plain);
         balanceLbl.setColor(1f, 1f, 0f, 1f);
         inner.add(balanceLbl).padTop(8).padLeft(16).left().row();
 
-        // Upgrade grid — 2 columns
         Label.LabelStyle nameStyle = new Label.LabelStyle(fonts.font12, Color.WHITE);
         Label.LabelStyle descStyle = new Label.LabelStyle(fonts.font7,  Color.WHITE);
 
-        Table grid = new Table();
-        grid.pad(8, 12, 12, 12);
-        grid.defaults().padBottom(6).padRight(8);
+        // Fixed content area size so both tabs have the same window dimensions
+        float contentWidth = 700;
+        float contentHeight = 400;
 
-        int col = 0;
-        for (Upgrade upgrade : upgrades) {
-            Table row = new Table();
-            boolean canAfford = PlayScreen.player.kidsBalance >= upgrade.cost;
+        if (!showServices) {
+            // ── UPGRADES TAB ──
+            String[] categories = { Upgrade.CAT_SURVIVAL, Upgrade.CAT_WELLBEING, Upgrade.CAT_GROWTH };
+            Label.LabelStyle sectionStyle = new Label.LabelStyle(fonts.font12, new Color(1f, 1f, 0.4f, 1f));
 
-            Color bg = upgrade.purchased ? purchasedBg : rowBg;
-            row.setBackground(new TextureRegionDrawable(new TextureRegion(
-                makeColorTexture(bg.r, bg.g, bg.b, bg.a))));
-            row.pad(8, 12, 8, 12);
+            Table grid = new Table();
+            grid.pad(4, 12, 12, 12);
+            grid.top();
 
-            Table info = new Table();
-            Label nameLbl = new Label(upgrade.name, nameStyle);
-            nameLbl.setColor(upgrade.purchased ? new Color(0.6f, 0.6f, 0.6f, 1f) : Color.WHITE);
-            Label descLbl = new Label(upgrade.description, descStyle);
-            descLbl.setColor(0.85f, 0.85f, 0.85f, 1f);
-            info.add(nameLbl).left().row();
-            info.add(descLbl).left();
-            row.add(info).expandX().left().padRight(8);
+            for (String category : categories) {
+                java.util.List<Upgrade> catUpgrades = new java.util.ArrayList<>();
+                for (Upgrade u : upgrades) {
+                    if (u.category.equals(category)) catUpgrades.add(u);
+                }
+                if (catUpgrades.isEmpty()) continue;
 
-            Label costLbl = new Label("$" + upgrade.cost, plain);
-            costLbl.setColor(canAfford && !upgrade.purchased ? new Color(0.3f, 1f, 0.3f, 1f) : new Color(0.6f, 0.6f, 0.6f, 1f));
-            row.add(costLbl).width(60).right().padRight(6);
+                // Section header
+                grid.add(new Label(category, sectionStyle)).left().padTop(8).padBottom(4).row();
 
-            TextButton.TextButtonStyle btnStyle = new TextButton.TextButtonStyle();
-            btnStyle.font = fonts.font12;
-            if (upgrade.purchased) {
-                btnStyle.fontColor = new Color(0.5f, 0.5f, 0.5f, 1f);
-                btnStyle.up = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.3f, 0.3f, 0.3f, 1f)));
-                TextButton btn = new TextButton("Bought", btnStyle);
-                btn.setDisabled(true);
-                row.add(btn).width(70).height(28);
-            } else if (!canAfford) {
-                btnStyle.fontColor = new Color(0.5f, 0.5f, 0.5f, 1f);
-                btnStyle.up = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.3f, 0.3f, 0.3f, 1f)));
-                TextButton btn = new TextButton("Buy", btnStyle);
-                btn.setDisabled(true);
-                row.add(btn).width(70).height(28);
-            } else {
-                btnStyle.fontColor = new Color(1f, 1f, 0f, 1f);
-                btnStyle.up   = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.2f, 0.6f, 0.2f, 1f)));
-                btnStyle.down = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.1f, 0.4f, 0.1f, 1f)));
-                TextButton btn = new TextButton("Buy", btnStyle);
-                btn.addListener(new ClickListener() {
-                    @Override public void clicked(InputEvent event, float x, float y) {
-                        PlayScreen.player.kidsBalance -= upgrade.cost;
-                        upgrade.purchased = true;
-                        upgrade.effect.run();
-                        outer.remove();
-                        notifyDialogHidden();
-                        showShopDialog(stage, upgrades);
-                    }
-                });
-                row.add(btn).width(70).height(28);
+                // Section separator
+                Table catSep = new Table();
+                catSep.setBackground(new TextureRegionDrawable(new TextureRegion(
+                    makeColorTexture(1f, 1f, 0.4f, 0.3f))));
+                grid.add(catSep).fillX().height(1).padBottom(6).row();
+
+                for (Upgrade upgrade : catUpgrades) {
+                    Table row = buildUpgradeRow(upgrade, nameStyle, descStyle, plain, rowBg, purchasedBg,
+                        outer, stage, upgrades, showServices);
+                    grid.add(row).fillX().expandX().padBottom(6).row();
+                }
             }
 
-            grid.add(row).fillX().expandX();
-            col++;
-            if (col % 2 == 0) { grid.row(); }
-        }
-        // Close last row if odd number of upgrades
-        if (col % 2 != 0) grid.row();
-
-        inner.add(grid).fill().minWidth(700).row();
-
-        // ── Services section ──
-        Table servicesSep = new Table();
-        servicesSep.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(0.2f, 0.2f, 0.2f, 1f))));
-        inner.add(servicesSep).fillX().height(2).row();
-
-        Label servicesTitle = new Label("Services", new Label.LabelStyle(fonts.font12, new Color(1f, 1f, 0.4f, 1f)));
-        inner.add(servicesTitle).left().padLeft(16).padTop(8).padBottom(6).row();
-
-        final int PERF_DOCTOR_COST = 500;
-        Table serviceRow = new Table();
-        serviceRow.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(rowBg.r, rowBg.g, rowBg.b, 1f))));
-        serviceRow.pad(8, 12, 8, 12);
-
-        Table serviceInfo = new Table();
-        serviceInfo.add(new Label("Performance Doctor Visit", nameStyle)).left().row();
-        Label serviceDesc = new Label("Reveals Intelligence, Fitness & Creativity of all kids", descStyle);
-        serviceDesc.setColor(0.85f, 0.85f, 0.85f, 1f);
-        serviceInfo.add(serviceDesc).left();
-        serviceRow.add(serviceInfo).expandX().left().padRight(8);
-
-        boolean canAffordService = PlayScreen.player.kidsBalance >= PERF_DOCTOR_COST;
-        Label serviceCostLbl = new Label("$" + PERF_DOCTOR_COST, plain);
-        serviceCostLbl.setColor(canAffordService ? new Color(0.3f, 1f, 0.3f, 1f) : new Color(0.6f, 0.6f, 0.6f, 1f));
-        serviceRow.add(serviceCostLbl).width(60).right().padRight(6);
-
-        TextButton.TextButtonStyle svcBtnStyle = new TextButton.TextButtonStyle();
-        svcBtnStyle.font = fonts.font12;
-        if (!canAffordService) {
-            svcBtnStyle.fontColor = new Color(0.5f, 0.5f, 0.5f, 1f);
-            svcBtnStyle.up = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.3f, 0.3f, 0.3f, 1f)));
-            TextButton svcBtn = new TextButton("Buy", svcBtnStyle);
-            svcBtn.setDisabled(true);
-            serviceRow.add(svcBtn).width(70).height(28);
+            ScrollPane scrollPane = new ScrollPane(grid);
+            scrollPane.setScrollingDisabled(true, false);
+            scrollPane.setFadeScrollBars(false);
+            inner.add(scrollPane).width(contentWidth).height(contentHeight).row();
         } else {
-            svcBtnStyle.fontColor = new Color(1f, 1f, 0f, 1f);
-            svcBtnStyle.up   = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.2f, 0.6f, 0.2f, 1f)));
-            svcBtnStyle.down = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.1f, 0.4f, 0.1f, 1f)));
-            TextButton svcBtn = new TextButton("Buy", svcBtnStyle);
-            svcBtn.addListener(new ClickListener() {
-                @Override public void clicked(InputEvent event, float x, float y) {
-                    PlayScreen.player.kidsBalance -= PERF_DOCTOR_COST;
-                    PlayScreen.performanceAssessedKids.addAll(PlayScreen.kids);
-                    outer.remove();
-                    notifyDialogHidden();
-                    showPerformanceReport(stage, upgrades);
-                }
-            });
-            serviceRow.add(svcBtn).width(70).height(28);
-        }
+            // ── SERVICES TAB ──
+            Table servicesGrid = new Table();
+            servicesGrid.pad(8, 12, 12, 12);
+            servicesGrid.top();
 
-        inner.add(serviceRow).fillX().pad(0, 12, 12, 12).row();
+            final int PERF_DOCTOR_COST = 500;
+            Table serviceRow = new Table();
+            serviceRow.setBackground(new TextureRegionDrawable(new TextureRegion(
+                makeColorTexture(rowBg.r, rowBg.g, rowBg.b, 1f))));
+            serviceRow.pad(8, 12, 8, 12);
+
+            Table serviceInfo = new Table();
+            serviceInfo.add(new Label("Performance Doctor Visit", nameStyle)).left().row();
+            Label serviceDesc = new Label("Reveals Intelligence, Fitness & Creativity of all kids", descStyle);
+            serviceDesc.setColor(0.85f, 0.85f, 0.85f, 1f);
+            serviceInfo.add(serviceDesc).left();
+            serviceRow.add(serviceInfo).expandX().left().padRight(8);
+
+            boolean canAffordService = PlayScreen.player.kidsBalance >= PERF_DOCTOR_COST;
+            Label serviceCostLbl = new Label("$" + PERF_DOCTOR_COST, plain);
+            serviceCostLbl.setColor(canAffordService ? new Color(0.3f, 1f, 0.3f, 1f) : new Color(0.6f, 0.6f, 0.6f, 1f));
+            serviceRow.add(serviceCostLbl).width(60).right().padRight(6);
+
+            TextButton.TextButtonStyle svcBtnStyle = new TextButton.TextButtonStyle();
+            svcBtnStyle.font = fonts.font12;
+            if (!canAffordService) {
+                svcBtnStyle.fontColor = new Color(0.5f, 0.5f, 0.5f, 1f);
+                svcBtnStyle.up = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.3f, 0.3f, 0.3f, 1f)));
+                TextButton svcBtn = new TextButton("Buy", svcBtnStyle);
+                svcBtn.setDisabled(true);
+                serviceRow.add(svcBtn).width(70).height(28);
+            } else {
+                svcBtnStyle.fontColor = new Color(1f, 1f, 0f, 1f);
+                svcBtnStyle.up   = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.2f, 0.6f, 0.2f, 1f)));
+                svcBtnStyle.down = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.1f, 0.4f, 0.1f, 1f)));
+                TextButton svcBtn = new TextButton("Buy", svcBtnStyle);
+                svcBtn.addListener(new ClickListener() {
+                    @Override public void clicked(InputEvent event, float x, float y) {
+                        PlayScreen.player.kidsBalance -= PERF_DOCTOR_COST;
+                        PlayScreen.performanceAssessedKids.addAll(PlayScreen.kids);
+                        outer.remove();
+                        notifyDialogHidden();
+                        showPerformanceReport(stage, upgrades);
+                    }
+                });
+                serviceRow.add(svcBtn).width(70).height(28);
+            }
+
+            servicesGrid.add(serviceRow).fillX().row();
+            inner.add(servicesGrid).width(contentWidth).height(contentHeight).row();
+        }
 
         outer.add(inner).fill();
         outer.pack();
@@ -677,6 +697,65 @@ public class Dialogs {
             (stage.getHeight() - outer.getHeight()) / 2
         );
         stage.addActor(outer);
+    }
+
+    /** Builds a single upgrade row widget used by the shop Upgrades tab. */
+    private Table buildUpgradeRow(Upgrade upgrade, Label.LabelStyle nameStyle, Label.LabelStyle descStyle,
+            Label.LabelStyle plain, Color rowBg, Color purchasedBg,
+            Table outer, Stage stage, List<Upgrade> upgrades, boolean showServices) {
+        Table row = new Table();
+        boolean canAfford = PlayScreen.player.kidsBalance >= upgrade.cost;
+
+        Color bg = upgrade.purchased ? purchasedBg : rowBg;
+        row.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(bg.r, bg.g, bg.b, bg.a))));
+        row.pad(8, 12, 8, 12);
+
+        Table info = new Table();
+        Label nameLbl = new Label(upgrade.name, nameStyle);
+        nameLbl.setColor(upgrade.purchased ? new Color(0.6f, 0.6f, 0.6f, 1f) : Color.WHITE);
+        Label descLbl = new Label(upgrade.description, descStyle);
+        descLbl.setColor(0.85f, 0.85f, 0.85f, 1f);
+        info.add(nameLbl).left().row();
+        info.add(descLbl).left();
+        row.add(info).expandX().left().padRight(8);
+
+        Label costLbl = new Label("$" + upgrade.cost, plain);
+        costLbl.setColor(canAfford && !upgrade.purchased ? new Color(0.3f, 1f, 0.3f, 1f) : new Color(0.6f, 0.6f, 0.6f, 1f));
+        row.add(costLbl).width(60).right().padRight(6);
+
+        TextButton.TextButtonStyle btnStyle = new TextButton.TextButtonStyle();
+        btnStyle.font = fonts.font12;
+        if (upgrade.purchased) {
+            btnStyle.fontColor = new Color(0.5f, 0.5f, 0.5f, 1f);
+            btnStyle.up = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.3f, 0.3f, 0.3f, 1f)));
+            TextButton btn = new TextButton("Bought", btnStyle);
+            btn.setDisabled(true);
+            row.add(btn).width(70).height(28);
+        } else if (!canAfford) {
+            btnStyle.fontColor = new Color(0.5f, 0.5f, 0.5f, 1f);
+            btnStyle.up = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.3f, 0.3f, 0.3f, 1f)));
+            TextButton btn = new TextButton("Buy", btnStyle);
+            btn.setDisabled(true);
+            row.add(btn).width(70).height(28);
+        } else {
+            btnStyle.fontColor = new Color(1f, 1f, 0f, 1f);
+            btnStyle.up   = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.2f, 0.6f, 0.2f, 1f)));
+            btnStyle.down = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.1f, 0.4f, 0.1f, 1f)));
+            TextButton btn = new TextButton("Buy", btnStyle);
+            btn.addListener(new ClickListener() {
+                @Override public void clicked(InputEvent event, float x, float y) {
+                    PlayScreen.player.kidsBalance -= upgrade.cost;
+                    upgrade.purchased = true;
+                    upgrade.effect.run();
+                    outer.remove();
+                    notifyDialogHidden();
+                    showShopDialog(stage, upgrades, showServices);
+                }
+            });
+            row.add(btn).width(70).height(28);
+        }
+        return row;
     }
 
     private void showPerformanceReport(Stage stage, List<Upgrade> upgrades) {
@@ -840,7 +919,7 @@ public class Dialogs {
         portraitInner.setBackground(new TextureRegionDrawable(new TextureRegion(
             makeColorTexture(0.25f, 0.25f, 0.35f, 1f)))); // slightly lighter inner
         portraitInner.pad(5);
-        portraitInner.add(elon);
+        portraitInner.add(elon).size(120, 140);
 
         portraitFrame.add(portraitInner);
         content.add(portraitFrame).padBottom(16).row();

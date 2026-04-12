@@ -58,6 +58,7 @@ public class ActionMenu {
 
         Texture psychatristButtonUp = new Texture(Gdx.files.internal("buttons/psychyatristBtn.png"));
         psychatristButton = buildActionButtn(null, psychatristButtonUp, psychatristButtonUp);
+        psychatristButton.setColor(0.35f, 0.35f, 0.35f, 1f);
 
         Label slap = new Label("Slap", fonts.font7LabelStyle);
         Label medic = new Label("Doctor", fonts.font7LabelStyle);
@@ -65,6 +66,9 @@ public class ActionMenu {
         Label hitKidPrice = new Label("$0", fonts.font12LabelStyle);
         Label medicPrice = new Label("$" + KidsActions.medicCost, fonts.font12LabelStyle);
         Label psychiatristPrice = new Label("$" + KidsActions.psychatristCost, fonts.font12LabelStyle);
+        Label slapStats = new Label("+subm 20", fonts.font7LabelStyle);
+        Label medicStats = new Label("+health 100", fonts.font7LabelStyle);
+        Label psychiatristStats = new Label("+mental 100", fonts.font7LabelStyle);
 
         table.row();
         table.add(hitKidButton).height(70).expandX().top().center().padTop(15);
@@ -78,6 +82,10 @@ public class ActionMenu {
         table.add(hitKidPrice).height(20).top().center();
         table.add(medicPrice).height(20).top().center();
         table.add(psychiatristPrice).height(20).top().center();
+        table.row();
+        table.add(slapStats).height(15).top().center();
+        table.add(medicStats).height(15).top().center();
+        table.add(psychiatristStats).height(15).top().center();
     }
     private void buildSkillsActions(Table table) {
         Texture musicButtonUp = new Texture(Gdx.files.internal("buttons/musicBtnUp.png"));
@@ -98,6 +106,9 @@ public class ActionMenu {
         Label exercisePrice = new Label("$" + KidsActions.exercisePrice, fonts.font12LabelStyle);
         Label studyPrice = new Label("$" + KidsActions.studyPrice, fonts.font12LabelStyle);
         Label musicPrice = new Label("$" + KidsActions.guitarPrice, fonts.font12LabelStyle);
+        Label exerciseStats = new Label("+fitness 20", fonts.font7LabelStyle);
+        Label studyStats = new Label("+intel 5", fonts.font7LabelStyle);
+        Label musicStats = new Label("+creat 5", fonts.font7LabelStyle);
 
         table.row();
         table.add(exerciseButton).height(70).expandX().top().center().padTop(15);
@@ -111,6 +122,10 @@ public class ActionMenu {
         table.add(exercisePrice).height(20).top().center();
         table.add(studyPrice).height(20).top().center();
         table.add(musicPrice).height(20).top().center();
+        table.row();
+        table.add(exerciseStats).height(15).top().center();
+        table.add(studyStats).height(15).top().center();
+        table.add(musicStats).height(15).top().center();
     }
     private void buildWellBeingActions(Table table) {
 
@@ -130,6 +145,9 @@ public class ActionMenu {
         Label socializePrice = new Label("$" + KidsActions.socializePrice, fonts.font12LabelStyle);
         Label playWithKidPrice = new Label("$" + KidsActions.playWithPrice, fonts.font12LabelStyle);
         Label playVideoGamePrice = new Label("$" + KidsActions.playVideoGamePrice, fonts.font12LabelStyle);
+        Label socializeStats = new Label("+social 40", fonts.font7LabelStyle);
+        Label playWithKidStats = new Label("+happy " + (20 + KidsActions.playHappinessBonus), fonts.font7LabelStyle);
+        Label playVideoGameStats = new Label("+happy 15 +mental 10", fonts.font7LabelStyle);
         table.row();
         table.add(socializeButton).height(70).expandX().top().center().padTop(15);
         table.add(playButton).height(70).expandX().top().center().padTop(15);
@@ -142,6 +160,10 @@ public class ActionMenu {
         table.add(socializePrice).height(20).top().center();
         table.add(playWithKidPrice).height(20).top().center();
         table.add(playVideoGamePrice).height(20).top().center();
+        table.row();
+        table.add(socializeStats).height(15).top().center();
+        table.add(playWithKidStats).height(15).top().center();
+        table.add(playVideoGameStats).height(15).top().center();
     }
     private void buildBasicActions(Table table) {
         Texture bathButtonUp = new Texture(Gdx.files.internal("buttons/bathBtnUp.png"));
@@ -160,6 +182,9 @@ public class ActionMenu {
         Label bathPrice = new Label("$" + KidsActions.bathCost, fonts.font12LabelStyle);
         Label foodPrice = new Label("$" + KidsActions.foodCost, fonts.font12LabelStyle);
         Label sleepPrice = new Label("$" + KidsActions.sleepPrice, fonts.font12LabelStyle);
+        Label bathStats = new Label("+hygiene 100", fonts.font7LabelStyle);
+        Label foodStats = new Label("+hunger " + (20 + KidsActions.feedHungerBonus), fonts.font7LabelStyle);
+        Label sleepStats = new Label("+energy 100", fonts.font7LabelStyle);
 
         table.row();
         table.add(bathButton).height(70).expandX().top().center().padTop(15);
@@ -173,6 +198,10 @@ public class ActionMenu {
         table.add(bathPrice).height(20).top().center();
         table.add(foodPrice).height(20).top().center();
         table.add(sleepPrice).height(20).top().center();
+        table.row();
+        table.add(bathStats).height(15).top().center();
+        table.add(foodStats).height(15).top().center();
+        table.add(sleepStats).height(15).top().center();
     }
     private ImageButton buildActionButtn(ClickListener clickListener, Texture defaultTexture, Texture downTexture) {
         float buttonSize = 90f;

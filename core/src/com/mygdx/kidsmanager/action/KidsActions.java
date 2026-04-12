@@ -38,18 +38,18 @@ public class KidsActions {
     public static int   videoGameMentalBonus    = 0;  // extra mental health on videogame
 
     // How long each action takes once the babysitter is next to the kid (real seconds)
-    public static float feedTime         = 2f  * actionTimeMultiplier;
-    public static float batheTime        = 3f  * actionTimeMultiplier;
-    public static float sleepTime        = 4f  * actionTimeMultiplier;
-    public static float spankTime        = 1f  * actionTimeMultiplier;
-    public static float playTime         = 3f  * actionTimeMultiplier;
-    public static float socializeTime    = 3f  * actionTimeMultiplier;
-    public static float exerciseTime     = 4f  * actionTimeMultiplier;
-    public static float studyTime        = 4f  * actionTimeMultiplier;
-    public static float musicTime        = 3f  * actionTimeMultiplier;
-    public static float videogameTime    = 2f  * actionTimeMultiplier;
-    public static float doctorTime       = 5f  * actionTimeMultiplier;
-    public static float psychiatristTime = 5f  * actionTimeMultiplier;
+    public static float feedTime         = 3f  * actionTimeMultiplier;
+    public static float batheTime        = 4f  * actionTimeMultiplier;
+    public static float sleepTime        = 5f  * actionTimeMultiplier;
+    public static float spankTime        = 2f  * actionTimeMultiplier;
+    public static float playTime         = 4f  * actionTimeMultiplier;
+    public static float socializeTime    = 4f  * actionTimeMultiplier;
+    public static float exerciseTime     = 5f  * actionTimeMultiplier;
+    public static float studyTime        = 5f  * actionTimeMultiplier;
+    public static float musicTime        = 4f  * actionTimeMultiplier;
+    public static float videogameTime    = 3f  * actionTimeMultiplier;
+    public static float doctorTime       = 6f  * actionTimeMultiplier;
+    public static float psychiatristTime = 6f  * actionTimeMultiplier;
 
     /**
      * Checks if the babysitter can perform a paid action on the kid.

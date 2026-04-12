@@ -22,11 +22,11 @@ import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
-import com.badlogic.gdx.utils.viewport.FitViewport;
+import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.mygdx.kidsmanager.service.SoftwareCursor;
 public class MainMenuScreen extends ScreenAdapter {
-	public static final String VERSION = "v0.03";
+	public static final String VERSION = "v0.06";
 
 	private static final float WORLD_WIDTH = 1280f;
 	private static final float WORLD_HEIGHT = 720f;
@@ -60,7 +60,7 @@ public class MainMenuScreen extends ScreenAdapter {
 		menuLogo = new Texture("menu_logo.png");
 
 		camera = new OrthographicCamera();
-		viewport = new FitViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
+		viewport = new ExtendViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
 		viewport.apply();
 		camera.update();
 

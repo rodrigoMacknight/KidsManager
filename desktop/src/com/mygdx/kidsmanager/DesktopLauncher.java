@@ -18,8 +18,7 @@ public class DesktopLauncher {
 			Lwjgl3ApplicationConfiguration.getDisplayMode().height
 		);
 		config.setWindowPosition(0, 0);
-		// Always on top so the game stays visible when clicking other windows
-		GLFW.glfwWindowHint(GLFW.GLFW_FLOATING, GLFW.GLFW_TRUE);
+		// Note: GLFW_FLOATING (always-on-top) breaks Discord screen share — removed
 		new Lwjgl3Application(new KidsManagerGame(), config);
 	}
 }
