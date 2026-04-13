@@ -191,9 +191,15 @@ public class KidsManagerLayout {
     }
 
     private Table buildOptionsMenu() {
-        Table menuTable = new Table();
-        buildOptionMenu(menuTable);
-        return menuTable;
+        float panelW = (stage.getWidth() * 3f) / 12f - 24f;
+        Table content = OptionsPanel.build(fonts.font12, fonts.font10, PlayScreen.audioManager, panelW);
+
+        Table wrapper = new Table();
+        ScrollPane scroll = new ScrollPane(content);
+        scroll.setScrollingDisabled(true, false);
+        scroll.setFadeScrollBars(false);
+        wrapper.add(scroll).expand().fill();
+        return wrapper;
     }
 
     private Table buildMenuSelector() {
@@ -347,12 +353,6 @@ public class KidsManagerLayout {
 //        table.add(playButton).expand().top().center().padTop(5);
     }
 
-    private void buildOptionMenu(Table table) {
-        table.row();
-//        table.add(bathButton).expand().top().center().padTop(5);
-//        table.add(foodButton).expand().top().center().padTop(5);
-//        table.add(playButton).expand().top().center().padTop(5);
-    }
 
     private void buildStatus(Table table) {
         for (int i = 0; i < 11; i++) {

@@ -14,6 +14,8 @@ import com.badlogic.gdx.graphics.Camera;
 public class SoftwareCursor {
     private static Texture texture;
     private static TextureRegion region;
+    private static Texture texturePressed;
+    private static TextureRegion regionPressed;
     private static final int SIZE = 64;
     private static final int HOTSPOT_X = 32; // offset so the "finger tip" is at click point
     private static final int HOTSPOT_Y = 0;
@@ -26,6 +28,11 @@ public class SoftwareCursor {
             texture = new Texture(Gdx.files.internal("babyhand.png"));
             texture.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
             region = new TextureRegion(texture);
+        }
+        if (texturePressed == null) {
+            texturePressed = new Texture(Gdx.files.internal("babyCursorHandPressed.png"));
+            texturePressed.setFilter(Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
+            regionPressed = new TextureRegion(texturePressed);
         }
         batch = new SpriteBatch();
         // Hide the OS cursor
@@ -43,10 +50,12 @@ public class SoftwareCursor {
 
         batch.setProjectionMatrix(camera.combined);
         batch.begin();
+        boolean pressed = Gdx.input.isButtonPressed(com.badlogic.gdx.Input.Buttons.LEFT);
+        TextureRegion active = pressed ? regionPressed : region;
         // Draw rotated 40° CCW around the hotspot (origin = hotspot relative to bottom-left of sprite)
         float originX = HOTSPOT_X;
         float originY = SIZE - HOTSPOT_Y; // hotspot from bottom-left
-        batch.draw(region,
+        batch.draw(active,
                 tmp.x - originX - 5, tmp.y - originY + 8, // position (nudged left 5, up 8)
                 originX, originY,                   // origin for rotation
                 SIZE, SIZE,                          // width, height

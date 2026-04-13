@@ -10,6 +10,7 @@ public class Babysitter {
     public boolean hired = false;
     public int stamina = 0;
     public BabysitterActor actor = null; // Visual representation in nursery
+    public Kid currentTarget = null;     // Kid this babysitter is currently walking toward
 
     public Babysitter(String name, int age, int workHours, int salary, int efficiency, String portraitFile) {
         this.name = name;

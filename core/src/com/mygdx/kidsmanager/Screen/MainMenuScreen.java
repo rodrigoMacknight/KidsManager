@@ -139,8 +139,15 @@ public class MainMenuScreen extends ScreenAdapter {
 		addHoverEffect(howToPlayBtn);
 		buttonTable.add(howToPlayBtn).width(240).height(50).pad(6).row();
 
-		// Options button (disabled)
-		TextButton optionsBtn = new TextButton("Options", disabledStyle);
+		// Options button
+		TextButton optionsBtn = new TextButton("Options", buttonStyle);
+		optionsBtn.addListener(new ClickListener() {
+			@Override
+			public void clicked(InputEvent event, float x, float y) {
+				showOptionsOverlay();
+			}
+		});
+		addHoverEffect(optionsBtn);
 		buttonTable.add(optionsBtn).width(240).height(50).pad(6).row();
 
 		// Stats button (disabled)
@@ -233,6 +240,52 @@ public class MainMenuScreen extends ScreenAdapter {
 		Texture t = new Texture(p);
 		p.dispose();
 		return t;
+	}
+
+	private void showOptionsOverlay() {
+		// Dim overlay
+		Table overlay = new Table();
+		overlay.setFillParent(true);
+		overlay.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0f, 0f, 0f, 0.6f))));
+
+		// Panel
+		Table panel = new Table();
+		panel.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.18f, 0.22f, 0.38f, 1f))));
+
+		// Title bar
+		Table titleBar = new Table();
+		titleBar.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.12f, 0.16f, 0.32f, 1f))));
+		titleBar.pad(10, 20, 10, 20);
+		titleBar.add(new Label("Options", new Label.LabelStyle(menuFont, Color.WHITE))).expandX().center();
+		panel.add(titleBar).fillX().row();
+
+		// Blue separator
+		Table sep = new Table();
+		sep.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.4f, 0.6f, 1f, 1f))));
+		panel.add(sep).fillX().height(2).row();
+
+		// Scrollable options content (audioManager is null — main menu has no live audio)
+		Table content = com.mygdx.kidsmanager.view.OptionsPanel.build(menuFont, menuFont, null, 340f);
+		ScrollPane scroll = new ScrollPane(content);
+		scroll.setScrollingDisabled(true, false);
+		scroll.setFadeScrollBars(false);
+		panel.add(scroll).width(400).height(460).row();
+
+		// Close button
+		Table btnRow = new Table();
+		btnRow.pad(10);
+		TextButton closeBtn = new TextButton("Close", createButtonStyle());
+		closeBtn.addListener(new ClickListener() {
+			@Override
+			public void clicked(InputEvent event, float x, float y) {
+				overlay.remove();
+			}
+		});
+		btnRow.add(closeBtn).width(160).height(44);
+		panel.add(btnRow).center().row();
+
+		overlay.add(panel);
+		stage.addActor(overlay);
 	}
 
 	private void showHowToPlay() {

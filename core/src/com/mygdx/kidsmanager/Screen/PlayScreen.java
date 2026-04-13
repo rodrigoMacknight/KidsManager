@@ -2,10 +2,13 @@ package com.mygdx.kidsmanager.Screen;
 
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
+import com.badlogic.gdx.Graphics;
 import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Camera;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
+import com.badlogic.gdx.graphics.glutils.FrameBuffer;
+import com.badlogic.gdx.math.Matrix4;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
@@ -28,6 +31,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 
+import com.mygdx.kidsmanager.KidsManagerGame;
 import com.mygdx.kidsmanager.action.KidsActions;
 import com.mygdx.kidsmanager.service.SoftwareCursor;
 import com.mygdx.kidsmanager.domain.*;
@@ -86,9 +90,12 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private Camera camera;
     private Viewport viewport;
     private SoftwareCursor softwareCursor;
+    private SpriteBatch popupBatch;
+    private FrameBuffer popupFbo;
+    private float popupAlpha = 1f;
 
     private final Fonts fonts;
-    private static final int TOTAL_DAYS = 120_000;
+    private static final int TOTAL_DAYS = 10_000;
     private int daysPassed = 0;
 
     private Label dayLabel;
@@ -161,7 +168,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
     Dialogs dialogs;
     Skin skin;
-    private AudioManager audioManager;
+    public static AudioManager audioManager;
     private List<com.mygdx.kidsmanager.domain.Upgrade> upgrades;
 
     public PlayScreen() {
@@ -174,7 +181,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         KidsActions.batheHappinessBonus  = 0;
         KidsActions.sleepHealthBonus     = 0;
         KidsActions.spankSubmissionBonus = 0;
-        speedMultiplier = 1;
+        speedMultiplier = Gdx.app.getPreferences("KidsManagerSave").getFloat("settings.defaultSpeed", 1f);
         selectedKid = null;
         selectedHire = null;
         selectedTrait = null;
@@ -182,6 +189,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
         skin = new Skin(Gdx.files.internal("skin/uiskin.json"));
         batch = new SpriteBatch();
+        popupBatch = new SpriteBatch();
         camera = new OrthographicCamera();
         viewport = new ExtendViewport(WORLD_WIDTH, WORLD_HEIGHT, camera);
 
@@ -270,7 +278,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
         Label.LabelStyle labelStyle = new Label.LabelStyle(fonts.font12, Color.WHITE);
 
-        dayLabel         = new Label("Day 0 / 120,000", labelStyle);
+        dayLabel         = new Label("Day 0 / 10,000", labelStyle);
         progressLabel    = new Label("$0 / $750k",      labelStyle);
         kidsBalanceLabel = new Label("Kids: $8000",     labelStyle);
         dayLabel.setColor(1f, 1f, 0f, 1f);
@@ -805,7 +813,10 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
         actionPopup = panel[0];
         actionPopup.pack();
-        float px = Math.min(kid.getX() + kid.getWidth() + 10, WORLD_WIDTH - actionPopup.getWidth());
+        float popupW = actionPopup.getWidth();
+        float rightX = kid.getX() + kid.getWidth() + 10;
+        float leftX  = kid.getX() - popupW - 10;
+        float px = (rightX + popupW <= WORLD_WIDTH) ? rightX : Math.max(0, leftX);
         float py = Math.min(kid.getY(), WORLD_HEIGHT - actionPopup.getHeight());
         actionPopup.setPosition(Math.max(0, px), Math.max(0, py));
         stage.addActor(actionPopup);
@@ -1195,6 +1206,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 elapsedTime = 0;
                 updateDay();
                 updateMonth();
+                if (daysPassed >= TOTAL_DAYS) {
+                    ((Game) Gdx.app.getApplicationListener()).setScreen(new GameOverScreen());
+                }
             }
 
             // Baby spawn timer (affected by game speed) - max 10 babies
@@ -1215,7 +1229,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         }
 
         // Update Command Bar
-        dayLabel.setText("Day " + daysPassed + " / 120,000");
+        dayLabel.setText("Day " + daysPassed + " / " + TOTAL_DAYS);
         progressLabel.setText(formatMoney(player.balance) + " / $750k");
         kidsBalanceLabel.setText("Kids: " + formatMoney(player.kidsBalance));
 
@@ -1262,6 +1276,39 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 Math.max(0, actionPopup.getY() - queueDisplay.getHeight() - 2));
         }
 
+        // Keep action popup (and its queue) on top of all other actors
+        if (actionPopup != null) {
+            actionPopup.toFront();
+            if (queueDisplay != null) queueDisplay.toFront();
+
+            // Reduce opacity when a kid or babysitter is underneath the popup
+            float px = actionPopup.getX(), py = actionPopup.getY();
+            float pw = actionPopup.getWidth(), ph = actionPopup.getHeight();
+            boolean overlaps = false;
+            for (Kid k : kids) {
+                if (!k.dead && rectsOverlap(px, py, pw, ph, k.getX(), k.getY(), k.getWidth(), k.getHeight())) {
+                    overlaps = true;
+                    break;
+                }
+            }
+            if (!overlaps && babysitterActor != null) {
+                overlaps = rectsOverlap(px, py, pw, ph,
+                    babysitterActor.getX(), babysitterActor.getY(),
+                    babysitterActor.getWidth(), babysitterActor.getHeight());
+            }
+            if (!overlaps) {
+                for (Babysitter bs : hires) {
+                    if (bs.actor != null && rectsOverlap(px, py, pw, ph,
+                            bs.actor.getX(), bs.actor.getY(),
+                            bs.actor.getWidth(), bs.actor.getHeight())) {
+                        overlaps = true;
+                        break;
+                    }
+                }
+            }
+            popupAlpha = overlaps ? 0.8f : 1.0f;
+        }
+
         stage.act(delta);
 
         // Y-sort: babysitter and kids — lower Y = closer to camera = drawn on top
@@ -1272,7 +1319,16 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             return 0;
         });
 
+        if (popupAlpha < 1f && actionPopup != null) {
+            actionPopup.setVisible(false);
+            if (queueDisplay != null) queueDisplay.setVisible(false);
+        }
         stage.draw();
+        if (popupAlpha < 1f && actionPopup != null) {
+            actionPopup.setVisible(true);
+            if (queueDisplay != null) queueDisplay.setVisible(true);
+            drawPopupWithFbo();
+        }
 
         if (softwareCursor != null) softwareCursor.render(camera);
     }
@@ -1424,80 +1480,147 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private void makeHiresTakeCareOfKids() {
         for (Babysitter hire : hires) {
             if (hire.actor == null) continue;
+            if (hire.actor.isPerformingAction()) continue; // mid-action, can't interrupt
 
-            if (hire.actor.isMoving() || hire.actor.isPerformingAction()) continue;
-
-            // Find most urgent kid that is neither being helped nor already claimed
+            // Find most urgent kid available to this babysitter
             Kid targetKid = null;
             int maxUrgency = 0;
 
             for (Kid kid : kids) {
-                if (kid.dead || kid.isBeingHelped() || kid.claimedBy != null) continue;
+                if (kid.dead || kid.isBeingHelped()) continue;
+                // Available if unclaimed, or already claimed by this babysitter
+                if (kid.claimedBy != null && kid.claimedBy != hire) continue;
 
-                int urgency = 0;
-                if (kid.submission < 30) urgency += 4;
-                if (kid.hunger < 60) urgency += 3;
-                if (kid.energy < 50) urgency += 2;
-                if (kid.higiene < 50) urgency += 2;
-
+                int urgency = hireUrgency(kid);
                 if (urgency > maxUrgency) {
                     maxUrgency = urgency;
                     targetKid = kid;
                 }
             }
 
-            if (targetKid == null) continue;
+            if (targetKid == null || maxUrgency == 0) continue;
 
-            // Claim the kid immediately so no other babysitter picks the same target
+            // Already walking to the right kid — no change needed
+            if (hire.actor.isMoving() && hire.currentTarget == targetKid) continue;
+
+            // Redirect: release old claim, cancel walk, pick new target
+            if (hire.actor.isMoving() && hire.currentTarget != null) {
+                hire.currentTarget.claimedBy = null;
+                hire.actor.cancelMovement();
+            }
+
             targetKid.claimedBy = hire;
+            hire.currentTarget = targetKid;
 
             Kid kid = targetKid;
             float kidCenterX = kid.getX() + kid.getWidth() / 2;
             float kidCenterY = kid.getY() + kid.getHeight() / 2;
 
             hire.actor.moveToAndDo(kidCenterX, kidCenterY, () -> {
-                // Release claim — we're here now
+                hire.currentTarget = null;
                 kid.claimedBy = null;
-
-                if (kid.isBeingHelped()) return;
-
-                if (kid.submission < 30) {
-                    hire.actor.setPerformingAction(true);
-                    kid.showActionIndicator(actionIcons.get("Spank"), stage, KidsActions.spankTime, () -> {
-                        int boost = 20 + KidsActions.spankSubmissionBonus;
-                        if (player.trait == BabysitterTrait.DRILL_SERGEANT) boost *= 2;
-                        kid.submission = Math.min(100, kid.submission + boost);
-                        kid.mentalHealth -= 2;
-                        kid.health -= 2;
-                        hire.actor.setPerformingAction(false);
-                    });
-                } else if (kid.hunger < 60) {
-                    hire.actor.setPerformingAction(true);
-                    kid.showActionIndicator(actionIcons.get("Feed"), stage, KidsActions.feedTime, () -> {
-                        kid.hunger = Math.min(100, kid.hunger + 20 + KidsActions.feedHungerBonus);
-                        if (KidsActions.feedHealthBonus > 0)
-                            kid.health = Math.min(100, kid.health + KidsActions.feedHealthBonus);
-                        hire.actor.setPerformingAction(false);
-                    });
-                } else if (kid.energy < 50) {
-                    hire.actor.setPerformingAction(true);
-                    kid.showActionIndicator(actionIcons.get("Sleep"), stage, KidsActions.sleepTime, () -> {
-                        kid.energy = 100;
-                        if (KidsActions.sleepHealthBonus > 0)
-                            kid.health = Math.min(100, kid.health + KidsActions.sleepHealthBonus);
-                        hire.actor.setPerformingAction(false);
-                    });
-                } else if (kid.higiene < 50) {
-                    hire.actor.setPerformingAction(true);
-                    kid.showActionIndicator(actionIcons.get("Bathe"), stage, KidsActions.batheTime, () -> {
-                        kid.higiene = 100;
-                        if (KidsActions.batheHappinessBonus > 0)
-                            kid.happiness = Math.min(100, kid.happiness + KidsActions.batheHappinessBonus);
-                        hire.actor.setPerformingAction(false);
-                    });
-                }
+                if (kid.dead || kid.isBeingHelped()) return;
+                hireBestAction(hire, kid);
             });
         }
+    }
+
+    /** Urgency score for a kid — proportional to severity, health crises weighted highest. */
+    private int hireUrgency(Kid kid) {
+        int u = 0;
+        if (kid.health < 20)      u += 20;
+        else if (kid.health < 40) u += 8;
+        if (kid.mentalHealth < 20) u += 5;
+        if (kid.submission < 30)   u += (30 - kid.submission) / 5 + 6;
+        if (kid.energy == 0)       u += 15; // exhausted: blocks all other actions
+        else if (kid.energy < 50)  u += (50 - kid.energy) / 10;
+        if (kid.hunger < 60)       u += (60 - kid.hunger) / 8;
+        if (kid.higiene < 50)      u += (50 - kid.higiene) / 15;
+        return u;
+    }
+
+    /** Picks the most critical action for the kid and performs it. */
+    private void hireBestAction(Babysitter hire, Kid kid) {
+        // Exhausted kids can't be fed/bathed — sleep takes priority
+        if (kid.energy == 0) {
+            hire.actor.setPerformingAction(true);
+            kid.showActionIndicator(actionIcons.get("Sleep"), stage, KidsActions.sleepTime, () -> {
+                KidsActions.putToSleep(kid);
+                hire.actor.setPerformingAction(false);
+            });
+        } else if (kid.submission < 30) {
+            hire.actor.setPerformingAction(true);
+            kid.showActionIndicator(actionIcons.get("Spank"), stage, KidsActions.spankTime, () -> {
+                KidsActions.spank(kid);
+                hire.actor.setPerformingAction(false);
+            });
+        } else if (kid.hunger < 60) {
+            hire.actor.setPerformingAction(true);
+            kid.showActionIndicator(actionIcons.get("Feed"), stage, KidsActions.feedTime, () -> {
+                KidsActions.feed(kid);
+                hire.actor.setPerformingAction(false);
+            });
+        } else if (kid.energy < 50) {
+            hire.actor.setPerformingAction(true);
+            kid.showActionIndicator(actionIcons.get("Sleep"), stage, KidsActions.sleepTime, () -> {
+                KidsActions.putToSleep(kid);
+                hire.actor.setPerformingAction(false);
+            });
+        } else if (kid.higiene < 50) {
+            hire.actor.setPerformingAction(true);
+            kid.showActionIndicator(actionIcons.get("Bathe"), stage, KidsActions.batheTime, () -> {
+                KidsActions.bathe(kid);
+                hire.actor.setPerformingAction(false);
+            });
+        }
+    }
+
+    private boolean rectsOverlap(float ax, float ay, float aw, float ah,
+                                  float bx, float by, float bw, float bh) {
+        return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
+    }
+
+    /** Renders the action popup (and queue) to an FBO at full opacity, then blits
+     *  it to the screen at {@code popupAlpha}. This avoids the nested-Table alpha
+     *  compounding that occurs with Scene2D's setColor propagation. */
+    private void drawPopupWithFbo() {
+        float fx = actionPopup.getX();
+        float fy = actionPopup.getY();
+        float fw = actionPopup.getWidth();
+        float fh = actionPopup.getHeight();
+        if (queueDisplay != null) {
+            float qh = queueDisplay.getHeight();
+            fy -= qh + 2;
+            fh += qh + 2;
+        }
+        int iw = Math.max(1, Math.round(fw));
+        int ih = Math.max(1, Math.round(fh));
+
+        if (popupFbo == null || popupFbo.getWidth() != iw || popupFbo.getHeight() != ih) {
+            if (popupFbo != null) popupFbo.dispose();
+            popupFbo = new FrameBuffer(Pixmap.Format.RGBA8888, iw, ih, false);
+        }
+
+        // Render popup + queue into FBO at full opacity
+        popupFbo.begin();
+        Gdx.gl.glClearColor(0, 0, 0, 0);
+        Gdx.gl.glClear(GL20.GL_COLOR_BUFFER_BIT);
+        popupBatch.setProjectionMatrix(new Matrix4().setToOrtho2D(fx, fy, fw, fh));
+        popupBatch.begin();
+        if (queueDisplay != null) queueDisplay.draw(popupBatch, 1f);
+        actionPopup.draw(popupBatch, 1f);
+        popupBatch.end();
+        popupFbo.end();
+
+        // Blit FBO to screen at target alpha (Y-flip: OpenGL FBO origin is bottom-left)
+        TextureRegion region = new TextureRegion(popupFbo.getColorBufferTexture());
+        region.flip(false, true);
+        popupBatch.setProjectionMatrix(camera.combined);
+        popupBatch.begin();
+        popupBatch.setColor(1f, 1f, 1f, popupAlpha);
+        popupBatch.draw(region, fx, fy, fw, fh);
+        popupBatch.setColor(Color.WHITE);
+        popupBatch.end();
     }
 
     private boolean areAllKidsDead() {
@@ -1965,6 +2088,55 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             });
             content.add(sfxSlider).width(240).height(20).padBottom(12).row();
 
+            // Resolution
+            com.badlogic.gdx.Preferences settingsPrefs = Gdx.app.getPreferences("KidsManagerSave");
+            String currentRes = settingsPrefs.getString("settings.resolution", "FULLSCREEN");
+            content.add(new Label("RESOLUTION", white12opts)).width(240).fillX().padBottom(4).row();
+            String[][] resOptions = {
+                {"Fullscreen",  "FULLSCREEN"},
+                {"1920 x 1080", "1920x1080"},
+                {"1600 x 900",  "1600x900"},
+                {"1280 x 720",  "1280x720"},
+            };
+            for (String[] opt : resOptions) {
+                String resLabel = opt[0];
+                String resKey   = opt[1];
+                TextButton.TextButtonStyle resStyle = new TextButton.TextButtonStyle();
+                resStyle.font = fonts.font12;
+                resStyle.fontColor = resKey.equals(currentRes) ? Color.YELLOW : Color.WHITE;
+                TextButton resBtn = new TextButton(resLabel, resStyle);
+                resBtn.addListener(new ClickListener() {
+                    @Override public void clicked(InputEvent e, float x, float y) {
+                        settingsPrefs.putString("settings.resolution", resKey);
+                        settingsPrefs.flush();
+                        KidsManagerGame.applyResolution(resKey);
+                    }
+                });
+                content.add(resBtn).width(240).height(30).padBottom(2).row();
+            }
+
+            // Monitor selection (only shown when more than one monitor is connected)
+            Graphics.Monitor[] monitors = Gdx.graphics.getMonitors();
+            if (monitors.length > 1) {
+                int currentMonitor = settingsPrefs.getInteger("settings.monitor", 0);
+                content.add(new Label("MONITOR", white12opts)).width(240).fillX().padBottom(4).padTop(8).row();
+                for (int mi = 0; mi < monitors.length; mi++) {
+                    final int monIdx = mi;
+                    TextButton.TextButtonStyle mStyle = new TextButton.TextButtonStyle();
+                    mStyle.font = fonts.font12;
+                    mStyle.fontColor = (mi == currentMonitor) ? Color.YELLOW : Color.WHITE;
+                    TextButton monBtn = new TextButton("Monitor " + (mi + 1), mStyle);
+                    monBtn.addListener(new ClickListener() {
+                        @Override public void clicked(InputEvent e, float x, float y) {
+                            settingsPrefs.putInteger("settings.monitor", monIdx);
+                            settingsPrefs.flush();
+                            KidsManagerGame.applyResolution(settingsPrefs.getString("settings.resolution", "FULLSCREEN"));
+                        }
+                    });
+                    content.add(monBtn).width(240).height(30).padBottom(2).row();
+                }
+            }
+
             // Back button
             TextButton backBtn = new TextButton("Back", btnStyle);
             backBtn.addListener(new ClickListener() {
@@ -2171,6 +2343,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     public void dispose() {
         if (audioManager != null) audioManager.dispose();
         if (softwareCursor != null) softwareCursor.dispose();
+        if (popupBatch != null) popupBatch.dispose();
+        if (popupFbo != null) popupFbo.dispose();
         stage.dispose();
         batch.dispose();
         background.dispose();

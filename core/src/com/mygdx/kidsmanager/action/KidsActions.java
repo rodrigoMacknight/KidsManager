@@ -138,6 +138,7 @@ public class KidsActions {
         }
 
         kid.happiness = Math.min(100, kid.happiness + happinessBoost);
+        kid.mentalHealth = Math.min(100, kid.mentalHealth + 10);
         if (playCreativityBonus > 0)
             kid.creativity = Math.min(100, kid.creativity + playCreativityBonus);
         return null;

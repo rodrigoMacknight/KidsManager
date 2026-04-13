@@ -252,6 +252,13 @@ public class BabysitterActor extends Actor {
         return moving;
     }
 
+    /** Aborts the current walk without triggering the arrival callback. */
+    public void cancelMovement() {
+        moving = false;
+        onArrival = null;
+        currentSpeed = 0f;
+    }
+
     /** Rough estimate of travel time to a world position, in seconds. */
     public float estimateTravelTime(float worldX, float worldY) {
         float cx = getX() + getWidth() / 2f;
