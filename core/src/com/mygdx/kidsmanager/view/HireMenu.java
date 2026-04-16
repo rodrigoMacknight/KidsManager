@@ -1,5 +1,6 @@
 package com.mygdx.kidsmanager.view;
 
+import com.mygdx.kidsmanager.GameLog;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.TextureRegion;
@@ -69,7 +70,7 @@ public class HireMenu {
         hireConfirm.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                System.out.println("Hire");
+                GameLog.hire("Hire button clicked");
                 hireBabysitter();
             }
         });
@@ -103,7 +104,7 @@ public class HireMenu {
                 return;
             }
 
-            System.out.println("hiring");
+            GameLog.hire("Confirming hire for " + PlayScreen.selectedHire.name);
             PlayScreen.hires.add(PlayScreen.selectedHire);
 
             if (PlayScreen.selectedHireBtn instanceof BabysitterButton) {

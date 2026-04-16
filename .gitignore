@@ -105,6 +105,13 @@ gradle-app.setting
 .DS_Store
 Thumbs.db
 
+## Runtime logs
+docs/last_run.log
+
+## Large audio files
+assets/Iran_jazz.mp3
+docs/sound/Iran_jazz.mp3
+
 ## iOS
 /ios/xcode/*.xcodeproj/*
 !/ios/xcode/*.xcodeproj/xcshareddata

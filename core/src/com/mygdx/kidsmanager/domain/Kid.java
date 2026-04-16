@@ -4,111 +4,212 @@ import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Stage;
 import com.mygdx.kidsmanager.service.KidNameGenerator;
-
 import java.util.Random;
 
 public class Kid extends Actor {
-    public static final int necessityRatio = 3;
     public String name;
     public int age;
     public int monthAge;
 
     //stats
     public int health = 100;
-    public int hunger = 10;
+    public int hunger = 100;
     public int higiene = 100;
-    public  int energy = 100;
+    public int energy = 100;
+
+    // Fractional decay accumulators
+    private float hungerDecay  = 0f;
+    private float higieneDecay = 0f;
+    private float energyDecay  = 0f;
     public int happiness = 100;
-    public int submission = 80;
+    public int submission = 50;
 
     //attributes
-    public  int social = 50;
-    public  int mentalHealth = 50;
+    public int social = 50;
+    public int mentalHealth = 50;
     public int intelligence = 50;
     public int fitness = 50;
     public int creativity = 50;
 
+    // Layer 2 tracking — sustained neglect counters
+    public int daysLowHappiness = 0;   // consecutive days happiness < 20
+    public int daysVeryLow = 0;        // consecutive days happiness < 15 AND mentalHealth < 15
+    public int daysLowSocial = 0;      // consecutive days social < 10
+    public int videoGameUses = 0;      // total video game actions performed
+    public KidStatus status = KidStatus.NONE;
+    public int happinessCap = 100;     // max happiness (lowered by some statuses)
+
     public String textureName;
+    public int textureVariant; // 0-3, original random index, never changes
     public Texture kidTexture;
-    public  Texture[] kidsTextures = new Texture[4];
+    public Texture[] kidsTextures = new Texture[4];
     public boolean dead = false;
+    public Babysitter claimedBy = null; // babysitter walking toward this kid
+    public int spawnSlot = -1; // index into SPAWN_POSITIONS, freed on death
 
     public Texture selectorTexture = new Texture(Gdx.files.internal("selector.png"));
-    public Texture needFood = new Texture(Gdx.files.internal("buttons/foodBtnUp.png"));
-    public Texture needBath = new Texture(Gdx.files.internal("buttons/bathBtnUp.png"));
-    public Texture needSleep = new Texture(Gdx.files.internal("buttons/napBtnUp.png"));
-    public Texture needSpanking = new Texture(Gdx.files.internal("buttons/slapBtnUp.png"));
     public boolean selected;
     private int selectedSize;
     private int selectDelay = 2;
+
+    // Necessity icons as clickable actors
+    private static final float ICON_SIZE = 30;
+    public NecessityIcon foodIcon;
+    public NecessityIcon bathIcon;
+    public NecessityIcon sleepIcon;
+    public NecessityIcon spankIcon;
+    private boolean iconsAddedToStage = false;
+    private ActionIndicator actionIndicator;
 
     public Kid(float x, float y) {
         this.name = KidNameGenerator.getRandomName();
         this.age = 0;
         getRandomBabyTextureArray();
         this.kidTexture = kidsTextures[0];
-        this.setSize(75, 95);
-        this.setPosition(x + 25, y + 10);
+        this.setSize(67.5f, 85.5f); // 10% smaller (was 75x95)
+        this.setPosition(x, y);
         this.setZIndex(0);
+
+        // Create necessity icon actors (positioned relative to kid)
+        Texture foodTex = new Texture(Gdx.files.internal("buttons/foodBtnUp.png"));
+        Texture bathTex = new Texture(Gdx.files.internal("buttons/bathBtnUp.png"));
+        Texture sleepTex = new Texture(Gdx.files.internal("buttons/napBtnUp.png"));
+        Texture spankTex = new Texture(Gdx.files.internal("buttons/slapBtnUp.png"));
+
+        foodIcon = new NecessityIcon(foodTex, this, 70, 35, ICON_SIZE);
+        bathIcon = new NecessityIcon(bathTex, this, 70, 5, ICON_SIZE);
+        sleepIcon = new NecessityIcon(sleepTex, this, 70, 65, ICON_SIZE);
+        spankIcon = new NecessityIcon(spankTex, this, -25, 5, ICON_SIZE);
+    }
+
+    public void showActionIndicator(Texture icon, Stage stage, float duration, Runnable onComplete) {
+        clearActionIndicator();
+        com.mygdx.kidsmanager.GameLog.indicator("Starting action on " + this.name + " for " + duration + "s");
+
+        // Wrap the completion callback to ensure we clear the indicator
+        Runnable wrappedCallback = () -> {
+            com.mygdx.kidsmanager.GameLog.indicator("Action completed on " + this.name);
+            if (onComplete != null) onComplete.run();
+            actionIndicator = null; // Clear reference
+        };
+
+        actionIndicator = new ActionIndicator(icon, this, duration, wrappedCallback);
+        stage.addActor(actionIndicator);
+    }
+
+    public void clearActionIndicator() {
+        if (actionIndicator != null) {
+            com.mygdx.kidsmanager.GameLog.indicator("Clearing action indicator on " + this.name);
+            ActionIndicator temp = actionIndicator;
+            actionIndicator = null; // Clear reference first to avoid recursion
+            temp.remove();
+        }
+    }
+
+    public boolean isBeingHelped() {
+        return actionIndicator != null;
+    }
+
+    public void addIconsToStage(Stage stage) {
+        if (!iconsAddedToStage) {
+            stage.addActor(foodIcon);
+            stage.addActor(bathIcon);
+            stage.addActor(sleepIcon);
+            stage.addActor(spankIcon);
+            iconsAddedToStage = true;
+        }
     }
 
     private void getRandomBabyTextureArray() {
-        String baby = "baby";
-        String child = "child";
-        String teen = "teen";
-        String adult = "adult";
-        Random random = new Random();
-        int index = random.nextInt(4); //theres 4 childs for now'
-        kidsTextures[0] = new Texture(Gdx.files.internal("kids/" + baby + (index + 1) + ".png"));
-        kidsTextures[1] = new Texture(Gdx.files.internal("kids/" + child + (index + 1) + ".png"));
-        kidsTextures[2] = new Texture(Gdx.files.internal("kids/" + teen + (index + 1) + ".png"));
-        kidsTextures[3] = new Texture(Gdx.files.internal("kids/" + adult + (index + 1) + ".png"));
-        this.textureName ="baby" + (index + 1) + ".png";
-
+        int index = new Random().nextInt(4);
+        this.textureVariant = index;
+        loadTextureArray(index);
+        this.textureName = "baby" + (index + 1) + ".png";
     }
 
+    private void loadTextureArray(int index) {
+        kidsTextures[0] = new Texture(Gdx.files.internal("kids/baby"  + (index + 1) + ".png"));
+        kidsTextures[1] = new Texture(Gdx.files.internal("kids/child" + (index + 1) + ".png"));
+        kidsTextures[2] = new Texture(Gdx.files.internal("kids/teen"  + (index + 1) + ".png"));
+        kidsTextures[3] = new Texture(Gdx.files.internal("kids/adult" + (index + 1) + ".png"));
+    }
+
+    /** Restores textures after loading from save. stage = "baby"/"child"/"teen"/"adult". */
+    public void restoreTextures(int idx, String stage) {
+        this.textureVariant = idx;
+        loadTextureArray(idx);
+        switch (stage) {
+            case "child": this.kidTexture = kidsTextures[1]; this.textureName = "child" + (char)('0' + idx + 1); break;
+            case "teen":  this.kidTexture = kidsTextures[2]; this.textureName = "teen"  + (char)('0' + idx + 1); break;
+            case "adult": this.kidTexture = kidsTextures[3]; this.textureName = "adult" + (char)('0' + idx + 1); break;
+            default:      this.kidTexture = kidsTextures[0]; this.textureName = "baby" + (idx + 1) + ".png"; break;
+        }
+    }
+
+    /** Sets dead state directly (used when loading a save). */
+    public void forceDead() {
+        this.dead = true;
+        this.health = 0;
+        this.kidTexture = new Texture(Gdx.files.internal("deadKids/grave.png"));
+    }
 
     @Override
     public void draw(Batch batch, float parentAlpha) {
         showSelector(batch);
-
+        // Tint red as HP drops: full white at 100 HP, deep red at 0 HP
+        float hpRatio = Math.max(0f, Math.min(1f, this.health / 100f));
+        batch.setColor(1f, hpRatio, hpRatio, parentAlpha);
         batch.draw(kidTexture, getX(), getY(), getWidth(), getHeight());
-        showNecessities(batch);
+        batch.setColor(1f, 1f, 1f, parentAlpha);
+        updateIconVisibility();
     }
 
-    private void showNecessities(Batch batch) {
+    private void updateIconVisibility() {
         if (this.dead) {
+            foodIcon.setVisible(false);
+            bathIcon.setVisible(false);
+            sleepIcon.setVisible(false);
+            spankIcon.setVisible(false);
             return;
         }
-        if(this.higiene < 20) {
-            batch.draw(needBath, getX() + 70, getY() + 5  , getWidth() / necessityRatio
-                 ,getHeight() / necessityRatio );
-        }
-        if(this.hunger > 70 ) {
-            batch.draw(needFood, getX() + 70, getY() + 35 , getWidth() / necessityRatio
-                    , getHeight() / necessityRatio);
-        }
-        if(this.energy < 30) {
-            batch.draw(needSleep, getX() + 70, getY() + 65 , getWidth() / necessityRatio
-                    , getHeight() / necessityRatio);
-        }
-        if (this.submission  < 30) {
-            batch.draw(needSpanking, getX() - 20 , getY() + 5 , getWidth() / necessityRatio
-                    , getHeight() / necessityRatio);
-        }
+        foodIcon.setVisible(this.hunger < 30);
+        foodIcon.setUrgency(urgencyBelow(this.hunger, 15, 5));
 
+        bathIcon.setVisible(this.higiene < 20);
+        bathIcon.setUrgency(urgencyBelow(this.higiene, 10, 3));
+
+        sleepIcon.setVisible(this.energy < 30);
+        sleepIcon.setUrgency(urgencyBelow(this.energy, 15, 5));
+
+        spankIcon.setVisible(this.submission < 30);
+        spankIcon.setUrgency(urgencyBelow(this.submission, 15, 5));
+    }
+
+    /** Returns urgency (0/0.5/1.0) when a stat increasing past thresholds is bad. */
+    private static float urgencyAbove(int val, int warnThreshold, int critThreshold) {
+        if (val >= critThreshold) return 1.0f;
+        if (val >= warnThreshold) return 0.5f;
+        return 0f;
+    }
+
+    /** Returns urgency (0/0.5/1.0) when a stat decreasing below thresholds is bad. */
+    private static float urgencyBelow(int val, int warnThreshold, int critThreshold) {
+        if (val <= critThreshold) return 1.0f;
+        if (val <= warnThreshold) return 0.5f;
+        return 0f;
     }
 
     private void showSelector(Batch batch) {
-        if(this.selected){
+        if (this.selected) {
             batch.draw(selectorTexture, getX() - 5, getY() - 5, getWidth() + 10 +
                     this.selectedSize, getHeight() + selectedSize);
         }
 
         if (selectDelay == 0) {
             selectDelay = 3;
-            if(this.selectedSize > 5) {
+            if (this.selectedSize > 5) {
                 this.selectedSize = 0;
             } else {
                 selectedSize++;
@@ -119,36 +220,41 @@ public class Kid extends Actor {
     }
 
     public void grownTexture() {
-
-        if (this.textureName.contains("baby")){
+        if (this.textureName.contains("baby")) {
             this.kidTexture = this.kidsTextures[1];
-            this.textureName = "child" + this.textureName.charAt(textureName.length() -1);
-        }
-        else if (this.textureName.contains("child")) {
+            this.textureName = "child" + this.textureName.charAt(textureName.length() - 1);
+        } else if (this.textureName.contains("child")) {
             this.kidTexture = this.kidsTextures[2];
-            this.textureName = "teen" + this.textureName.charAt(textureName.length() -1);
-        }
-        else if (this.textureName.contains("teen")) {
+            this.textureName = "teen" + this.textureName.charAt(textureName.length() - 1);
+        } else if (this.textureName.contains("teen")) {
             this.kidTexture = this.kidsTextures[3];
-            this.textureName = "adult" + this.textureName.charAt(textureName.length() -1);
+            this.textureName = "adult" + this.textureName.charAt(textureName.length() - 1);
         }
-
     }
 
-    public void passDay() {
-//        System.out.println("Passing day");
-        subtractDailyStats();
+    /**
+     * Called once per in-game day. Applies Layer 1 decay, Layer 2 well-being effects,
+     * and tracks sustained neglect counters for dark comedy status triggers.
+     * Returns a KidStatus if a NEW status was just triggered this tick, or null.
+     */
+    public KidStatus passDay() {
+        if (dead) return null;
 
+        subtractDailyStats();
+        applyLayer2Effects();
         checkKidsHealth();
+
+        KidStatus triggered = trackSustainedNeglect();
 
         if (this.health <= 0) {
             killKid();
         }
 
+        return triggered;
     }
 
     private void checkKidsHealth() {
-        if (this.hunger > 80) {
+        if (this.hunger < 20) {
             this.happiness -= 5;
             this.health -= 4;
         }
@@ -156,28 +262,132 @@ public class Kid extends Actor {
             this.happiness -= 5;
             this.health -= 1;
         }
-        if ( this.happiness < 0) {
-            this.happiness = 0;
+
+        // Self-harm: extra health drain when status is active
+        if (this.status == KidStatus.SELF_HARMING) {
+            this.health -= 2;
         }
 
+        // Enforce happiness cap (set by statuses like INCEL)
+        if (this.happiness > this.happinessCap) {
+            this.happiness = this.happinessCap;
+        }
+        if (this.happiness < 0) {
+            this.happiness = 0;
+        }
+    }
+
+    /** Layer 2: Well-being effects that make Layer 1 harder when neglected. */
+    private void applyLayer2Effects() {
+        // --- Happiness effects ---
+        // Low happiness drains submission passively (unhappy kids misbehave more)
+        if (this.happiness < 40) {
+            this.submission = Math.max(0, this.submission - 2);
+        }
+        if (this.happiness < 20) {
+            this.submission = Math.max(0, this.submission - 3); // stacks: total -5/day
+        }
+
+        // Low happiness speeds up energy decay
+        if (this.happiness < 30) {
+            this.energy = Math.max(0, this.energy - 1); // extra energy drain
+        }
+
+        // --- Social effects ---
+        // Low social makes happiness drain faster (loneliness compounds unhappiness)
+        if (this.social < 20) {
+            this.happiness = Math.max(0, this.happiness - 2);
+        }
+        if (this.social < 10) {
+            this.happiness = Math.max(0, this.happiness - 3); // stacks: total -5/day from loneliness
+        }
+
+        // --- Mental Health effects ---
+        // Very low mental health: passive happiness drain (despair)
+        if (this.mentalHealth < 20) {
+            this.happiness = Math.max(0, this.happiness - 2);
+        }
+    }
+
+    /**
+     * Tracks consecutive days of low stats and triggers dark comedy statuses.
+     * Returns a newly triggered KidStatus, or null if nothing new happened.
+     */
+    private KidStatus trackSustainedNeglect() {
+        // Already has a terminal status — don't overwrite
+        if (this.status == KidStatus.SUICIDE) return null;
+
+        KidStatus newlyTriggered = null;
+
+        // --- Track low happiness for self-harm ---
+        if (this.happiness < 20) {
+            this.daysLowHappiness++;
+        } else {
+            this.daysLowHappiness = Math.max(0, this.daysLowHappiness - 1); // slow recovery
+        }
+
+        // Self-harm triggers after 7 consecutive days of low happiness
+        if (this.daysLowHappiness >= 7 && this.status == KidStatus.NONE) {
+            this.status = KidStatus.SELF_HARMING;
+            newlyTriggered = KidStatus.SELF_HARMING;
+        }
+
+        // --- Track very low happiness + mental health for suicide ---
+        if (this.happiness < 15 && this.mentalHealth < 15) {
+            this.daysVeryLow++;
+        } else {
+            this.daysVeryLow = Math.max(0, this.daysVeryLow - 1);
+        }
+
+        // Suicide triggers after 14 days of sustained crisis
+        if (this.daysVeryLow >= 14 && this.status != KidStatus.SUICIDE) {
+            this.status = KidStatus.SUICIDE;
+            newlyTriggered = KidStatus.SUICIDE;
+            killKid();
+        }
+
+        // --- Track low social for incel pipeline ---
+        if (this.social < 10) {
+            this.daysLowSocial++;
+        } else {
+            this.daysLowSocial = Math.max(0, this.daysLowSocial - 1);
+        }
+
+        // Incel triggers after 21 days (3 weeks) of social deprivation
+        if (this.daysLowSocial >= 21 && this.status == KidStatus.NONE) {
+            this.status = KidStatus.INCEL;
+            this.happinessCap = 40;
+            newlyTriggered = KidStatus.INCEL;
+        }
+
+        // --- Autism diagnosis: tracked via videoGameUses + low social ---
+        // (videoGameUses incremented in KidsActions.playVideogame)
+        if (this.videoGameUses >= 15 && this.social < 20 && this.status == KidStatus.NONE) {
+            this.status = KidStatus.DIAGNOSED_AUTISM;
+            newlyTriggered = KidStatus.DIAGNOSED_AUTISM;
+        }
+
+        return newlyTriggered;
     }
 
     private void subtractDailyStats() {
-        if (this.hunger < 100) {
-            this.hunger += 1;
-        }
-        if (this.higiene > 0) {
-            this.higiene -= 1;
-        }
-        if (this.energy > 0) {
-            this.energy -= 1;
-        }
-        if (this.social > 0) {
-            this.social -= 1;
-        }
-//        if (this.mentalHealth > 0) {
-//            this.mentalHealth -= 1;
-//        }
+        hungerDecay  += 1.8f;
+        higieneDecay += 0.75f;
+        energyDecay  += 0.5f;
+
+        int hungerLost  = (int) hungerDecay;
+        int hygieneLost = (int) higieneDecay;
+        int energyLost  = (int) energyDecay;
+
+        hungerDecay  -= hungerLost;
+        higieneDecay -= hygieneLost;
+        energyDecay  -= energyLost;
+
+        this.hunger  = Math.max(0, this.hunger  - hungerLost);
+        this.higiene = Math.max(0, this.higiene - hygieneLost);
+        this.energy  = Math.max(0, this.energy  - energyLost);
+        // Social only decays after age 3 — babies/toddlers don't need socialization
+        if (this.social > 0 && this.age >= 3) this.social -= 1;
     }
 
     private void killKid() {
