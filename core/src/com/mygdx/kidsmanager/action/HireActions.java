@@ -2,6 +2,7 @@ package com.mygdx.kidsmanager.action;
 
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
+import com.mygdx.kidsmanager.GameLog;
 import com.mygdx.kidsmanager.view.HireMenu;
 import com.mygdx.kidsmanager.Screen.PlayScreen;
 import com.mygdx.kidsmanager.domain.Babysitter;
@@ -37,7 +38,7 @@ public class HireActions {
                 PlayScreen.selectedHire = reggaeBoy;
                 PlayScreen.selectedHireBtn =  hireMenu.reggaeBoyButton;
 
-                System.out.println("clicked");
+                GameLog.ui("Babysitter button clicked");
 
             }
         });

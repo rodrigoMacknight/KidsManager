@@ -2,6 +2,7 @@ package com.mygdx.kidsmanager.domain;
 
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
+import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
@@ -43,6 +44,17 @@ public class BabysitterActor extends Actor {
     private static final float MAX_IDLE_INTERVAL = 3f;
     private float nextIdleTime = 2f;
 
+    // Carrying a kid
+    private Kid carriedKid = null;
+    private static final float CARRY_OFFSET_Y = 40f; // how high above babysitter the kid floats
+
+    // Owner reference for stamina bar
+    private Babysitter owner = null;
+    private static Texture whitePixel;
+    private static final float BAR_WIDTH = 50f;
+    private static final float BAR_HEIGHT = 5f;
+    private static final float BAR_OFFSET_Y = -10f; // below the actor
+
     public BabysitterActor(float x, float y) {
         setPosition(x, y);
         setSize(97.2f, 129.6f); // 10% smaller (was 108x144)
@@ -66,6 +78,18 @@ public class BabysitterActor extends Actor {
         rightFrames[2] = new Texture(Gdx.files.internal("hires/sitter_right_walk2.png"));
 
         currentFrame = downFrames[0];
+
+        if (whitePixel == null) {
+            Pixmap pm = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
+            pm.setColor(Color.WHITE);
+            pm.fill();
+            whitePixel = new Texture(pm);
+            pm.dispose();
+        }
+    }
+
+    public void setOwner(Babysitter owner) {
+        this.owner = owner;
     }
 
     public void setObstacles(List<Kid> kids) {
@@ -137,6 +161,7 @@ public class BabysitterActor extends Actor {
     @Override
     public void act(float delta) {
         super.act(delta);
+        if (com.mygdx.kidsmanager.Screen.PlayScreen.isPaused) return;
 
         float scaledDelta = delta * com.mygdx.kidsmanager.Screen.PlayScreen.speedMultiplier;
 
@@ -204,7 +229,7 @@ public class BabysitterActor extends Actor {
         float avoidX = 0, avoidY = 0;
         if (avoidObstacles && obstacles != null) {
             for (Kid kid : obstacles) {
-                if (kid.dead) continue;
+                if (kid.dead || kid == carriedKid) continue;
                 float kidCx = kid.getX() + kid.getWidth() / 2;
                 float kidCy = kid.getY() + kid.getHeight() / 2;
                 float ox = cx - kidCx;
@@ -222,6 +247,37 @@ public class BabysitterActor extends Actor {
         float moveX = dirX * currentSpeed + avoidX;
         float moveY = dirY * currentSpeed + avoidY;
         setPosition(getX() + moveX * scaledDelta, getY() + moveY * scaledDelta);
+
+        // Keep carried kid attached above the babysitter
+        if (carriedKid != null) {
+            positionCarriedKid();
+        }
+    }
+
+    private void positionCarriedKid() {
+        if (carriedKid == null) return;
+        float kidX, kidY;
+        float bCX = getX() + getWidth() / 2f;
+        float bCY = getY() + getHeight() / 2f;
+        switch (direction) {
+            case 1: // left — kid on the left side, at hand height
+                kidX = getX() - carriedKid.getWidth() * 0.6f;
+                kidY = bCY - carriedKid.getHeight() / 2f + 10f;
+                break;
+            case 2: // right — kid on the right side
+                kidX = getX() + getWidth() - carriedKid.getWidth() * 0.4f;
+                kidY = bCY - carriedKid.getHeight() / 2f + 10f;
+                break;
+            case 3: // up — kid above, slightly overlapping
+                kidX = bCX - carriedKid.getWidth() / 2f;
+                kidY = getY() + getHeight() * 0.6f;
+                break;
+            default: // 0 = down — kid in front (below), at arm level
+                kidX = bCX - carriedKid.getWidth() / 2f;
+                kidY = getY() - carriedKid.getHeight() * 0.5f;
+                break;
+        }
+        carriedKid.setPosition(kidX, kidY);
     }
 
     private void updateDirection(float dx, float dy) {
@@ -246,6 +302,26 @@ public class BabysitterActor extends Actor {
         batch.setColor(getColor());
         batch.draw(currentFrame, getX(), getY(), getWidth(), getHeight());
         batch.setColor(Color.WHITE);
+
+        // Stamina bar for hired babysitters
+        if (owner != null) {
+            float maxStamina = owner.workHours * owner.efficiency;
+            float ratio = maxStamina > 0 ? (float) owner.stamina / maxStamina : 0f;
+            float barX = getX() + (getWidth() - BAR_WIDTH) / 2f;
+            float barY = getY() + BAR_OFFSET_Y;
+
+            // Background (dark)
+            batch.setColor(0.2f, 0.2f, 0.2f, 0.8f * parentAlpha);
+            batch.draw(whitePixel, barX, barY, BAR_WIDTH, BAR_HEIGHT);
+
+            // Fill — green > yellow > red
+            if (ratio > 0.5f) batch.setColor(0.2f, 0.85f, 0.3f, parentAlpha);
+            else if (ratio > 0.2f) batch.setColor(1f, 0.85f, 0.1f, parentAlpha);
+            else batch.setColor(1f, 0.25f, 0.2f, parentAlpha);
+            batch.draw(whitePixel, barX, barY, BAR_WIDTH * ratio, BAR_HEIGHT);
+
+            batch.setColor(Color.WHITE);
+        }
     }
 
     public boolean isMoving() {
@@ -257,6 +333,35 @@ public class BabysitterActor extends Actor {
         moving = false;
         onArrival = null;
         currentSpeed = 0f;
+    }
+
+    /** Pick up a kid — kid attaches above the babysitter and follows movement. */
+    public void pickUpKid(Kid kid) {
+        this.carriedKid = kid;
+        positionCarriedKid();
+    }
+
+    /**
+     * Put down the carried kid at its current position with a 0.25s slide-down animation.
+     * Calls onDone when the animation finishes.
+     */
+    public void putDownKid(float finalX, float finalY, Runnable onDone) {
+        if (carriedKid == null) { if (onDone != null) onDone.run(); return; }
+        Kid kid = carriedKid;
+        carriedKid = null; // detach so act() stops repositioning
+
+        // Slide from current carried position down to the final floor position over 0.25s
+        kid.addAction(com.badlogic.gdx.scenes.scene2d.actions.Actions.sequence(
+            com.badlogic.gdx.scenes.scene2d.actions.Actions.moveTo(finalX, finalY, 0.25f,
+                com.badlogic.gdx.math.Interpolation.sineOut),
+            com.badlogic.gdx.scenes.scene2d.actions.Actions.run(() -> {
+                if (onDone != null) onDone.run();
+            })
+        ));
+    }
+
+    public boolean isCarrying() {
+        return carriedKid != null;
     }
 
     /** Rough estimate of travel time to a world position, in seconds. */

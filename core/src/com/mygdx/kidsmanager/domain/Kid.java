@@ -86,11 +86,11 @@ public class Kid extends Actor {
 
     public void showActionIndicator(Texture icon, Stage stage, float duration, Runnable onComplete) {
         clearActionIndicator();
-        System.out.println("[INDICATOR] Starting action on " + this.name + " for " + duration + "s");
+        com.mygdx.kidsmanager.GameLog.indicator("Starting action on " + this.name + " for " + duration + "s");
 
         // Wrap the completion callback to ensure we clear the indicator
         Runnable wrappedCallback = () -> {
-            System.out.println("[INDICATOR] Action completed on " + this.name);
+            com.mygdx.kidsmanager.GameLog.indicator("Action completed on " + this.name);
             if (onComplete != null) onComplete.run();
             actionIndicator = null; // Clear reference
         };
@@ -101,7 +101,7 @@ public class Kid extends Actor {
 
     public void clearActionIndicator() {
         if (actionIndicator != null) {
-            System.out.println("[INDICATOR] Clearing action indicator on " + this.name);
+            com.mygdx.kidsmanager.GameLog.indicator("Clearing action indicator on " + this.name);
             ActionIndicator temp = actionIndicator;
             actionIndicator = null; // Clear reference first to avoid recursion
             temp.remove();

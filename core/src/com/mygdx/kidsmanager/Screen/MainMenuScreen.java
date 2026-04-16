@@ -1,5 +1,6 @@
 package com.mygdx.kidsmanager.Screen;
 
+import com.mygdx.kidsmanager.GameLog;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.ScreenAdapter;
@@ -106,7 +107,7 @@ public class MainMenuScreen extends ScreenAdapter {
 		startBtn.addListener(new ClickListener() {
 			@Override
 			public void clicked(InputEvent event, float x, float y) {
-				System.out.println("[MENU] Start Game clicked!");
+				GameLog.menu("Start Game clicked!");
 				game.setScreen(new PlayScreen());
 			}
 		});
@@ -159,7 +160,7 @@ public class MainMenuScreen extends ScreenAdapter {
 		exitBtn.addListener(new ClickListener() {
 			@Override
 			public void clicked(InputEvent event, float x, float y) {
-				System.out.println("[MENU] Exit clicked!");
+				GameLog.menu("Exit clicked!");
 				Gdx.app.exit();
 			}
 		});
@@ -222,13 +223,13 @@ public class MainMenuScreen extends ScreenAdapter {
 			@Override
 			public void enter(InputEvent event, float x, float y, int pointer, com.badlogic.gdx.scenes.scene2d.Actor fromActor) {
 				button.addAction(Actions.scaleTo(1.05f, 1.05f, 0.1f));
-				System.out.println("[MENU] Hover entered");
+				GameLog.menu("Hover entered");
 			}
 
 			@Override
 			public void exit(InputEvent event, float x, float y, int pointer, com.badlogic.gdx.scenes.scene2d.Actor toActor) {
 				button.addAction(Actions.scaleTo(1f, 1f, 0.1f));
-				System.out.println("[MENU] Hover exited");
+				GameLog.menu("Hover exited");
 			}
 		});
 	}

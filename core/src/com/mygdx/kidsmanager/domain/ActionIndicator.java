@@ -45,18 +45,19 @@ public class ActionIndicator extends Actor {
         super.act(delta);
         updatePosition();
         if (completed) return;
+        if (com.mygdx.kidsmanager.Screen.PlayScreen.isPaused) return;
         elapsed += delta * com.mygdx.kidsmanager.Screen.PlayScreen.speedMultiplier;
         if (elapsed >= duration) {
-            System.out.println("[INDICATOR-ACT] Action countdown finished for " + kid.name + " after " + elapsed + "s");
+            com.mygdx.kidsmanager.GameLog.indicatorAct("Action countdown finished for " + kid.name + " after " + elapsed + "s");
             completed = true;
             if (onComplete != null) {
-                System.out.println("[INDICATOR-ACT] Running completion callback for " + kid.name);
+                com.mygdx.kidsmanager.GameLog.indicatorAct("Running completion callback for " + kid.name);
                 onComplete.run();
             }
             // Clear the kid's reference to this indicator
             kid.clearActionIndicator();
             remove();
-            System.out.println("[INDICATOR-ACT] Removed indicator from stage for " + kid.name);
+            com.mygdx.kidsmanager.GameLog.indicatorAct("Removed indicator from stage for " + kid.name);
         }
     }
 

@@ -1,5 +1,6 @@
 package com.mygdx.kidsmanager.view;
 
+import com.mygdx.kidsmanager.GameLog;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.Pixmap;
@@ -277,7 +278,7 @@ public class KidsManagerLayout {
         pause.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                System.out.println("Pause");
+                GameLog.ui("Speed: Pause");
                 PlayScreen.speedMultiplier = 0;
             }
         });
@@ -285,7 +286,7 @@ public class KidsManagerLayout {
         normalSpeed.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                System.out.println("Normal speed");
+                GameLog.ui("Speed: Normal");
                 PlayScreen.speedMultiplier = 3;
             }
         });
@@ -293,7 +294,7 @@ public class KidsManagerLayout {
         _2x.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                System.out.println("2x");
+                GameLog.ui("Speed: 2x");
                 PlayScreen.speedMultiplier = 6;
             }
         });
@@ -301,7 +302,7 @@ public class KidsManagerLayout {
         _4x.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                System.out.println("4x");
+                GameLog.ui("Speed: 4x");
                 PlayScreen.speedMultiplier = 9;
             }
         });
@@ -309,7 +310,7 @@ public class KidsManagerLayout {
         _8x.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                System.out.println("16x");
+                GameLog.ui("Speed: 16x");
                 PlayScreen.speedMultiplier = 16;
             }
         });
@@ -372,7 +373,7 @@ public class KidsManagerLayout {
             }
             table.row();
         }
-        System.out.println("statusCellLabels" + statusCellLabels.size());
+        GameLog.ui("statusCellLabels count: " + statusCellLabels.size());
     }
 
     private void buildMenuSelectorButtons(Table table) {
@@ -411,7 +412,7 @@ public class KidsManagerLayout {
         actionsMenuSelector.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                System.out.println("actionsMenuSelector clicked");
+                GameLog.ui("Menu selector: Actions");
                 setActionMenu();
             }
         });
@@ -419,7 +420,7 @@ public class KidsManagerLayout {
         hireMenuSelector.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                System.out.println("hireMenuSelector clicked");
+                GameLog.ui("Menu selector: Hire");
                 setHireMenu();
             }
         });
@@ -427,7 +428,7 @@ public class KidsManagerLayout {
         shopSelector.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                System.out.println("shopSelector clicked");
+                GameLog.ui("Menu selector: Shop");
                 setCoursesMenu();
             }
         });
@@ -435,7 +436,7 @@ public class KidsManagerLayout {
         optionsSelector.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                System.out.println("optionsSelector clicked");
+                GameLog.ui("Menu selector: Options");
                 setOptionsMenu();
             }
         });
