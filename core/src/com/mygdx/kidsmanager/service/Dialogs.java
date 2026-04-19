@@ -16,9 +16,10 @@ import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.mygdx.kidsmanager.action.KidsActions;
-import com.mygdx.kidsmanager.domain.BabysitterTrait;
+import com.mygdx.kidsmanager.domain.Archetype;
 import com.mygdx.kidsmanager.domain.EventChoice;
 import com.mygdx.kidsmanager.domain.GameEvent;
+import com.mygdx.kidsmanager.domain.Trait;
 import com.mygdx.kidsmanager.domain.Upgrade;
 import com.mygdx.kidsmanager.Screen.PlayScreen;
 import com.mygdx.kidsmanager.view.AudioVisual;
@@ -167,96 +168,248 @@ public class Dialogs {
         stage.addActor(dialog);
     }
 
-    public void showTraitSelectionDialog(Stage stage, TraitSelectionCallback callback) {
+    public void showArchetypeSelectionDialog(Stage stage, ArchetypeSelectionCallback callback) {
         notifyDialogShown();
 
-        // Pick 4 traits: Professional Chef is always available, rest are random
-        List<BabysitterTrait> pool = new ArrayList<>();
-        Collections.addAll(pool, BabysitterTrait.values());
-        pool.remove(BabysitterTrait.PROFESSIONAL_CHEF);
-        Collections.shuffle(pool);
-        List<BabysitterTrait> options = new ArrayList<>();
-        options.add(BabysitterTrait.PROFESSIONAL_CHEF);
-        options.addAll(pool.subList(0, 3));
+        Color borderColor   = new Color(61/255f, 166/255f, 255/255f, 1f);
+        Color bgColor       = new Color(90/255f, 124/255f, 255/255f, 1f);
+        Color titleBgColor  = new Color(45/255f, 100/255f, 220/255f, 1f);
+        Color cardBgColor   = new Color(70/255f, 104/255f, 235/255f, 1f);
+        Color cardHoverColor= new Color(50/255f,  84/255f, 215/255f, 1f);
 
-        Color borderColor = new Color(61/255f, 166/255f, 255/255f, 1f);
-        Color bgColor = new Color(90/255f, 124/255f, 255/255f, 1f);
-        Color titleBgColor = new Color(45/255f, 100/255f, 220/255f, 1f);
-        Color cardBgColor = new Color(70/255f, 104/255f, 235/255f, 1f);
-        Color cardHoverColor = new Color(50/255f, 84/255f, 215/255f, 1f);
-
-        // Outer border
         Table outer = new Table();
         outer.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(borderColor.r, borderColor.g, borderColor.b, borderColor.a))));
+            makeColorTexture(borderColor.r, borderColor.g, borderColor.b, 1f))));
         outer.pad(3);
 
-        // Inner container
         Table inner = new Table();
         inner.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(bgColor.r, bgColor.g, bgColor.b, bgColor.a))));
+            makeColorTexture(bgColor.r, bgColor.g, bgColor.b, 1f))));
 
-        // Title bar
         Table titleBar = new Table();
         titleBar.setBackground(new TextureRegionDrawable(new TextureRegion(
             makeColorTexture(titleBgColor.r, titleBgColor.g, titleBgColor.b, 1f))));
         titleBar.pad(8, 12, 8, 12);
-        Label titleLabel = new Label("Choose Your Specialty", new Label.LabelStyle(fonts.font12, Color.WHITE));
-        titleBar.add(titleLabel).expandX().center();
+        titleBar.add(new Label("Choose Your Archetype",
+            new Label.LabelStyle(fonts.font12, Color.WHITE))).expandX().center();
         inner.add(titleBar).fillX().row();
 
-        // Separator
         Table separator = new Table();
         separator.setBackground(new TextureRegionDrawable(new TextureRegion(
             makeColorTexture(0.2f, 0.2f, 0.2f, 1f))));
         inner.add(separator).fillX().height(2).row();
 
-        // Content area - vertical list layout
         Table content = new Table();
         content.pad(20);
+        content.add(new Label("How will you run this nursery?",
+            new Label.LabelStyle(fonts.font12, Color.WHITE))).center().padBottom(18).row();
 
-        Label.LabelStyle instructionStyle = new Label.LabelStyle(fonts.font12, Color.WHITE);
-        Label instructionLabel = new Label("Select a trait that will define your babysitting style:",
-            instructionStyle);
-        content.add(instructionLabel).center().padBottom(20).row();
-
-        // Vertical list of trait cards
-        for (int i = 0; i < 4; i++) {
-            final BabysitterTrait trait = options.get(i);
-
-            // Use TextButton for proper hover handling
-            TextButton.TextButtonStyle btnStyle = new TextButton.TextButtonStyle();
-            btnStyle.font = fonts.font12;
-            btnStyle.fontColor = new Color(1f, 1f, 0f, 1f);
-            btnStyle.up = new TextureRegionDrawable(new TextureRegion(
-                makeColorTexture(cardBgColor.r, cardBgColor.g, cardBgColor.b, 1f)));
-            btnStyle.over = new TextureRegionDrawable(new TextureRegion(
-                makeColorTexture(cardHoverColor.r, cardHoverColor.g, cardHoverColor.b, 1f)));
-
-            String buttonText = trait.displayName + "\n" + trait.description.replace("\n", " ");
-            TextButton btn = new TextButton(buttonText, btnStyle);
-            btn.getLabel().setWrap(true);
-            btn.getLabel().setAlignment(com.badlogic.gdx.utils.Align.left);
-            btn.pad(12, 16, 12, 16);
-
-            btn.addListener(new ClickListener() {
-                @Override
-                public void clicked(InputEvent event, float x, float y) {
-                    outer.remove();
-                    callback.onTraitSelected(trait);
-                    notifyDialogHidden();
-                }
-            });
-
-            content.add(btn).width(560).height(80).padBottom(8).row();
+        Table cards = new Table();
+        for (Archetype arc : Archetype.values()) {
+            cards.add(buildArchetypeCard(arc, cardBgColor, cardHoverColor, outer, callback))
+                .width(320).height(600).pad(8).top();
         }
+        content.add(cards).row();
 
         inner.add(content).fill().row();
         outer.add(inner).fill();
         outer.pack();
-
         outer.setPosition(
-            (stage.getWidth() - outer.getWidth()) / 2,
+            (stage.getWidth()  - outer.getWidth())  / 2,
+            (stage.getHeight() - outer.getHeight()) / 2
+        );
+        stage.addActor(outer);
+    }
+
+    private Table buildArchetypeCard(Archetype arc, Color bgColor, Color hoverColor,
+                                     Table rootToRemove, ArchetypeSelectionCallback callback) {
+        final Table card = new Table();
+        final TextureRegionDrawable bgDrawable = new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(bgColor.r, bgColor.g, bgColor.b, 1f)));
+        final TextureRegionDrawable hoverDrawable = new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(hoverColor.r, hoverColor.g, hoverColor.b, 1f)));
+        final TextureRegionDrawable pressDrawable = new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(hoverColor.r * 0.7f, hoverColor.g * 0.7f, hoverColor.b * 0.7f, 1f)));
+        card.setBackground(bgDrawable);
+        card.pad(14);
+        card.top();
+        card.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.enabled);
+        card.setTransform(true);
+
+        // Archetype portrait from assets/archetypes/*.png.
+        Texture portraitTex = getArchetypePortrait(arc);
+        if (portraitTex != null) {
+            Image portrait = new Image(new TextureRegionDrawable(new TextureRegion(portraitTex)));
+            portrait.setScaling(com.badlogic.gdx.utils.Scaling.fit);
+            card.add(portrait).size(260, 340).padBottom(10).row();
+        }
+
+        Label name = new Label(arc.displayName, new Label.LabelStyle(fonts.font12, new Color(1f, 1f, 0f, 1f)));
+        card.add(name).center().padBottom(6).row();
+
+        Label flavor = new Label("\"" + arc.flavor + "\"",
+            new Label.LabelStyle(fonts.font7, new Color(0.85f, 0.9f, 1f, 1f)));
+        flavor.setWrap(true);
+        flavor.setAlignment(com.badlogic.gdx.utils.Align.center);
+        card.add(flavor).width(260).padBottom(12).row();
+
+        Label desc = new Label(arc.description, new Label.LabelStyle(fonts.font7, Color.WHITE));
+        desc.setWrap(true);
+        desc.setAlignment(com.badlogic.gdx.utils.Align.center);
+        card.add(desc).width(260).padBottom(6).row();
+
+        card.addListener(new ClickListener() {
+            @Override public void enter(InputEvent event, float x, float y, int pointer, com.badlogic.gdx.scenes.scene2d.Actor fromActor) {
+                if (pointer == -1) card.setBackground(hoverDrawable);
+            }
+            @Override public void exit(InputEvent event, float x, float y, int pointer, com.badlogic.gdx.scenes.scene2d.Actor toActor) {
+                if (pointer == -1) card.setBackground(bgDrawable);
+            }
+            @Override public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
+                card.setBackground(pressDrawable);
+                card.setOrigin(com.badlogic.gdx.utils.Align.center);
+                card.addAction(com.badlogic.gdx.scenes.scene2d.actions.Actions.scaleTo(0.96f, 0.96f, 0.06f));
+                return super.touchDown(event, x, y, pointer, button);
+            }
+            @Override public void touchUp(InputEvent event, float x, float y, int pointer, int button) {
+                super.touchUp(event, x, y, pointer, button);
+                card.addAction(com.badlogic.gdx.scenes.scene2d.actions.Actions.scaleTo(1f, 1f, 0.06f));
+                boolean overCard = x >= 0 && y >= 0 && x <= card.getWidth() && y <= card.getHeight();
+                card.setBackground(overCard ? hoverDrawable : bgDrawable);
+            }
+            @Override public void clicked(InputEvent event, float x, float y) {
+                rootToRemove.remove();
+                notifyDialogHidden();
+                callback.onArchetypeSelected(arc);
+            }
+        });
+
+        return card;
+    }
+
+    private static Texture nurturerTex, investorTex, schemerTex;
+
+    private static Texture getArchetypePortrait(Archetype arc) {
+        try {
+            switch (arc) {
+                case NURTURER:
+                    if (nurturerTex == null) nurturerTex = new Texture(Gdx.files.internal("archetypes/nurturer.png"));
+                    return nurturerTex;
+                case INVESTOR:
+                    if (investorTex == null) investorTex = new Texture(Gdx.files.internal("archetypes/investor.png"));
+                    return investorTex;
+                case SCHEMER:
+                    if (schemerTex == null) schemerTex = new Texture(Gdx.files.internal("archetypes/schemer.png"));
+                    return schemerTex;
+            }
+        } catch (Exception e) {
+            return null;
+        }
+        return null;
+    }
+
+    /**
+     * Shows the trait picker. If {@code options} is empty, nothing is shown.
+     * The dialog is modal (game paused). Used both for pre-game starter pick
+     * and mid-run unlock picks.
+     */
+    public void showTraitPickerDialog(Stage stage, String title, java.util.List<Trait> options,
+                                      TraitSelectionCallback callback) {
+        if (options == null || options.isEmpty()) return;
+        notifyDialogShown();
+
+        Color borderColor   = new Color(61/255f, 166/255f, 255/255f, 1f);
+        Color bgColor       = new Color(90/255f, 124/255f, 255/255f, 1f);
+        Color titleBgColor  = new Color(45/255f, 100/255f, 220/255f, 1f);
+        Color cardBgColor   = new Color(70/255f, 104/255f, 235/255f, 1f);
+        Color cardHoverColor= new Color(50/255f,  84/255f, 215/255f, 1f);
+
+        Table outer = new Table();
+        outer.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(borderColor.r, borderColor.g, borderColor.b, 1f))));
+        outer.pad(3);
+
+        Table inner = new Table();
+        inner.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(bgColor.r, bgColor.g, bgColor.b, 1f))));
+
+        Table titleBar = new Table();
+        titleBar.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(titleBgColor.r, titleBgColor.g, titleBgColor.b, 1f))));
+        titleBar.pad(8, 12, 8, 12);
+        titleBar.add(new Label(title, new Label.LabelStyle(fonts.font12, Color.WHITE))).expandX().center();
+        inner.add(titleBar).fillX().row();
+
+        Table separator = new Table();
+        separator.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(0.2f, 0.2f, 0.2f, 1f))));
+        inner.add(separator).fillX().height(2).row();
+
+        Table content = new Table();
+        content.pad(16);
+        content.top();
+
+        // Group by tier for clarity
+        int lastTier = -1;
+        Label.LabelStyle tierStyle = new Label.LabelStyle(fonts.font10, new Color(1f, 1f, 0.4f, 1f));
+        final TextureRegionDrawable cardUpDraw   = new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(cardBgColor.r, cardBgColor.g, cardBgColor.b, 1f)));
+        final TextureRegionDrawable cardOverDraw = new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(cardHoverColor.r, cardHoverColor.g, cardHoverColor.b, 1f)));
+        Label.LabelStyle textStyle = new Label.LabelStyle(fonts.font12, new Color(1f, 1f, 0f, 1f));
+        Table grid = new Table();
+        grid.top();
+        for (Trait t : options) {
+            if (t.tier != lastTier) {
+                lastTier = t.tier;
+                grid.add(new Label("Tier " + lastTier, tierStyle)).left().colspan(2).padTop(8).padBottom(4).row();
+            }
+
+            String iconPath = traitIconPath(t);
+            final Texture iconTex = (iconPath != null && Gdx.files.internal(iconPath).exists())
+                ? new Texture(Gdx.files.internal(iconPath)) : null;
+
+            final Table card = new Table();
+            card.setBackground(cardUpDraw);
+            card.setTouchable(com.badlogic.gdx.scenes.scene2d.Touchable.enabled);
+            card.pad(10, 14, 10, 14);
+
+            if (iconTex != null) {
+                card.add(new com.badlogic.gdx.scenes.scene2d.ui.Image(iconTex)).size(64, 64).padRight(12);
+            }
+
+            Label textLabel = new Label("[" + t.build + "] " + t.displayName + "\n" + t.description, textStyle);
+            textLabel.setWrap(true);
+            textLabel.setAlignment(com.badlogic.gdx.utils.Align.left);
+            card.add(textLabel).expandX().fillX();
+
+            final Trait picked = t;
+            card.addListener(new ClickListener() {
+                @Override public void clicked(InputEvent event, float x, float y) {
+                    outer.remove();
+                    notifyDialogHidden();
+                    callback.onTraitSelected(picked);
+                }
+                @Override public void enter(InputEvent event, float x, float y, int pointer, com.badlogic.gdx.scenes.scene2d.Actor from) {
+                    card.setBackground(cardOverDraw);
+                }
+                @Override public void exit(InputEvent event, float x, float y, int pointer, com.badlogic.gdx.scenes.scene2d.Actor to) {
+                    card.setBackground(cardUpDraw);
+                }
+            });
+            grid.add(card).width(620).height(68).padBottom(6).colspan(2).row();
+        }
+
+        ScrollPane scroll = new ScrollPane(grid);
+        scroll.setScrollingDisabled(true, false);
+        scroll.setFadeScrollBars(false);
+        content.add(scroll).width(660).height(Math.min(440, 80 + options.size() * 82f)).row();
+
+        inner.add(content).fill().row();
+        outer.add(inner).fill();
+        outer.pack();
+        outer.setPosition(
+            (stage.getWidth()  - outer.getWidth())  / 2,
             (stage.getHeight() - outer.getHeight()) / 2
         );
         stage.addActor(outer);
@@ -697,6 +850,7 @@ public class Dialogs {
             (stage.getHeight() - outer.getHeight()) / 2
         );
         stage.addActor(outer);
+        outer.toFront();
     }
 
     /** Builds a single upgrade row widget used by the shop Upgrades tab. */
@@ -867,7 +1021,12 @@ public class Dialogs {
 
     @FunctionalInterface
     public interface TraitSelectionCallback {
-        void onTraitSelected(BabysitterTrait trait);
+        void onTraitSelected(Trait trait);
+    }
+
+    @FunctionalInterface
+    public interface ArchetypeSelectionCallback {
+        void onArchetypeSelected(Archetype archetype);
     }
 
     /**
@@ -958,6 +1117,11 @@ public class Dialogs {
         outer.add(inner).fill();
         outer.pack();
         return outer;
+    }
+
+    private static String traitIconPath(Trait t) {
+        if (t.archetype != Archetype.INVESTOR) return null;
+        return "traits/investor/" + t.name().toLowerCase() + ".png";
     }
 
 }

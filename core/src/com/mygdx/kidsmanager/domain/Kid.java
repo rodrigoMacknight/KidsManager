@@ -61,14 +61,18 @@ public class Kid extends Actor {
     public NecessityIcon sleepIcon;
     public NecessityIcon spankIcon;
     private boolean iconsAddedToStage = false;
-    private ActionIndicator actionIndicator;
+    private ActionIndicator actionIndicator;       // hired babysitter action
+    private ActionIndicator playerActionIndicator; // player action
+
+    private static final float INDICATOR_GAP = 6f;
+    private static final float INDICATOR_SIZE = 44f; // must match ActionIndicator.SIZE
 
     public Kid(float x, float y) {
         this.name = KidNameGenerator.getRandomName();
         this.age = 0;
         getRandomBabyTextureArray();
         this.kidTexture = kidsTextures[0];
-        this.setSize(67.5f, 85.5f); // 10% smaller (was 75x95)
+        this.setSize(60f, 76f);
         this.setPosition(x, y);
         this.setZIndex(0);
 
@@ -84,30 +88,64 @@ public class Kid extends Actor {
         spankIcon = new NecessityIcon(spankTex, this, -25, 5, ICON_SIZE);
     }
 
+    /** Show the hired-babysitter action indicator. */
     public void showActionIndicator(Texture icon, Stage stage, float duration, Runnable onComplete) {
         clearActionIndicator();
-        com.mygdx.kidsmanager.GameLog.indicator("Starting action on " + this.name + " for " + duration + "s");
-
-        // Wrap the completion callback to ensure we clear the indicator
-        Runnable wrappedCallback = () -> {
-            com.mygdx.kidsmanager.GameLog.indicator("Action completed on " + this.name);
+        Runnable wrapped = () -> {
             if (onComplete != null) onComplete.run();
-            actionIndicator = null; // Clear reference
+            actionIndicator = null;
+            refreshIndicatorOffsets();
         };
-
-        actionIndicator = new ActionIndicator(icon, this, duration, wrappedCallback);
+        actionIndicator = new ActionIndicator(icon, this, duration, wrapped);
         stage.addActor(actionIndicator);
+        refreshIndicatorOffsets();
+    }
+
+    /** Show the player action indicator alongside any active hired-babysitter indicator. */
+    public void showPlayerActionIndicator(Texture icon, Stage stage, float duration, Runnable onComplete) {
+        clearPlayerActionIndicator();
+        Runnable wrapped = () -> {
+            if (onComplete != null) onComplete.run();
+            playerActionIndicator = null;
+            refreshIndicatorOffsets();
+        };
+        playerActionIndicator = new ActionIndicator(icon, this, duration, wrapped);
+        stage.addActor(playerActionIndicator);
+        refreshIndicatorOffsets();
+    }
+
+    private void refreshIndicatorOffsets() {
+        boolean hasHire   = actionIndicator != null;
+        boolean hasPlayer = playerActionIndicator != null;
+        if (hasHire && hasPlayer) {
+            float offset = INDICATOR_SIZE / 2f + INDICATOR_GAP / 2f;
+            actionIndicator.setXOffset(-offset);
+            playerActionIndicator.setXOffset(offset);
+        } else {
+            if (hasHire)   actionIndicator.setXOffset(0f);
+            if (hasPlayer) playerActionIndicator.setXOffset(0f);
+        }
     }
 
     public void clearActionIndicator() {
         if (actionIndicator != null) {
-            com.mygdx.kidsmanager.GameLog.indicator("Clearing action indicator on " + this.name);
             ActionIndicator temp = actionIndicator;
-            actionIndicator = null; // Clear reference first to avoid recursion
+            actionIndicator = null;
             temp.remove();
+            refreshIndicatorOffsets();
         }
     }
 
+    public void clearPlayerActionIndicator() {
+        if (playerActionIndicator != null) {
+            ActionIndicator temp = playerActionIndicator;
+            playerActionIndicator = null;
+            temp.remove();
+            refreshIndicatorOffsets();
+        }
+    }
+
+    /** True if a hired babysitter is actively performing an action on this kid. */
     public boolean isBeingHelped() {
         return actionIndicator != null;
     }

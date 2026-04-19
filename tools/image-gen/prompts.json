@@ -1,0 +1,132 @@
+{
+  "archetype_cards": [
+    {
+      "name": "nurturer",
+      "filename": "nurturer.png",
+      "output_dir": "archetypes",
+      "width": 400,
+      "height": 500,
+      "prompt": "2D game character portrait, vertical card format, warm soft art style. A kind-looking caretaker holding a baby gently, surrounded by soft light, pastel colors, nursery room background with toys and cribs. Caring expression, gentle smile. Semi-realistic cartoon style, clean lines, game UI card. No text.",
+      "negative_prompt": "text, words, letters, watermark, signature, blurry, low quality, deformed hands, extra fingers"
+    },
+    {
+      "name": "investor",
+      "filename": "investor.png",
+      "output_dir": "archetypes",
+      "width": 400,
+      "height": 500,
+      "prompt": "2D game character portrait, vertical card format, sharp confident art style. A slick businessperson in a suit holding a briefcase in one hand and a baby bottle in the other, smirking. Gold and blue color palette, dollar signs subtly in the background, corporate office meets nursery. Semi-realistic cartoon style, clean lines, game UI card. No text.",
+      "negative_prompt": "text, words, letters, watermark, signature, blurry, low quality, deformed hands, extra fingers"
+    },
+    {
+      "name": "schemer",
+      "filename": "schemer.png",
+      "output_dir": "archetypes",
+      "width": 400,
+      "height": 500,
+      "prompt": "2D game character portrait, vertical card format, dark moody art style. A shady-looking caretaker with a mischievous grin, one hand behind their back hiding something, shadows on their face, dim nursery room background. Purple and dark blue color palette, slightly sinister but still cartoonish. Semi-realistic cartoon style, clean lines, game UI card. No text.",
+      "negative_prompt": "text, words, letters, watermark, signature, blurry, low quality, deformed hands, extra fingers"
+    }
+  ],
+  "trait_icons": {
+    "nurturer_tier1": [
+      { "name": "gentle_hands", "prompt": "Two gentle hands cupping a water droplet, warm green glow" },
+      { "name": "immune_boost", "prompt": "A glowing shield with a plus sign, green energy aura" },
+      { "name": "home_remedies", "prompt": "A mortar and pestle with herbs, green leaves" },
+      { "name": "warm_smile", "prompt": "A warm smiling face radiating golden light rays" },
+      { "name": "soft_touch", "prompt": "A soft hand with sparkles and hearts, gentle pat motion" },
+      { "name": "quick_hands", "prompt": "Two hands moving fast with speed lines, blur effect" },
+      { "name": "double_shift", "prompt": "A clock showing double time with a circular arrow" }
+    ],
+    "nurturer_tier2": [
+      { "name": "diagnosis", "prompt": "A magnifying glass over a heart with stat bars" },
+      { "name": "first_aid", "prompt": "A red cross first aid symbol glowing bright" },
+      { "name": "clean_freak", "prompt": "A sparkling clean soap bubble, shiny reflections" },
+      { "name": "safe_space", "prompt": "A protective dome with a heart inside, blue glow" },
+      { "name": "group_therapy", "prompt": "A circle of small people holding hands" },
+      { "name": "emotional_armor", "prompt": "A heart with a shield overlay, golden trim" },
+      { "name": "efficient_routine", "prompt": "Gears interlocking smoothly with a green checkmark" }
+    ],
+    "nurturer_tier3": [
+      { "name": "guardian_angel", "prompt": "Angel wings spread protectively, golden glow" },
+      { "name": "miracle_worker", "prompt": "A glowing hand reaching down with a revival sparkle" },
+      { "name": "crowd_control", "prompt": "Multiple small figures in an organized grid pattern" },
+      { "name": "assembly_line", "prompt": "A conveyor belt with action symbols moving along it" },
+      { "name": "sanctuary", "prompt": "A glowing sanctuary dome with a cross, warm light" },
+      { "name": "unconditional_love", "prompt": "A large radiant heart with infinity symbol inside" },
+      { "name": "second_wind", "prompt": "A phoenix feather glowing with renewal energy, orange" }
+    ],
+    "investor_tier1": [
+      { "name": "silver_tongue", "prompt": "A golden speech bubble with coins falling out" },
+      { "name": "side_hustle", "prompt": "A small figure carrying a money bag, moonlight job" },
+      { "name": "penny_pincher", "prompt": "A hand squeezing a penny with golden sparkles" },
+      { "name": "bulk_discount", "prompt": "A price tag with a discount slash mark, red line" },
+      { "name": "intern_program", "prompt": "A graduation cap with FREE badge, green ribbon" },
+      { "name": "budget_analyst", "prompt": "A spreadsheet chart with a magnifying glass over it" },
+      { "name": "lucky_break", "prompt": "A four-leaf clover with a gold coin, green glow" }
+    ],
+    "investor_tier2": [
+      { "name": "portfolio_growth", "prompt": "A growing bar chart with dollar sign on top, green" },
+      { "name": "golden_parachute", "prompt": "A golden parachute descending with sparkles" },
+      { "name": "hr_expert", "prompt": "A clipboard with a star badge, professional" },
+      { "name": "performance_review", "prompt": "A performance graph trending up with arrow" },
+      { "name": "outsource", "prompt": "An arrow pointing outward with gears, delegation" },
+      { "name": "inside_info", "prompt": "An eye looking at hidden cards, peek symbol" },
+      { "name": "compound_interest", "prompt": "Stacking coins with a percentage symbol, growing pile" }
+    ],
+    "investor_tier3": [
+      { "name": "corner_office", "prompt": "A luxurious corner office window view, city skyline" },
+      { "name": "high_roller", "prompt": "Dice showing sixes with gold sparks flying" },
+      { "name": "market_manipulation", "prompt": "A puppet hand controlling a stock chart line" },
+      { "name": "trust_fund", "prompt": "A golden briefcase with a crown on top" },
+      { "name": "hostile_takeover", "prompt": "A hostile chess piece taking another, dark move" },
+      { "name": "friends_in_high_places", "prompt": "A phone with a VIP contact glowing gold" },
+      { "name": "early_retirement", "prompt": "A beach chair with umbrella and money raining" }
+    ],
+    "schemer_tier1": [
+      { "name": "iron_fist", "prompt": "An iron gauntlet clenching tight, dark metal" },
+      { "name": "fear_factor", "prompt": "A dark aura radiating fear waves, purple energy" },
+      { "name": "obedience_training", "prompt": "A whip coiled with a command symbol, strict" },
+      { "name": "creative_accounting", "prompt": "A ledger book with crossed-out numbers, sneaky" },
+      { "name": "fake_references", "prompt": "A forged document with a fake rubber stamp" },
+      { "name": "thick_skin", "prompt": "A thick shield deflecting incoming arrows" },
+      { "name": "shortcuts", "prompt": "A lightning bolt cutting through a timer clock" }
+    ],
+    "schemer_tier2": [
+      { "name": "stockholm_syndrome", "prompt": "A heart wrapped in chains, conflicted love" },
+      { "name": "broken_spirit", "prompt": "A cracked shattered spirit with empty hollow eyes" },
+      { "name": "insurance_fraud", "prompt": "A burning insurance document with money falling" },
+      { "name": "phantom_employee", "prompt": "A ghostly silhouette in a uniform, transparent" },
+      { "name": "overcharge_elon", "prompt": "A receipt being inflated with a pump, growing numbers" },
+      { "name": "blackmail_material", "prompt": "A folder with a lock and dark shadowy contents" },
+      { "name": "puppet_master", "prompt": "Puppet strings controlling a small human figure" }
+    ],
+    "schemer_tier3": [
+      { "name": "scapegoat", "prompt": "A pointing finger blaming someone else, accusation" },
+      { "name": "embezzlement_ring", "prompt": "Money flowing through hidden pipes, secret network" },
+      { "name": "child_labor", "prompt": "A small figure sweeping floor with a money symbol above" },
+      { "name": "master_plan", "prompt": "A chess board with a master strategy move, dark" },
+      { "name": "plausible_deniability", "prompt": "A mask covering dark secrets, two-faced" },
+      { "name": "underground_network", "prompt": "A hidden door in a dark alley, mysterious" },
+      { "name": "kingpin", "prompt": "A crown with a dark gem, ultimate power symbol" }
+    ]
+  },
+  "trait_icon_defaults": {
+    "width": 64,
+    "height": 64,
+    "output_dir": "traits",
+    "palettes": {
+      "nurturer_tier1": "warm green and white color palette",
+      "nurturer_tier2": "warm green and white color palette",
+      "nurturer_tier3": "warm gold and white color palette",
+      "investor_tier1": "gold and green money color palette",
+      "investor_tier2": "gold and green money color palette",
+      "investor_tier3": "gold and white premium color palette",
+      "schemer_tier1": "dark purple and red sinister color palette",
+      "schemer_tier2": "dark purple and red sinister color palette",
+      "schemer_tier3": "dark purple and gold power color palette"
+    },
+    "base_prefix": "pixel art game icon, 64x64, clean simple design, slight glow effect, retro RPG skill tree style, transparent background",
+    "negative_prompt": "text, words, letters, watermark, signature, blurry, low quality, realistic, photograph, 3D render, complex background"
+  }
+}

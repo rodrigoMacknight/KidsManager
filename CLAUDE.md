@@ -61,6 +61,16 @@ All source code lives in `core/src/com/mygdx/kidsmanager/`. Platform launchers a
 - No persistence — game state resets on close
 - Assets: PNG sprites in `core/assets/`, bitmap fonts (PressStart 7/10/12pt)
 
+## Character Sprite Pipeline (PixelLab MCP)
+
+For every new character: **pro mode → walking-6-frames → 250×250 draw size**. Full steps in memory file `project_pixellab_character_framework.md`.
+
+Quick reference:
+1. `create_character`: `mode=pro`, `view=low top-down`, `size=48`, description includes "chibi proportions, big head small body"
+2. `animate_character`: `template=walking-6-frames`, directions `[south, north, east, west]`
+3. Download ZIP → extract to `assets/babysitters/{name}/{dir}/` (idle.png + walk_0-5.png)
+4. Wire via `archetypeSpritePaths()` in `PlayScreen`; draw size `250×250`, offset `cx-125, cy-125`
+
 ## Build Config
 
 - LibGDX 1.12.1, Java 1.8 compatibility

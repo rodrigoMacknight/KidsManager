@@ -1,0 +1,65 @@
+{
+  "character": {
+    "id": "151e2704-1b19-403a-92a9-4ca39930c3da",
+    "name": "Anitta Chemical Romance",
+    "prompt": "emo teenage girl, black dyed hair with side fringe, dark eyeshadow, black band t-shirt, torn fishnet stockings, chunky boots, gothic accessories, chibi proportions big head small body",
+    "size": {
+      "width": 180,
+      "height": 180
+    },
+    "template_id": "mannequin",
+    "directions": 8,
+    "view": "low top-down",
+    "created_at": "2026-04-17T21:04:47.695769+00:00"
+  },
+  "frames": {
+    "rotations": {
+      "south": "rotations/south.png",
+      "south-east": "rotations/south-east.png",
+      "east": "rotations/east.png",
+      "north-east": "rotations/north-east.png",
+      "north": "rotations/north.png",
+      "north-west": "rotations/north-west.png",
+      "west": "rotations/west.png",
+      "south-west": "rotations/south-west.png"
+    },
+    "animations": {
+      "animating-6db6b524": {
+        "east": [
+          "animations/animating-6db6b524/east/frame_000.png",
+          "animations/animating-6db6b524/east/frame_001.png",
+          "animations/animating-6db6b524/east/frame_002.png",
+          "animations/animating-6db6b524/east/frame_003.png",
+          "animations/animating-6db6b524/east/frame_004.png",
+          "animations/animating-6db6b524/east/frame_005.png"
+        ],
+        "north": [
+          "animations/animating-6db6b524/north/frame_000.png",
+          "animations/animating-6db6b524/north/frame_001.png",
+          "animations/animating-6db6b524/north/frame_002.png",
+          "animations/animating-6db6b524/north/frame_003.png",
+          "animations/animating-6db6b524/north/frame_004.png",
+          "animations/animating-6db6b524/north/frame_005.png"
+        ],
+        "west": [
+          "animations/animating-6db6b524/west/frame_000.png",
+          "animations/animating-6db6b524/west/frame_001.png",
+          "animations/animating-6db6b524/west/frame_002.png",
+          "animations/animating-6db6b524/west/frame_003.png",
+          "animations/animating-6db6b524/west/frame_004.png",
+          "animations/animating-6db6b524/west/frame_005.png"
+        ],
+        "south": [
+          "animations/animating-6db6b524/south/frame_000.png",
+          "animations/animating-6db6b524/south/frame_001.png",
+          "animations/animating-6db6b524/south/frame_002.png",
+          "animations/animating-6db6b524/south/frame_003.png",
+          "animations/animating-6db6b524/south/frame_004.png",
+          "animations/animating-6db6b524/south/frame_005.png"
+        ]
+      }
+    }
+  },
+  "export_version": "2.0",
+  "export_date": "2026-04-17T21:21:23.917026"
+}

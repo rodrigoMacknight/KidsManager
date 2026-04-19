@@ -10,8 +10,18 @@ public class Babysitter {
     public  int salary;
     public  int efficiency;
     public  String portraitFile;
+    // Optional custom sprite paths: [down[], up[], left[], right[]], each [idle, walk0..walkN].
+    // Null = use the default legacy hand-drawn sitter sprites.
+    public  String[][] spritePaths = null;
+    // Draw size for PixelLab sprites (-1 = use BabysitterActor default 97×129).
+    public  float spriteDrawSize = -1f;
+    // Visual character half-width within canvas for carry/approach positioning (-1 = use canvas half).
+    public  float spriteVisualHalfWidth = -1f;
+    // Pixels from canvas bottom to visual character's feet (0 for hand-drawn sprites).
+    public  float spriteBottomPadding = 0f;
     public boolean hired = false;
     public int stamina = 0;
+    public int permanentStaminaBonus = 0;  // PERFORMANCE_REVIEW bonus (persists across days)
     public BabysitterActor actor = null; // Visual representation in nursery
     public Kid currentTarget = null;     // Kid this babysitter is currently walking toward
 
@@ -58,6 +68,6 @@ public class Babysitter {
     }
 
     public void resetStamina() {
-        this.stamina = workHours * efficiency;
+        this.stamina = workHours * efficiency + permanentStaminaBonus;
     }
 }

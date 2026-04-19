@@ -10,14 +10,18 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 import java.util.List;
 
 public class BabysitterActor extends Actor {
-    // Direction textures: [idle, walk1, walk2]
-    private Texture[] downFrames = new Texture[3];
-    private Texture[] upFrames = new Texture[3];
-    private Texture[] leftFrames = new Texture[3];
-    private Texture[] rightFrames = new Texture[3];
+    // Direction textures: [idle, walk0, walk1, ..., walkN]
+    private Texture[] downFrames;
+    private Texture[] upFrames;
+    private Texture[] leftFrames;
+    private Texture[] rightFrames;
     private Texture currentFrame;
 
     private int direction = 0; // 0=down, 1=left, 2=right, 3=up
+    // Visual character half-width within the canvas — used for carry positioning.
+    // -1 = use canvas half-width (correct for hand-drawn sprites that fill the canvas).
+    // Set explicitly for PixelLab sprites where the character doesn't fill the canvas.
+    private float visualHalfWidth = -1f;
     private float animTimer = 0f;
     private static final float FRAME_DURATION = 0.2f;
 
@@ -54,28 +58,36 @@ public class BabysitterActor extends Actor {
     private static final float BAR_WIDTH = 50f;
     private static final float BAR_HEIGHT = 5f;
     private static final float BAR_OFFSET_Y = -10f; // below the actor
+    // Bottom padding: pixels from canvas bottom to the visual character's feet.
+    // 0 for hand-drawn sprites (fill canvas); set explicitly for PixelLab sprites.
+    private float visualBottomPadding = 0f;
 
+    /** Legacy constructor — loads the original hand-drawn babysitter sprites (2 walk frames). */
     public BabysitterActor(float x, float y) {
+        this(x, y,
+            new String[]{"hires/sitter_down_idle.png",  "hires/sitter_down_walk1.png",  "hires/sitter_down_walk2.png"},
+            new String[]{"hires/sitter_up_idle.png",    "hires/sitter_up_walk1.png",    "hires/sitter_up_walk2.png"},
+            new String[]{"hires/sitter_left_idle.png",  "hires/sitter_left_walk1.png",  "hires/sitter_left_walk2.png"},
+            new String[]{"hires/sitter_right_idle.png", "hires/sitter_right_walk1.png", "hires/sitter_right_walk2.png"}
+        );
+    }
+
+    /**
+     * Custom-sprite constructor. Each array is [idle, walk0, walk1, ..., walkN].
+     * All four arrays must have the same length.
+     */
+    public BabysitterActor(float x, float y,
+                           String[] downPaths, String[] upPaths,
+                           String[] leftPaths, String[] rightPaths) {
         setPosition(x, y);
-        setSize(97.2f, 129.6f); // 10% smaller (was 108x144)
+        setSize(97.2f, 129.6f);
         targetX = x;
         targetY = y;
 
-        downFrames[0] = new Texture(Gdx.files.internal("hires/sitter_down_idle.png"));
-        downFrames[1] = new Texture(Gdx.files.internal("hires/sitter_down_walk1.png"));
-        downFrames[2] = new Texture(Gdx.files.internal("hires/sitter_down_walk2.png"));
-
-        upFrames[0] = new Texture(Gdx.files.internal("hires/sitter_up_idle.png"));
-        upFrames[1] = new Texture(Gdx.files.internal("hires/sitter_up_walk1.png"));
-        upFrames[2] = new Texture(Gdx.files.internal("hires/sitter_up_walk2.png"));
-
-        leftFrames[0] = new Texture(Gdx.files.internal("hires/sitter_left_idle.png"));
-        leftFrames[1] = new Texture(Gdx.files.internal("hires/sitter_left_walk1.png"));
-        leftFrames[2] = new Texture(Gdx.files.internal("hires/sitter_left_walk2.png"));
-
-        rightFrames[0] = new Texture(Gdx.files.internal("hires/sitter_right_idle.png"));
-        rightFrames[1] = new Texture(Gdx.files.internal("hires/sitter_right_walk1.png"));
-        rightFrames[2] = new Texture(Gdx.files.internal("hires/sitter_right_walk2.png"));
+        downFrames  = loadFrames(downPaths);
+        upFrames    = loadFrames(upPaths);
+        leftFrames  = loadFrames(leftPaths);
+        rightFrames = loadFrames(rightPaths);
 
         currentFrame = downFrames[0];
 
@@ -88,6 +100,13 @@ public class BabysitterActor extends Actor {
         }
     }
 
+    private static Texture[] loadFrames(String[] paths) {
+        Texture[] frames = new Texture[paths.length];
+        for (int i = 0; i < paths.length; i++)
+            frames[i] = new Texture(Gdx.files.internal(paths[i]));
+        return frames;
+    }
+
     public void setOwner(Babysitter owner) {
         this.owner = owner;
     }
@@ -95,6 +114,9 @@ public class BabysitterActor extends Actor {
     public void setObstacles(List<Kid> kids) {
         this.obstacles = kids;
     }
+
+    public void setVisualHalfWidth(float halfWidth) { this.visualHalfWidth = halfWidth; }
+    public void setVisualBottomPadding(float padding) { this.visualBottomPadding = padding; }
 
     public void setSpeedMultiplier(float multiplier) {
         this.speedMultiplier = multiplier;
@@ -142,8 +164,8 @@ public class BabysitterActor extends Actor {
         float dist = (float) Math.sqrt(dx * dx + dy * dy);
 
         if (dist > 0) {
-            // Stop at the edge: offset by half our size + approach gap
-            float stopDist = getWidth() / 2 + APPROACH_DISTANCE;
+            float hw = visualHalfWidth < 0 ? getWidth() / 2f : visualHalfWidth;
+            float stopDist = hw + APPROACH_DISTANCE;
             float targetX = x - (dx / dist) * stopDist;
             float targetY = y - (dy / dist) * stopDist;
             this.targetX = targetX - getWidth() / 2;
@@ -199,9 +221,9 @@ public class BabysitterActor extends Actor {
 
         updateDirection(dx, dy);
 
-        // Walk animation: alternate between walk1 and walk2
         animTimer += scaledDelta;
-        int walkFrame = ((int) (animTimer / FRAME_DURATION)) % 2;
+        int walkFrameCount = getDirectionFrames().length - 1; // index 0 is idle
+        int walkFrame = ((int) (animTimer / FRAME_DURATION)) % walkFrameCount;
         currentFrame = getDirectionFrames()[walkFrame + 1];
 
         // Speed: ramp up, cruise, brake near target
@@ -259,13 +281,14 @@ public class BabysitterActor extends Actor {
         float kidX, kidY;
         float bCX = getX() + getWidth() / 2f;
         float bCY = getY() + getHeight() / 2f;
+        float hw = visualHalfWidth < 0 ? getWidth() / 2f : visualHalfWidth;
         switch (direction) {
             case 1: // left — kid on the left side, at hand height
-                kidX = getX() - carriedKid.getWidth() * 0.6f;
+                kidX = bCX - hw - carriedKid.getWidth() * 0.6f;
                 kidY = bCY - carriedKid.getHeight() / 2f + 10f;
                 break;
             case 2: // right — kid on the right side
-                kidX = getX() + getWidth() - carriedKid.getWidth() * 0.4f;
+                kidX = bCX + hw - carriedKid.getWidth() * 0.4f;
                 kidY = bCY - carriedKid.getHeight() / 2f + 10f;
                 break;
             case 3: // up — kid above, slightly overlapping
@@ -308,7 +331,7 @@ public class BabysitterActor extends Actor {
             float maxStamina = owner.workHours * owner.efficiency;
             float ratio = maxStamina > 0 ? (float) owner.stamina / maxStamina : 0f;
             float barX = getX() + (getWidth() - BAR_WIDTH) / 2f;
-            float barY = getY() + BAR_OFFSET_Y;
+            float barY = getY() + visualBottomPadding + BAR_OFFSET_Y;
 
             // Background (dark)
             batch.setColor(0.2f, 0.2f, 0.2f, 0.8f * parentAlpha);
@@ -322,6 +345,11 @@ public class BabysitterActor extends Actor {
 
             batch.setColor(Color.WHITE);
         }
+    }
+
+    @Override
+    public com.badlogic.gdx.scenes.scene2d.Actor hit(float x, float y, boolean touchable) {
+        return null; // clicks pass through to kids/floor below
     }
 
     public boolean isMoving() {

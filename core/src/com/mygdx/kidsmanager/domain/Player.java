@@ -5,5 +5,12 @@ public class Player {
     public float balance = 0;
     public float kidsBalance = 4000;
     public float kidsSalary = 2000;
-    public BabysitterTrait trait = null; // Player's trait (optional)
+    public TraitTree traitTree = new TraitTree();
+
+    // Investor trait state (one-shot / cooldown flags, per run)
+    public boolean internUsed = false;           // INTERN_PROGRAM: first hired babysitter is free
+    public boolean hostileTakeoverUsed = false;  // HOSTILE_TAKEOVER: one free salary hire
+    public boolean luckyBreakUsed = false;       // LUCKY_BREAK: first event forced positive
+    public boolean friendsVetoUsed = false;      // FRIENDS_HIGH_PLACES: one event veto
+    public int marketManipulationCd = 0;         // MARKET_MANIPULATION: days remaining on 90-day CD
 }

@@ -9,8 +9,8 @@ import com.badlogic.gdx.scenes.scene2d.Actor;
 
 public class ActionIndicator extends Actor {
 
-    private static final float SIZE   = 64f;
-    private static final float BORDER = 4f;
+    private static final float SIZE   = 44f;
+    private static final float BORDER = 3f;
 
     private static ShapeRenderer shapeRenderer;
 
@@ -20,6 +20,7 @@ public class ActionIndicator extends Actor {
     private final Runnable onComplete;
     private float elapsed = 0f;
     private boolean completed = false;
+    private float xOffset = 0f; // set by Kid to arrange indicators side-by-side
 
     public ActionIndicator(Texture iconTexture, Kid kid, float duration, Runnable onComplete) {
         this.iconTexture = iconTexture;
@@ -33,9 +34,11 @@ public class ActionIndicator extends Actor {
         }
     }
 
+    public void setXOffset(float offset) { this.xOffset = offset; }
+
     private void updatePosition() {
         setPosition(
-            kid.getX() + kid.getWidth()  / 2f - SIZE / 2f,
+            kid.getX() + kid.getWidth() / 2f - SIZE / 2f + xOffset,
             kid.getY() + kid.getHeight() + 6f
         );
     }

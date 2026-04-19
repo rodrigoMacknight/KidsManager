@@ -39,7 +39,6 @@ import com.mygdx.kidsmanager.KidsManagerGame;
 import com.mygdx.kidsmanager.action.KidsActions;
 import com.mygdx.kidsmanager.service.SoftwareCursor;
 import com.mygdx.kidsmanager.domain.*;
-import com.mygdx.kidsmanager.domain.BabysitterTrait;
 import com.mygdx.kidsmanager.service.ElonEvents;
 import com.mygdx.kidsmanager.service.AudioManager;
 import com.mygdx.kidsmanager.service.DialogObserver;
@@ -84,7 +83,6 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     public static Kid selectedKid;
     public static Babysitter selectedHire;
     public static Player player;
-    public static BabysitterTrait selectedTrait;
     public static int hiringCostPenalty = 0; // increases when babysitters are fired for non-payment
     public static int lastDaysPassed = 0; // snapshot for game-over screen
     public static final java.util.Set<Kid> performanceAssessedKids = new java.util.HashSet<>();
@@ -110,7 +108,15 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private Label tooltipIncomeLabel;
     private Label tooltipOutcomeLabel;
     private Table commandBar;
+    private Label fulfillmentLabel;
+    private Label nextEventLabel;   // INSIDE_INFO: shows the upcoming Elon event title
+    private com.badlogic.gdx.scenes.scene2d.ui.Container<Table> fulfillmentFillContainer;
+    private Table fulfillmentFill;
+    private static final float FULFILLMENT_BAR_WIDTH = 140f;
+    private static final float FULFILLMENT_BAR_HEIGHT = 10f;
     private final List<TextButton> speedButtons = new ArrayList<>();
+    private TextureRegionDrawable speedBgNormal;
+    private TextureRegionDrawable speedBgActive;
 
     // Speed buttons
     private static final float[] SPEED_OPTIONS = {0, 1, 2, 4};
@@ -138,11 +144,16 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         final String actionName;
         final float actionTime;
         final ActionOnKid action;
+        final boolean repeat;
+        QueuedAction(Kid kid, String actionName, float actionTime, ActionOnKid action, boolean repeat) {
+            this.kid = kid; this.actionName = actionName; this.actionTime = actionTime; this.action = action; this.repeat = repeat;
+        }
         QueuedAction(Kid kid, String actionName, float actionTime, ActionOnKid action) {
-            this.kid = kid; this.actionName = actionName; this.actionTime = actionTime; this.action = action;
+            this(kid, actionName, actionTime, action, false);
         }
     }
     private final java.util.LinkedList<QueuedAction> actionQueue = new java.util.LinkedList<>();
+    private final java.util.Map<Kid, String> autoRepeatAction = new java.util.HashMap<>();
     private boolean babysitterBusy = false;
     private Table queueDisplay;       // visual queue row shown below action popup
     private Kid actionPopupKid;       // which kid the action popup is currently showing for
@@ -193,7 +204,6 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         isPaused = false;
         selectedKid = null;
         selectedHire = null;
-        selectedTrait = null;
         hiringCostPenalty = 0;
 
         skin = new Skin(Gdx.files.internal("skin/uiskin.json"));
@@ -228,19 +238,16 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         babysitterActor = new BabysitterActor(WORLD_WIDTH / 2, WORLD_HEIGHT / 2);
         babysitterActor.setObstacles(kids);
 
-        // Apply MARATHON_RUNNER trait: 75% faster movement
-        if (player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.MARATHON_RUNNER) {
-            babysitterActor.setSpeedMultiplier(1.75f);
-        }
-
         stage.addActor(babysitterActor);
 
         // Click on empty floor to move the babysitter
         stage.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                // Only move if the click didn't hit a kid or UI element
-                if (event.getTarget() == stage.getRoot()) {
+                // Move unless the click landed on a kid or UI element
+                Actor tgt = event.getTarget();
+                boolean isFloor = tgt == stage.getRoot();
+                if (isFloor) {
                     // Action popup and stats popup stay open — must use X button to close
                     float clampedX = Math.max(FLOOR_MIN_X, Math.min(x, FLOOR_MAX_X));
                     float clampedY = Math.max(FLOOR_MIN_Y, Math.min(y, FLOOR_MAX_Y));
@@ -309,6 +316,38 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         hudBar.add(dayLabel).padRight(16).minWidth(140);
         hudBar.add(progressLabel).padRight(40).minWidth(170);
         hudBar.add(kidsBalanceLabel).padRight(8).minWidth(110);
+
+        // Fulfillment bar — shows progress toward next trait unlock.
+        Table fulfillmentCol = new Table();
+        fulfillmentLabel = new Label("Fulfillment 0/8", labelStyle);
+        fulfillmentLabel.setColor(1f, 1f, 0f, 1f);
+        fulfillmentCol.add(fulfillmentLabel).left().row();
+
+        Table barTrack = new Table();
+        barTrack.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(0.12f, 0.14f, 0.25f, 1f))));
+
+        fulfillmentFill = new Table();
+        fulfillmentFill.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(1f, 0.85f, 0.2f, 1f))));
+
+        fulfillmentFillContainer = new com.badlogic.gdx.scenes.scene2d.ui.Container<>(fulfillmentFill);
+        fulfillmentFillContainer.align(com.badlogic.gdx.utils.Align.left);
+        fulfillmentFillContainer.size(FULFILLMENT_BAR_WIDTH, FULFILLMENT_BAR_HEIGHT);
+        fulfillmentFillContainer.fill(false, true);
+        fulfillmentFill.setWidth(0f);
+
+        Stack barStack = new Stack();
+        barStack.add(barTrack);
+        barStack.add(fulfillmentFillContainer);
+        fulfillmentCol.add(barStack).width(FULFILLMENT_BAR_WIDTH).height(FULFILLMENT_BAR_HEIGHT).left();
+
+        hudBar.add(fulfillmentCol).padRight(16);
+
+        // INSIDE_INFO: shows the next Elon event title (and MARKET_MANIPULATION CD).
+        nextEventLabel = new Label("", new Label.LabelStyle(fonts.font7, new Color(0.75f, 0.9f, 1f, 1f)));
+        hudBar.add(nextEventLabel).padRight(16);
+
         hudBar.add().expandX(); // spacer — pushes buttons to the right
 
         // Budget tooltip (hidden by default, shown on hover)
@@ -377,17 +416,21 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         hudBar.add(statusBtn).padRight(12).width(70).height(32);
 
         // Speed buttons
-        TextButton.TextButtonStyle speedStyle = new TextButton.TextButtonStyle();
-        speedStyle.font      = fonts.font7;
-        speedStyle.fontColor = new Color(1f, 1f, 0f, 1f);
-        speedStyle.up   = new TextureRegionDrawable(new TextureRegion(
+        speedBgNormal = new TextureRegionDrawable(new TextureRegion(
                 makeColorTexture(45/255f, 100/255f, 220/255f, 1f)));
-        speedStyle.down = new TextureRegionDrawable(new TextureRegion(
-                makeColorTexture(20/255f,  60/255f, 160/255f, 1f)));
+        speedBgActive = new TextureRegionDrawable(new TextureRegion(
+                makeColorTexture(255/255f, 210/255f, 0/255f, 1f)));
+        TextureRegionDrawable speedBgDown = new TextureRegionDrawable(new TextureRegion(
+                makeColorTexture(20/255f, 60/255f, 160/255f, 1f)));
 
         for (int i = 0; i < SPEED_OPTIONS.length; i++) {
             final float speed = SPEED_OPTIONS[i];
-            TextButton speedBtn = new TextButton(SPEED_LABELS[i], speedStyle);
+            TextButton.TextButtonStyle btnStyle = new TextButton.TextButtonStyle();
+            btnStyle.font      = fonts.font7;
+            btnStyle.fontColor = new Color(1f, 1f, 0f, 1f);
+            btnStyle.up        = speedBgNormal;
+            btnStyle.down      = speedBgDown;
+            TextButton speedBtn = new TextButton(SPEED_LABELS[i], btnStyle);
             speedBtn.addListener(new ClickListener() {
                 @Override
                 public void clicked(InputEvent event, float x, float y) {
@@ -406,7 +449,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private void updateBudgetTooltip() {
         int income = (int) player.kidsSalary;
         int outcome = 0;
-        for (Babysitter bs : hires) outcome += bs.salary;
+        boolean bulkDiscount = player.traitTree.has(Trait.BULK_DISCOUNT);
+        for (Babysitter bs : hires) outcome += bulkDiscount ? (int) (bs.salary * 0.75f) : bs.salary;
+
         tooltipIncomeLabel.setText("Income   +$" + income + "/mo");
         tooltipOutcomeLabel.setText("Sitters  -$" + outcome + "/mo");
     }
@@ -428,6 +473,10 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         float y = SPAWN_POSITIONS[slot][1];
         Kid newKid = new Kid(x, y);
         newKid.spawnSlot = slot;
+        // Warm Smile: new kids start with +20 happiness.
+        if (player != null && player.traitTree != null && player.traitTree.has(Trait.WARM_SMILE)) {
+            newKid.happiness = Math.min(100, newKid.happiness + 20);
+        }
         kids.add(newKid);
         if (selectedKid == null) { selectedKid = newKid; newKid.selected = true; }
         addKidToStage(newKid);
@@ -512,7 +561,11 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
     /** Queues an action. If babysitter is idle, dispatches immediately. */
     private void enqueueAction(Kid kid, String actionName, float actionTime, ActionOnKid action) {
-        actionQueue.add(new QueuedAction(kid, actionName, actionTime, action));
+        enqueueAction(kid, actionName, actionTime, action, false);
+    }
+
+    private void enqueueAction(Kid kid, String actionName, float actionTime, ActionOnKid action, boolean repeat) {
+        actionQueue.add(new QueuedAction(kid, actionName, actionTime, action, repeat));
         GameLog.queue("Added " + actionName + " for " + kid.name + " (queue size: " + actionQueue.size() + ")");
         refreshQueueDisplay();
         if (!babysitterBusy) dispatchNextAction();
@@ -550,19 +603,29 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             if (qa.actionTime <= 0f) {
                 String error = qa.action.perform();
                 if (error != null) { GameLog.action("Failed: " + error); showFloatingLabel(qa.kid, error); }
+                maybeRequeue(qa);
                 dispatchNextAction();
             } else if (icon != null) {
-                qa.kid.showActionIndicator(icon, stage, qa.actionTime, () -> {
+                // Use player indicator slot — safe to run alongside a hired babysitter indicator.
+                qa.kid.showPlayerActionIndicator(icon, stage, qa.actionTime, () -> {
                     String error = qa.action.perform();
                     if (error != null) { GameLog.action("Failed: " + error); showFloatingLabel(qa.kid, error); }
+                    maybeRequeue(qa);
                     dispatchNextAction();
                 });
             } else {
                 String error = qa.action.perform();
                 if (error != null) { GameLog.action("Failed: " + error); showFloatingLabel(qa.kid, error); }
+                maybeRequeue(qa);
                 dispatchNextAction();
             }
         });
+    }
+
+    private void maybeRequeue(QueuedAction qa) {
+        if (qa.repeat && !qa.kid.dead && qa.actionName.equals(autoRepeatAction.get(qa.kid))) {
+            actionQueue.addLast(new QueuedAction(qa.kid, qa.actionName, qa.actionTime, qa.action, true));
+        }
     }
 
     /**
@@ -865,10 +928,10 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         row.add(clearBtn).size(iconSize, iconSize).pad(1);
 
         row.pack();
-        // Position below the action popup
+        // Position above the action popup
         float qx = actionPopup.getX();
-        float qy = actionPopup.getY() - row.getHeight() - 2;
-        row.setPosition(Math.max(0, qx), Math.max(0, qy));
+        float qy = actionPopup.getY() + actionPopup.getHeight() + 2;
+        row.setPosition(qx, qy);
         queueDisplay = row;
         stage.addActor(queueDisplay);
     }
@@ -908,14 +971,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         addImageAction(buttonGrid, kid, "bathBtnUp.png", "bathBtnDown.png", "Bathe", KidsActions.batheTime, true, KidsActions.bathCost, () -> KidsActions.bathe(kid))
             .addListener(makeHoverListener("Bathe", "Restores hygiene.\nPrevents sickness.\n+hygiene 100", KidsActions.bathCost, descName, descBody, descPrice));
         float feedTime = KidsActions.getModifiedFeedTime();
-        boolean instantFeed = player.trait == BabysitterTrait.PROFESSIONAL_CHEF;
-        if (instantFeed) {
-            addConfirmAction(buttonGrid, kid, "foodBtnUp.png", "Feed", feedTime, () -> KidsActions.feed(kid))
-                .addListener(makeHoverListener("Feed", "Reduces hunger.\nInstant (Chef trait).\n+hunger " + (20 + KidsActions.feedHungerBonus), KidsActions.foodCost, descName, descBody, descPrice));
-        } else {
-            addImageAction(buttonGrid, kid, "foodBtnUp.png", "foodBtnDown.png", "Feed", feedTime, true, KidsActions.foodCost, () -> KidsActions.feed(kid))
-                .addListener(makeHoverListener("Feed", "Reduces hunger.\nKeeps kids healthy.\n+hunger " + (20 + KidsActions.feedHungerBonus), KidsActions.foodCost, descName, descBody, descPrice));
-        }
+        addImageAction(buttonGrid, kid, "foodBtnUp.png", "foodBtnDown.png", "Feed", feedTime, true, KidsActions.foodCost, () -> KidsActions.feed(kid))
+            .addListener(makeHoverListener("Feed", "Reduces hunger.\nKeeps kids healthy.\n+hunger " + (20 + KidsActions.feedHungerBonus), KidsActions.foodCost, descName, descBody, descPrice));
         addImageAction(buttonGrid, kid, "napBtnUp.png", "napBtnDown.png", "Sleep", KidsActions.getModifiedSleepTime(), true, 0, () -> KidsActions.putToSleep(kid))
             .addListener(makeHoverListener("Sleep", "Restores energy.\nEssential for growth.\n+energy 100", 0, descName, descBody, descPrice));
         buttonGrid.row();
@@ -947,29 +1004,18 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         // Row 4: Spank, Doctor, Psychiatrist
         currentSpankBtn = addImageAction(buttonGrid, kid, "slapBtnUp.png", "slapBtnDown.png", "Spank", KidsActions.spankTime, false, 0, () -> KidsActions.spank(kid));
         currentSpankBtn.addListener(makeHoverListener("Spank", "Raises submission.\nInstant.\n+subm 20 -mental 2", 0, descName, descBody, descPrice));
-        int doctorPrice = (player.trait == BabysitterTrait.FORMER_EMT) ? 0 : KidsActions.medicCost;
+        int doctorPrice = player.traitTree.has(Trait.HOME_REMEDIES) ? KidsActions.medicCost / 2 : KidsActions.medicCost;
         addImageAction(buttonGrid, kid, "medicBtnUp.png", "medicBtnDown.png", "Doctor", KidsActions.doctorTime, true, doctorPrice, () -> KidsActions.doctor(kid))
             .addListener(makeHoverListener("Doctor", "Restores health.\n+health 100", doctorPrice, descName, descBody, descPrice));
-        boolean psychiatristUnlocked = player.trait == BabysitterTrait.LICENSED_THERAPIST;
-        if (psychiatristUnlocked) {
-            addImageAction(buttonGrid, kid, "psychyatristBtn.png", "psychyatristBtn.png", "Psychiatrist", KidsActions.psychiatristTime, true, KidsActions.psychatristCost, () -> KidsActions.psychiatrist(kid))
-                .addListener(makeHoverListener("Psychiatrist", "Restores mental health.\n+mental 100", KidsActions.psychatristCost, descName, descBody, descPrice));
-        } else {
-            addLockedAction(buttonGrid, "psychyatristBtn.png", "Psychiatrist\n(needs trait)")
-                .addListener(makeHoverListener("Psychiatrist", "Restores mental health.\nRequires trait.\n+mental 100", KidsActions.psychatristCost, descName, descBody, descPrice));
-        }
+        addImageAction(buttonGrid, kid, "psychyatristBtn.png", "psychyatristBtn.png", "Psychiatrist", KidsActions.psychiatristTime, true, KidsActions.psychatristCost, () -> KidsActions.psychiatrist(kid))
+            .addListener(makeHoverListener("Psychiatrist", "Restores mental health.\n+mental 100", KidsActions.psychatristCost, descName, descBody, descPrice));
 
         content.add(buttonGrid).top().padRight(6);
         content.add(descPanel).top().width(140).fillY();
 
         actionPopup = panel[0];
         actionPopup.pack();
-        float popupW = actionPopup.getWidth();
-        float rightX = kid.getX() + kid.getWidth() + 10;
-        float leftX  = kid.getX() - popupW - 10;
-        float px = (rightX + popupW <= WORLD_WIDTH) ? rightX : Math.max(0, leftX);
-        float py = Math.min(kid.getY(), WORLD_HEIGHT - actionPopup.getHeight());
-        actionPopup.setPosition(Math.max(0, px), Math.max(0, py));
+        actionPopup.setPosition(10, 10);
         stage.addActor(actionPopup);
         refreshQueueDisplay();
 
@@ -1009,7 +1055,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         btn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                int effectivePrice = (player.trait == BabysitterTrait.PENNY_PINCHER) ? price / 2 : price;
+                int effectivePrice = KidsActions.applyCostTraits(price);
                 if (price > 0 && player.kidsBalance < effectivePrice) {
                     showFloatingLabel(kid, "Not enough money!");
                     return;
@@ -1022,6 +1068,21 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 enqueueAction(kid, actionName, actionTime, action);
             }
         });
+        btn.addListener(new ClickListener(com.badlogic.gdx.Input.Buttons.RIGHT) {
+            @Override
+            public void clicked(InputEvent event, float x, float y) {
+                if (actionName.equals(autoRepeatAction.get(kid))) {
+                    autoRepeatAction.remove(kid);
+                    actionQueue.removeIf(qa -> qa.kid == kid && qa.actionName.equals(actionName) && qa.repeat);
+                    btn.setColor(Color.WHITE);
+                } else {
+                    autoRepeatAction.put(kid, actionName);
+                    btn.setColor(new Color(1f, 0.85f, 0f, 1f));
+                    enqueueAction(kid, actionName, actionTime, action, true);
+                }
+            }
+        });
+        if (actionName.equals(autoRepeatAction.get(kid))) btn.setColor(new Color(1f, 0.85f, 0f, 1f));
         content.add(btn).size(48, 48).pad(2);
         return btn;
     }
@@ -1045,7 +1106,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                     showFloatingLabel(kid, lockedMsg);
                     return;
                 }
-                int effectivePrice = (player.trait == BabysitterTrait.PENNY_PINCHER) ? price / 2 : price;
+                int effectivePrice = KidsActions.applyCostTraits(price);
                 if (price > 0 && player.kidsBalance < effectivePrice) {
                     showFloatingLabel(kid, "Not enough money!");
                     return;
@@ -1072,7 +1133,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         btn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
-                int effectivePrice = (player.trait == BabysitterTrait.PENNY_PINCHER) ? KidsActions.foodCost / 2 : KidsActions.foodCost;
+                int effectivePrice = KidsActions.applyCostTraits(KidsActions.foodCost);
                 if (player.kidsBalance < effectivePrice) {
                     showFloatingLabel(kid, "Not enough money!");
                     return;
@@ -1135,8 +1196,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         String[] barStatsLeft  = {"Health", "Hunger", "Hygiene", "Energy"};
         int[]    barValsLeft   = {kid.health, kid.hunger, kid.higiene, kid.energy};
         String[] barStatsRight = {"Happiness", "Submission", "Social", "Mental Health"};
-        boolean helicopterParent = player.trait == BabysitterTrait.HELICOPTER_PARENT;
-        boolean revealPerf = helicopterParent || performanceAssessedKids.contains(kid);
+        boolean diagnosis = player.traitTree.has(Trait.DIAGNOSIS);
+        boolean revealPerf = diagnosis || performanceAssessedKids.contains(kid);
         int[]    barValsRight  = {kid.happiness, kid.submission, kid.social, revealPerf ? kid.mentalHealth : -1};
 
         for (int i = 0; i < barStatsLeft.length; i++) {
@@ -1190,8 +1251,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
         statsPopup = panel[0];
         statsPopup.pack();
-        statsPopup.setPosition(10, WORLD_HEIGHT - statsPopup.getHeight() - 10);
+        statsPopup.setPosition(10, WORLD_HEIGHT - statsPopup.getHeight() - 65);
         stage.addActor(statsPopup);
+        statsPopup.toFront();
     }
 
     private void updateStatsPanel() {
@@ -1206,8 +1268,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         updateBar("Submission", statsKid.submission);
         updateBar("Social",     statsKid.social);
 
-        boolean heli = player.trait == BabysitterTrait.HELICOPTER_PARENT;
-        boolean revealPerf = heli || performanceAssessedKids.contains(statsKid);
+        boolean diagnosis = player.traitTree.has(Trait.DIAGNOSIS);
+        boolean revealPerf = diagnosis || performanceAssessedKids.contains(statsKid);
         if (revealPerf) {
             if (statBars.containsKey("Mental Health")) {
                 updateBar("Mental Health", statsKid.mentalHealth);
@@ -1226,17 +1288,120 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     }
 
     // Available babysitters for hire
-    private static final Babysitter[] AVAILABLE_BABYSITTERS = {
-        new Babysitter("Colley Marley",           20, 8, 1000, 2,  "hires/reggaeBoy.png"),
-        new Babysitter("Anitta Chemical Romance", 20, 8, 1500, 80, "hires/emogirl.png"),
-        new Babysitter("Charles Paulman",         20, 8, 2000, 80, "hires/babysitterMatureMan.png"),
-        new Babysitter("Carlita Karen",           20, 8, 2000, 80, "hires/babySitterMatureWoman.png"),
-        new Babysitter("Lolita",                  20, 8, 2000, 80, "hires/blondy.png"),
-        new Babysitter("Captain Bronson",         20, 8, 2000, 80, "hires/armyMan.png"),
-        new Babysitter("Coach Carter",            20, 8, 2000, 80, "hires/coach.png"),
-        new Babysitter("Grandma",                 20, 8, 2000, 80, "hires/veia.png"),
-        new Babysitter("Chucruts",                20, 8, 2000, 80, "hires/punkMan.png")
-    };
+    private static final Babysitter[] AVAILABLE_BABYSITTERS = buildBabysitters();
+
+    private static Babysitter[] buildBabysitters() {
+        Babysitter colley = new Babysitter("Colley Marley", 20, 8, 1000, 2, "hires/reggaeBoy.png");
+        colley.spritePaths = new String[][] {
+            { "babysitters/colley_marley/south/idle.png", "babysitters/colley_marley/south/walk_0.png", "babysitters/colley_marley/south/walk_1.png", "babysitters/colley_marley/south/walk_2.png", "babysitters/colley_marley/south/walk_3.png", "babysitters/colley_marley/south/walk_4.png", "babysitters/colley_marley/south/walk_5.png" },
+            { "babysitters/colley_marley/north/idle.png", "babysitters/colley_marley/north/walk_0.png", "babysitters/colley_marley/north/walk_1.png", "babysitters/colley_marley/north/walk_2.png", "babysitters/colley_marley/north/walk_3.png", "babysitters/colley_marley/north/walk_4.png", "babysitters/colley_marley/north/walk_5.png" },
+            { "babysitters/colley_marley/west/idle.png",  "babysitters/colley_marley/west/walk_0.png",  "babysitters/colley_marley/west/walk_1.png",  "babysitters/colley_marley/west/walk_2.png",  "babysitters/colley_marley/west/walk_3.png",  "babysitters/colley_marley/west/walk_4.png",  "babysitters/colley_marley/west/walk_5.png"  },
+            { "babysitters/colley_marley/east/idle.png",  "babysitters/colley_marley/east/walk_0.png",  "babysitters/colley_marley/east/walk_1.png",  "babysitters/colley_marley/east/walk_2.png",  "babysitters/colley_marley/east/walk_3.png",  "babysitters/colley_marley/east/walk_4.png",  "babysitters/colley_marley/east/walk_5.png"  },
+        };
+        colley.spriteDrawSize = 250f;
+        colley.spriteVisualHalfWidth = 56f;
+        colley.spriteBottomPadding = 50f;
+
+        Babysitter anitta = new Babysitter("Anitta Chemical Romance", 20, 8, 1500, 80, "hires/emogirl.png");
+        anitta.spritePaths = new String[][] {
+            { "babysitters/anitta/south/idle.png", "babysitters/anitta/south/walk_0.png", "babysitters/anitta/south/walk_1.png", "babysitters/anitta/south/walk_2.png", "babysitters/anitta/south/walk_3.png", "babysitters/anitta/south/walk_4.png", "babysitters/anitta/south/walk_5.png" },
+            { "babysitters/anitta/north/idle.png", "babysitters/anitta/north/walk_0.png", "babysitters/anitta/north/walk_1.png", "babysitters/anitta/north/walk_2.png", "babysitters/anitta/north/walk_3.png", "babysitters/anitta/north/walk_4.png", "babysitters/anitta/north/walk_5.png" },
+            { "babysitters/anitta/west/idle.png",  "babysitters/anitta/west/walk_0.png",  "babysitters/anitta/west/walk_1.png",  "babysitters/anitta/west/walk_2.png",  "babysitters/anitta/west/walk_3.png",  "babysitters/anitta/west/walk_4.png",  "babysitters/anitta/west/walk_5.png"  },
+            { "babysitters/anitta/east/idle.png",  "babysitters/anitta/east/walk_0.png",  "babysitters/anitta/east/walk_1.png",  "babysitters/anitta/east/walk_2.png",  "babysitters/anitta/east/walk_3.png",  "babysitters/anitta/east/walk_4.png",  "babysitters/anitta/east/walk_5.png"  },
+        };
+        anitta.spriteDrawSize = 250f;
+        anitta.spriteVisualHalfWidth = 56f;
+        anitta.spriteBottomPadding = 50f;
+
+        Babysitter bronson = new Babysitter("Captain Bronson", 20, 8, 2000, 80, "hires/armyMan.png");
+        bronson.spritePaths = new String[][] {
+            { "babysitters/bronson/south/idle.png", "babysitters/bronson/south/walk_0.png", "babysitters/bronson/south/walk_1.png", "babysitters/bronson/south/walk_2.png", "babysitters/bronson/south/walk_3.png", "babysitters/bronson/south/walk_4.png", "babysitters/bronson/south/walk_5.png" },
+            { "babysitters/bronson/north/idle.png", "babysitters/bronson/north/walk_0.png", "babysitters/bronson/north/walk_1.png", "babysitters/bronson/north/walk_2.png", "babysitters/bronson/north/walk_3.png", "babysitters/bronson/north/walk_4.png", "babysitters/bronson/north/walk_5.png" },
+            { "babysitters/bronson/west/idle.png",  "babysitters/bronson/west/walk_0.png",  "babysitters/bronson/west/walk_1.png",  "babysitters/bronson/west/walk_2.png",  "babysitters/bronson/west/walk_3.png",  "babysitters/bronson/west/walk_4.png",  "babysitters/bronson/west/walk_5.png"  },
+            { "babysitters/bronson/east/idle.png",  "babysitters/bronson/east/walk_0.png",  "babysitters/bronson/east/walk_1.png",  "babysitters/bronson/east/walk_2.png",  "babysitters/bronson/east/walk_3.png",  "babysitters/bronson/east/walk_4.png",  "babysitters/bronson/east/walk_5.png"  },
+        };
+        bronson.spriteDrawSize = 250f;
+        bronson.spriteVisualHalfWidth = 56f;
+        bronson.spriteBottomPadding = 50f;
+
+        Babysitter carlita = new Babysitter("Carlita Karen", 20, 8, 2000, 80, "hires/babySitterMatureWoman.png");
+        carlita.spritePaths = new String[][] {
+            { "babysitters/carlita/south/idle.png", "babysitters/carlita/south/walk_0.png", "babysitters/carlita/south/walk_1.png", "babysitters/carlita/south/walk_2.png", "babysitters/carlita/south/walk_3.png", "babysitters/carlita/south/walk_4.png", "babysitters/carlita/south/walk_5.png" },
+            { "babysitters/carlita/north/idle.png", "babysitters/carlita/north/walk_0.png", "babysitters/carlita/north/walk_1.png", "babysitters/carlita/north/walk_2.png", "babysitters/carlita/north/walk_3.png", "babysitters/carlita/north/walk_4.png", "babysitters/carlita/north/walk_5.png" },
+            { "babysitters/carlita/west/idle.png",  "babysitters/carlita/west/walk_0.png",  "babysitters/carlita/west/walk_1.png",  "babysitters/carlita/west/walk_2.png",  "babysitters/carlita/west/walk_3.png",  "babysitters/carlita/west/walk_4.png",  "babysitters/carlita/west/walk_5.png"  },
+            { "babysitters/carlita/east/idle.png",  "babysitters/carlita/east/walk_0.png",  "babysitters/carlita/east/walk_1.png",  "babysitters/carlita/east/walk_2.png",  "babysitters/carlita/east/walk_3.png",  "babysitters/carlita/east/walk_4.png",  "babysitters/carlita/east/walk_5.png"  },
+        };
+        carlita.spriteDrawSize = 250f;
+        carlita.spriteVisualHalfWidth = 56f;
+        carlita.spriteBottomPadding = 50f;
+
+        Babysitter lolita = new Babysitter("Lolita", 20, 8, 2000, 80, "hires/blondy.png");
+        lolita.spritePaths = new String[][] {
+            { "babysitters/lolita/south/idle.png", "babysitters/lolita/south/walk_0.png", "babysitters/lolita/south/walk_1.png", "babysitters/lolita/south/walk_2.png", "babysitters/lolita/south/walk_3.png", "babysitters/lolita/south/walk_4.png", "babysitters/lolita/south/walk_5.png" },
+            { "babysitters/lolita/north/idle.png", "babysitters/lolita/north/walk_0.png", "babysitters/lolita/north/walk_1.png", "babysitters/lolita/north/walk_2.png", "babysitters/lolita/north/walk_3.png", "babysitters/lolita/north/walk_4.png", "babysitters/lolita/north/walk_5.png" },
+            { "babysitters/lolita/west/idle.png",  "babysitters/lolita/west/walk_0.png",  "babysitters/lolita/west/walk_1.png",  "babysitters/lolita/west/walk_2.png",  "babysitters/lolita/west/walk_3.png",  "babysitters/lolita/west/walk_4.png",  "babysitters/lolita/west/walk_5.png"  },
+            { "babysitters/lolita/east/idle.png",  "babysitters/lolita/east/walk_0.png",  "babysitters/lolita/east/walk_1.png",  "babysitters/lolita/east/walk_2.png",  "babysitters/lolita/east/walk_3.png",  "babysitters/lolita/east/walk_4.png",  "babysitters/lolita/east/walk_5.png"  },
+        };
+        lolita.spriteDrawSize = 250f;
+        lolita.spriteVisualHalfWidth = 56f;
+        lolita.spriteBottomPadding = 50f;
+
+        Babysitter carter = new Babysitter("Coach Carter", 20, 8, 2000, 80, "hires/coach.png");
+        carter.spritePaths = new String[][] {
+            { "babysitters/carter/south/idle.png", "babysitters/carter/south/walk_0.png", "babysitters/carter/south/walk_1.png", "babysitters/carter/south/walk_2.png", "babysitters/carter/south/walk_3.png", "babysitters/carter/south/walk_4.png", "babysitters/carter/south/walk_5.png" },
+            { "babysitters/carter/north/idle.png", "babysitters/carter/north/walk_0.png", "babysitters/carter/north/walk_1.png", "babysitters/carter/north/walk_2.png", "babysitters/carter/north/walk_3.png", "babysitters/carter/north/walk_4.png", "babysitters/carter/north/walk_5.png" },
+            { "babysitters/carter/west/idle.png",  "babysitters/carter/west/walk_0.png",  "babysitters/carter/west/walk_1.png",  "babysitters/carter/west/walk_2.png",  "babysitters/carter/west/walk_3.png",  "babysitters/carter/west/walk_4.png",  "babysitters/carter/west/walk_5.png"  },
+            { "babysitters/carter/east/idle.png",  "babysitters/carter/east/walk_0.png",  "babysitters/carter/east/walk_1.png",  "babysitters/carter/east/walk_2.png",  "babysitters/carter/east/walk_3.png",  "babysitters/carter/east/walk_4.png",  "babysitters/carter/east/walk_5.png"  },
+        };
+        carter.spriteDrawSize = 250f;
+        carter.spriteVisualHalfWidth = 56f;
+        carter.spriteBottomPadding = 50f;
+
+        Babysitter grandma = new Babysitter("Grandma", 20, 8, 2000, 80, "hires/veia.png");
+        grandma.spritePaths = new String[][] {
+            { "babysitters/grandma/south/idle.png", "babysitters/grandma/south/walk_0.png", "babysitters/grandma/south/walk_1.png", "babysitters/grandma/south/walk_2.png", "babysitters/grandma/south/walk_3.png", "babysitters/grandma/south/walk_4.png", "babysitters/grandma/south/walk_5.png" },
+            { "babysitters/grandma/north/idle.png", "babysitters/grandma/north/walk_0.png", "babysitters/grandma/north/walk_1.png", "babysitters/grandma/north/walk_2.png", "babysitters/grandma/north/walk_3.png", "babysitters/grandma/north/walk_4.png", "babysitters/grandma/north/walk_5.png" },
+            { "babysitters/grandma/west/idle.png",  "babysitters/grandma/west/walk_0.png",  "babysitters/grandma/west/walk_1.png",  "babysitters/grandma/west/walk_2.png",  "babysitters/grandma/west/walk_3.png",  "babysitters/grandma/west/walk_4.png",  "babysitters/grandma/west/walk_5.png"  },
+            { "babysitters/grandma/east/idle.png",  "babysitters/grandma/east/walk_0.png",  "babysitters/grandma/east/walk_1.png",  "babysitters/grandma/east/walk_2.png",  "babysitters/grandma/east/walk_3.png",  "babysitters/grandma/east/walk_4.png",  "babysitters/grandma/east/walk_5.png"  },
+        };
+        grandma.spriteDrawSize = 250f;
+        grandma.spriteVisualHalfWidth = 56f;
+        grandma.spriteBottomPadding = 50f;
+
+        Babysitter chucruts = new Babysitter("Chucruts", 20, 8, 2000, 80, "hires/punkMan.png");
+        chucruts.spritePaths = new String[][] {
+            { "babysitters/chucruts/south/idle.png", "babysitters/chucruts/south/walk_0.png", "babysitters/chucruts/south/walk_1.png", "babysitters/chucruts/south/walk_2.png", "babysitters/chucruts/south/walk_3.png", "babysitters/chucruts/south/walk_4.png", "babysitters/chucruts/south/walk_5.png" },
+            { "babysitters/chucruts/north/idle.png", "babysitters/chucruts/north/walk_0.png", "babysitters/chucruts/north/walk_1.png", "babysitters/chucruts/north/walk_2.png", "babysitters/chucruts/north/walk_3.png", "babysitters/chucruts/north/walk_4.png", "babysitters/chucruts/north/walk_5.png" },
+            { "babysitters/chucruts/west/idle.png",  "babysitters/chucruts/west/walk_0.png",  "babysitters/chucruts/west/walk_1.png",  "babysitters/chucruts/west/walk_2.png",  "babysitters/chucruts/west/walk_3.png",  "babysitters/chucruts/west/walk_4.png",  "babysitters/chucruts/west/walk_5.png"  },
+            { "babysitters/chucruts/east/idle.png",  "babysitters/chucruts/east/walk_0.png",  "babysitters/chucruts/east/walk_1.png",  "babysitters/chucruts/east/walk_2.png",  "babysitters/chucruts/east/walk_3.png",  "babysitters/chucruts/east/walk_4.png",  "babysitters/chucruts/east/walk_5.png"  },
+        };
+        chucruts.spriteDrawSize = 250f;
+        chucruts.spriteVisualHalfWidth = 56f;
+        chucruts.spriteBottomPadding = 50f;
+
+        Babysitter charles = new Babysitter("Charles Paulman", 20, 8, 2000, 80, "hires/babysitterMatureMan.png");
+        charles.spritePaths = new String[][] {
+            { "babysitters/charles/south/idle.png", "babysitters/charles/south/walk_0.png", "babysitters/charles/south/walk_1.png", "babysitters/charles/south/walk_2.png", "babysitters/charles/south/walk_3.png", "babysitters/charles/south/walk_4.png", "babysitters/charles/south/walk_5.png" },
+            { "babysitters/charles/north/idle.png", "babysitters/charles/north/walk_0.png", "babysitters/charles/north/walk_1.png", "babysitters/charles/north/walk_2.png", "babysitters/charles/north/walk_3.png", "babysitters/charles/north/walk_4.png", "babysitters/charles/north/walk_5.png" },
+            { "babysitters/charles/west/idle.png",  "babysitters/charles/west/walk_0.png",  "babysitters/charles/west/walk_1.png",  "babysitters/charles/west/walk_2.png",  "babysitters/charles/west/walk_3.png",  "babysitters/charles/west/walk_4.png",  "babysitters/charles/west/walk_5.png"  },
+            { "babysitters/charles/east/idle.png",  "babysitters/charles/east/walk_0.png",  "babysitters/charles/east/walk_1.png",  "babysitters/charles/east/walk_2.png",  "babysitters/charles/east/walk_3.png",  "babysitters/charles/east/walk_4.png",  "babysitters/charles/east/walk_5.png"  },
+        };
+        charles.spriteDrawSize = 250f;
+        charles.spriteVisualHalfWidth = 56f;
+        charles.spriteBottomPadding = 50f;
+
+        return new Babysitter[]{
+        colley,
+        anitta,
+        charles,
+        carlita,
+        lolita,
+        bronson,
+        carter,
+        grandma,
+        chucruts
+        };
+    }
 
     private int hireDialogTab = 0; // 0 = Hire, 1 = Strategy
 
@@ -1355,6 +1520,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
         hirePopup = overlay;
         stage.addActor(hirePopup);
+        hirePopup.toFront();
     }
 
     private void buildHireTab(Table content) {
@@ -1614,26 +1780,47 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private void hireBabysitterInternal(Babysitter babysitter) {
         if (babysitter.hired) return;
         babysitter.hired = true;
+
+        // Investor T1 — INTERN_PROGRAM: first babysitter hired works for free, forever.
+        // Investor T3 — HOSTILE_TAKEOVER: next babysitter hired also works for free (one-time).
+        if (!player.internUsed && player.traitTree.has(Trait.INTERN_PROGRAM)) {
+            babysitter.salary = 0;
+            player.internUsed = true;
+            runLog.add("Intern Program: " + babysitter.name + " works for free.");
+        } else if (!player.hostileTakeoverUsed && player.traitTree.has(Trait.HOSTILE_TAKEOVER)) {
+            babysitter.salary = 0;
+            player.hostileTakeoverUsed = true;
+            runLog.add("Hostile Takeover: " + babysitter.name + " works for free.");
+        }
+
         hires.add(babysitter);
         Random random = new Random();
         float x = FLOOR_MIN_X + random.nextFloat() * (FLOOR_MAX_X - FLOOR_MIN_X);
         float y = FLOOR_MIN_Y + random.nextFloat() * (FLOOR_MAX_Y - FLOOR_MIN_Y);
-        babysitter.actor = new BabysitterActor(x, y);
+        babysitter.actor = (babysitter.spritePaths != null)
+            ? new BabysitterActor(x, y, babysitter.spritePaths[0], babysitter.spritePaths[1],
+                                        babysitter.spritePaths[2], babysitter.spritePaths[3])
+            : new BabysitterActor(x, y);
+        if (babysitter.spriteDrawSize > 0) babysitter.actor.setSize(babysitter.spriteDrawSize, babysitter.spriteDrawSize);
+        if (babysitter.spriteVisualHalfWidth > 0) babysitter.actor.setVisualHalfWidth(babysitter.spriteVisualHalfWidth);
+        if (babysitter.spriteBottomPadding > 0) babysitter.actor.setVisualBottomPadding(babysitter.spriteBottomPadding);
         babysitter.actor.setOwner(babysitter);
         babysitter.actor.setObstacles(kids);
         babysitter.actor.setAutonomous(true);
-        babysitter.actor.setColor(randomTintColor(random));
+        // Don't tint PixelLab sprites — they have their own intentional colours.
+        if (babysitter.spritePaths == null) babysitter.actor.setColor(randomTintColor(random));
         stage.addActor(babysitter.actor);
         // Auto-assign unassigned kids to this babysitter
         assignUnassignedKids(babysitter);
         GameLog.hire("Hired " + babysitter.name + " — assigned: " + babysitter.assignedKids.size() + " kids");
     }
 
-    /** Assigns unassigned kids to the given babysitter (up to 2 by default on hire). */
+    /** Assigns unassigned kids to the given babysitter (up to 2 by default, 3 with OUTSOURCE). */
     private void assignUnassignedKids(Babysitter babysitter) {
         int assigned = 0;
+        int cap = player.traitTree.has(Trait.OUTSOURCE) ? 3 : 2;
         for (Kid kid : kids) {
-            if (assigned >= 2) break; // default: assign up to 2 kids on hire
+            if (assigned >= cap) break;
             if (kid.dead) continue;
             boolean alreadyAssigned = false;
             for (Babysitter bs : hires) {
@@ -1646,10 +1833,11 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         }
     }
 
-    /** Assigns a kid to the first hired babysitter with fewer than 2 assigned kids. */
+    /** Assigns a kid to the first hired babysitter with capacity (2 default, 3 with OUTSOURCE). */
     private void assignKidToBabysitter(Kid kid) {
+        int cap = player.traitTree.has(Trait.OUTSOURCE) ? 3 : 2;
         for (Babysitter bs : hires) {
-            if (bs.assignedKids.size() < 2) {
+            if (bs.assignedKids.size() < cap) {
                 bs.assignKid(kid);
                 GameLog.ai("Assigned " + kid.name + " to " + bs.name);
                 return;
@@ -1671,9 +1859,29 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             if (eventTimer >= nextEventTime && !eventPool.isEmpty()) {
                 eventTimer = 0f;
                 nextEventTime = EVENT_MIN_INTERVAL + new Random().nextFloat() * (EVENT_MAX_INTERVAL - EVENT_MIN_INTERVAL);
-                GameEvent event = eventPool.get(eventPoolIndex % eventPool.size());
-                eventPoolIndex++;
-                dialogs.showEventDialog(stage, event);
+                GameEvent event;
+                // Investor T1 — LUCKY_BREAK: first Elon event of the run is always positive.
+                if (!player.luckyBreakUsed && player.traitTree.has(Trait.LUCKY_BREAK)) {
+                    player.luckyBreakUsed = true;
+                    event = buildLuckyBreakEvent();
+                } else {
+                    event = eventPool.get(eventPoolIndex % eventPool.size());
+                    eventPoolIndex++;
+                }
+                dialogs.showEventDialog(stage, applyEventTraits(event));
+            }
+        }
+
+        // Investor T3 — MARKET_MANIPULATION: press M to trigger a favorable event (90-day CD).
+        if (!isPaused
+                && player.traitTree.has(Trait.MARKET_MANIPULATION)
+                && Gdx.input.isKeyJustPressed(com.badlogic.gdx.Input.Keys.M)) {
+            if (player.marketManipulationCd <= 0) {
+                player.marketManipulationCd = 90;
+                dialogs.showEventDialog(stage, applyEventTraits(buildMarketManipulationEvent()));
+                runLog.add("Market Manipulation: triggered a favorable event (90d CD).");
+            } else {
+                runLog.add("Market Manipulation on cooldown: " + player.marketManipulationCd + "d left.");
             }
         }
 
@@ -1709,9 +1917,25 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         }
 
         // Update Command Bar
-        dayLabel.setText("Day " + daysPassed + " / " + TOTAL_DAYS);
-        progressLabel.setText("Retire at: " + formatMoney(player.balance) + " / $750k");
+        int dayOfMonth = currentDate.getDayOfMonth();
+        boolean isPayday = dayOfMonth == 1;
+        boolean isPaydayEve = dayOfMonth >= 28;
+        if (isPayday) {
+            dayLabel.setText("PAYDAY!  Day " + daysPassed + " / " + TOTAL_DAYS);
+            dayLabel.setColor(0.2f, 1f, 0.3f, 1f);
+        } else if (isPaydayEve) {
+            dayLabel.setText("Day " + daysPassed + " / " + TOTAL_DAYS + "  $soon");
+            dayLabel.setColor(1f, 0.85f, 0.1f, 1f);
+        } else {
+            dayLabel.setText("Day " + daysPassed + " / " + TOTAL_DAYS);
+            dayLabel.setColor(1f, 1f, 0f, 1f);
+        }
+        boolean earlyRetirement = player.traitTree.has(Trait.EARLY_RETIREMENT);
+        String goalLabel = earlyRetirement ? "$500k" : "$750k";
+        progressLabel.setText("Retire at: " + formatMoney(player.balance) + " / " + goalLabel);
         kidsBalanceLabel.setText("Budget: " + formatMoney(player.kidsBalance));
+        updateFulfillmentBar();
+        updateNextEventLabel();
 
         // Position budget tooltip above the HUD bar and bring to front
         if (kidsBudgetTooltip != null && kidsBudgetTooltip.isVisible()) {
@@ -1725,11 +1949,13 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         // Highlight active speed button
         for (int i = 0; i < speedButtons.size(); i++) {
             boolean active = SPEED_OPTIONS[i] == speedMultiplier;
-            speedButtons.get(i).getLabel().setColor(active ? new Color(1f, 1f, 0.2f, 1f) : new Color(1f, 1f, 0f, 1f));
+            speedButtons.get(i).getStyle().up = active ? speedBgActive : speedBgNormal;
+            speedButtons.get(i).getLabel().setColor(active ? new Color(0.1f, 0.1f, 0.1f, 1f) : new Color(1f, 1f, 0f, 1f));
         }
 
-        // Check win condition: $750k retirement fund
-        if (player.balance >= 750000 && !isPaused) {
+        // Check win condition: retirement fund (750k default, 500k with EARLY_RETIREMENT)
+        int winThreshold = player.traitTree.has(Trait.EARLY_RETIREMENT) ? 500000 : 750000;
+        if (player.balance >= winThreshold && !isPaused) {
             isPaused = true;
             Game game = (Game) Gdx.app.getApplicationListener();
             dialogs.showWinDialog(stage, () -> game.setScreen(new MainMenuScreen(game)));
@@ -1765,8 +1991,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 Math.max(0, actionPopup.getY() - queueDisplay.getHeight() - 2));
         }
 
-        // Keep action popup (and its queue) on top of all other actors
-        if (actionPopup != null) {
+        // Keep action popup on top — but yield to modals (hire/stats)
+        boolean modalOpen = hirePopup != null || statsPopup != null;
+        if (actionPopup != null && !modalOpen) {
             actionPopup.toFront();
             if (queueDisplay != null) queueDisplay.toFront();
 
@@ -1844,9 +2071,12 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             player.balance += player.salary;
 
             List<Babysitter> unpaid = new ArrayList<>();
+            boolean bulkDiscount = player.traitTree.has(Trait.BULK_DISCOUNT);
             for (Babysitter hire : hires) {
-                if (player.kidsBalance >= hire.salary) {
-                    player.kidsBalance -= hire.salary;
+                // Investor T1 — BULK_DISCOUNT: babysitter salaries are 25% lower.
+                int pay = bulkDiscount ? (int) (hire.salary * 0.75f) : hire.salary;
+                if (player.kidsBalance >= pay) {
+                    player.kidsBalance -= pay;
                 } else {
                     unpaid.add(hire);
                 }
@@ -1855,11 +2085,57 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 fireBabysittersForNonPayment(unpaid);
             }
 
-            // Apply CREATIVE_ACCOUNTANT trait: steal $1k from kids budget to personal savings
-            if (player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.CREATIVE_ACCOUNTANT) {
-                float stolen = Math.min(1000f, player.kidsBalance); // Can't steal more than available
+            // Creative Accounting (Schemer): skim $500/mo from kids budget to personal savings
+            // Embezzlement Ring scales this to $2k/mo.
+            if (player.traitTree.has(Trait.CREATIVE_ACCOUNTING)) {
+                float skim = player.traitTree.has(Trait.EMBEZZLEMENT_RING) ? 2000f : 500f;
+                float stolen = Math.min(skim, player.kidsBalance);
                 player.kidsBalance -= stolen;
                 player.balance += stolen;
+            }
+
+            // Side Hustle (Investor): earn $400 per living kid per month
+            if (player.traitTree.has(Trait.SIDE_HUSTLE)) {
+                int living = 0;
+                for (Kid k : kids) if (!k.dead) living++;
+                player.balance += 400 * living;
+            }
+
+            // Trust Fund (Investor Tier 3): each living kid generates $500/mo passive income
+            if (player.traitTree.has(Trait.TRUST_FUND)) {
+                int living = 0;
+                for (Kid k : kids) if (!k.dead) living++;
+                player.balance += 500 * living;
+            }
+
+            // Phantom Employee: fake payroll pockets $1k/mo
+            if (player.traitTree.has(Trait.PHANTOM_EMPLOYEE)) {
+                player.balance += 1000;
+            }
+
+            // Investor T2 — PERFORMANCE_REVIEW: each babysitter gains +1 permanent stamina/month.
+            if (player.traitTree.has(Trait.PERFORMANCE_REVIEW)) {
+                for (Babysitter hire : hires) hire.permanentStaminaBonus += 1;
+            }
+
+            // Child Labor: kids with >80 submission generate $300/mo
+            if (player.traitTree.has(Trait.CHILD_LABOR)) {
+                for (Kid k : kids) if (!k.dead && k.submission > 80) player.balance += 300;
+            }
+
+            // Budget Analyst: unspent kids budget grows +8%/mo
+            if (player.traitTree.has(Trait.BUDGET_ANALYST) && player.kidsBalance > 0) {
+                player.kidsBalance *= 1.08f;
+            }
+
+            // Compound Interest: unspent kids budget earns +5%/mo
+            if (player.traitTree.has(Trait.COMPOUND_INTEREST) && player.kidsBalance > 0) {
+                player.kidsBalance *= 1.05f;
+            }
+
+            // Portfolio Growth: personal savings grow +3%/mo
+            if (player.traitTree.has(Trait.PORTFOLIO_GROWTH) && player.balance > 0) {
+                player.balance *= 1.03f;
             }
         }
     }
@@ -1872,20 +2148,37 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private void updateDay() {
         // No longer spawn babies monthly - only via timer
 
+        // Investor T3 — MARKET_MANIPULATION cooldown ticks down once per in-game day.
+        if (player.marketManipulationCd > 0) player.marketManipulationCd--;
+
+        boolean hrExpert = player.traitTree.has(Trait.HR_EXPERT);
         for (Babysitter hire : hires) {
             hire.resetStamina();
+            // Investor T2 — HR_EXPERT: babysitters start with +3 stamina each day.
+            if (hrExpert) hire.stamina += 3;
         }
         for (Kid kid : kids) {
+            boolean wasDeadBefore = kid.dead;
             KidStatus triggered = kid.passDay();
 
-            // Apply SOCIAL_BUTTERFLY trait: +2 social per day
-            if (!kid.dead && player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.SOCIAL_BUTTERFLY) {
-                kid.social = Math.min(100, kid.social + 2);
+            // Fear Factor (Schemer): +3 submission per day passively
+            if (!kid.dead && player.traitTree.has(Trait.FEAR_FACTOR)) {
+                kid.submission = Math.min(100, kid.submission + 3);
+            }
+
+            // First Aid (Nurturer): kid health never drops below 10
+            if (!kid.dead && player.traitTree.has(Trait.FIRST_AID) && kid.health < 10) {
+                kid.health = 10;
             }
 
             // Show dark comedy events when a new status is triggered
             if (triggered != null) {
                 handleStatusTrigger(kid, triggered);
+            }
+
+            // Kid just died this day — apply trait-based money effects.
+            if (!wasDeadBefore && kid.dead) {
+                onKidDied(kid);
             }
 
             // Free spawn slot when kid dies
@@ -1900,6 +2193,13 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             lastDaysPassed = daysPassed;
             dialogs.showEveryKidDiedDialog(stage,
                     () -> ((Game) Gdx.app.getApplicationListener()).setScreen(new GameOverScreen()));
+        }
+
+        // Fulfillment bar fill: based on living kids at 100% happiness.
+        player.traitTree.advanceFulfillment(countMaxHappyKids());
+        if (player.traitTree.isFull() && player.traitTree.canPickMore()) {
+            player.traitTree.fulfillment = 0f;
+            openTraitUnlockDialog();
         }
     }
 
@@ -2211,14 +2511,232 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         } else {
             isPaused = true;
             Gdx.app.postRunnable(() -> {
-                dialogs.showTraitSelectionDialog(stage, (trait) -> {
-                    selectedTrait = trait;
-                    player.trait = trait;
-                    Kid genKid = spawnBaby();
-                    dialogs.showInitDialog(stage, genKid.name);
+                dialogs.showArchetypeSelectionDialog(stage, (arc) -> {
+                    player.traitTree.archetype = arc;
+                    applyArchetypeStartEffects();
+                    // Show 3 randomized Tier-1 options instead of all 7.
+                    List<Trait> starterOptions = pickRandomTraits(player.traitTree.tierOneOptions(), 3);
+                    dialogs.showTraitPickerDialog(stage, "Pick Your Starter Trait",
+                            starterOptions, (trait) -> {
+                        player.traitTree.pick(trait);
+                        applyInstantTraitEffects(trait);
+                        Kid genKid = spawnBaby();
+                        dialogs.showInitDialog(stage, genKid.name);
+                    });
                 });
             });
         }
+    }
+
+    /** One-shot effects applied when an archetype is chosen (before traits). */
+    private void applyArchetypeStartEffects() {
+        applyArchetypeSprite(player.traitTree.archetype);
+    }
+
+    private void applyArchetypeSprite(Archetype arc) {
+        if (arc == null) return;
+        String[][] paths = archetypeSpritePaths(arc);
+        if (paths == null) return;
+        float cx = babysitterActor.getX() + babysitterActor.getWidth() / 2f;
+        float cy = babysitterActor.getY() + babysitterActor.getHeight() / 2f;
+        stage.getRoot().removeActor(babysitterActor);
+        babysitterActor = new BabysitterActor(cx - 125f, cy - 125f, paths[0], paths[1], paths[2], paths[3]);
+        babysitterActor.setSize(250f, 250f);
+        babysitterActor.setVisualHalfWidth(56f);
+        babysitterActor.setVisualBottomPadding(50f);
+        babysitterActor.setObstacles(kids);
+        stage.addActor(babysitterActor);
+    }
+
+    private static String[][] archetypeSpritePaths(Archetype arc) {
+        switch (arc) {
+            case INVESTOR:
+                return new String[][] {
+                    { "babysitters/investor/south/idle.png", "babysitters/investor/south/walk_0.png", "babysitters/investor/south/walk_1.png", "babysitters/investor/south/walk_2.png", "babysitters/investor/south/walk_3.png", "babysitters/investor/south/walk_4.png", "babysitters/investor/south/walk_5.png" },
+                    { "babysitters/investor/north/idle.png", "babysitters/investor/north/walk_0.png", "babysitters/investor/north/walk_1.png", "babysitters/investor/north/walk_2.png", "babysitters/investor/north/walk_3.png", "babysitters/investor/north/walk_4.png", "babysitters/investor/north/walk_5.png" },
+                    { "babysitters/investor/west/idle.png",  "babysitters/investor/west/walk_0.png",  "babysitters/investor/west/walk_1.png",  "babysitters/investor/west/walk_2.png",  "babysitters/investor/west/walk_3.png",  "babysitters/investor/west/walk_4.png",  "babysitters/investor/west/walk_5.png"  },
+                    { "babysitters/investor/east/idle.png",  "babysitters/investor/east/walk_0.png",  "babysitters/investor/east/walk_1.png",  "babysitters/investor/east/walk_2.png",  "babysitters/investor/east/walk_3.png",  "babysitters/investor/east/walk_4.png",  "babysitters/investor/east/walk_5.png"  },
+                };
+            default:
+                return null; // use default hand-drawn sprite
+        }
+    }
+
+
+    /** Shuffle + take up to N from the given trait list (leaves the input untouched). */
+    private static List<Trait> pickRandomTraits(List<Trait> pool, int n) {
+        List<Trait> copy = new ArrayList<>(pool);
+        java.util.Collections.shuffle(copy);
+        return copy.subList(0, Math.min(n, copy.size()));
+    }
+
+    /** LUCKY_BREAK: always-positive event shown as the very first event of the run. */
+    private static GameEvent buildLuckyBreakEvent() {
+        return new GameEvent(
+            "Lucky Break",
+            "An old college friend calls with a hot\n" +
+            "investment tip. They owe you one.\n" +
+            "Either way, you come out ahead.",
+            new EventChoice("Pocket the gains  [+$5,000 savings]",
+                "Lucky Break: pocketed $5,000 savings.",
+                () -> PlayScreen.player.balance += 5000),
+            new EventChoice("Reinvest in the kids  [+$3,000 budget]",
+                "Lucky Break: reinvested, +$3,000 budget.",
+                () -> PlayScreen.player.kidsBalance += 3000)
+        );
+    }
+
+    /** MARKET_MANIPULATION: on-demand favorable event (90-day cooldown). */
+    private static GameEvent buildMarketManipulationEvent() {
+        return new GameEvent(
+            "Market Manipulation",
+            "A whisper in the right ear moves the tape.\n" +
+            "You've timed a trade perfectly.\n" +
+            "The SEC is... looking elsewhere.",
+            new EventChoice("Cash out  [+$6,000 savings]",
+                "Market Manipulation: cashed out $6,000.",
+                () -> PlayScreen.player.balance += 6000),
+            new EventChoice("Funnel it through the kids budget  [+$4,000 budget]",
+                "Market Manipulation: $4,000 into kids budget.",
+                () -> PlayScreen.player.kidsBalance += 4000)
+        );
+    }
+
+    /**
+     * Wrap event choices with Investor trait effects:
+     *  - HIGH_ROLLER (T3): double net balance / kidsBalance delta of each choice.
+     *  - FRIENDS_HIGH_PLACES (T3): prepend a one-time "veto" choice.
+     */
+    private GameEvent applyEventTraits(GameEvent e) {
+        EventChoice[] choices = e.choices;
+
+        if (player.traitTree.has(Trait.HIGH_ROLLER)) {
+            EventChoice[] doubled = new EventChoice[choices.length];
+            for (int i = 0; i < choices.length; i++) {
+                final EventChoice c = choices[i];
+                doubled[i] = new EventChoice(c.text + "  (HR x2)", c.logMessage, () -> {
+                    float balBefore = player.balance;
+                    float budBefore = player.kidsBalance;
+                    c.effect.run();
+                    player.balance     += (player.balance     - balBefore);
+                    player.kidsBalance += (player.kidsBalance - budBefore);
+                });
+            }
+            choices = doubled;
+        }
+
+        if (!player.friendsVetoUsed && player.traitTree.has(Trait.FRIENDS_HIGH_PLACES)) {
+            EventChoice[] extended = new EventChoice[choices.length + 1];
+            final String eventTitle = e.title;
+            extended[0] = new EventChoice("[Veto: Friends in High Places]",
+                "Vetoed event: " + eventTitle + ".",
+                () -> player.friendsVetoUsed = true);
+            System.arraycopy(choices, 0, extended, 1, choices.length);
+            choices = extended;
+        }
+
+        return new GameEvent(e.title, e.description, choices);
+    }
+
+    /** Apply effects from a trait that should fire immediately on pick. */
+    private void applyInstantTraitEffects(Trait trait) {
+        switch (trait) {
+            case SILVER_TONGUE:
+                // CORNER_OFFICE: salary increases are +75% bigger (1000 → 1750).
+                player.kidsSalary += player.traitTree.has(Trait.CORNER_OFFICE) ? 1750 : 1000;
+                break;
+            case CORNER_OFFICE:
+                // Retroactively apply the +75% buff if SILVER_TONGUE was already picked.
+                if (player.traitTree.has(Trait.SILVER_TONGUE)) player.kidsSalary += 750;
+                break;
+            case INTERN_PROGRAM:
+                // Flag checked in hireBabysitterInternal on first hire.
+                break;
+            default:
+                break;
+        }
+    }
+
+    /** Count of living kids currently at 100% happiness — feeds the fulfillment bar. */
+    private int countMaxHappyKids() {
+        int n = 0;
+        for (Kid k : kids) {
+            if (!k.dead && k.happiness >= 100) n++;
+        }
+        return n;
+    }
+
+    /**
+     * Renders the INSIDE_INFO preview label and the MARKET_MANIPULATION cooldown.
+     * Stays empty when neither trait is owned.
+     */
+    private void updateNextEventLabel() {
+        if (nextEventLabel == null) return;
+        StringBuilder sb = new StringBuilder();
+        if (player.traitTree.has(Trait.INSIDE_INFO) && eventPool != null && !eventPool.isEmpty()) {
+            GameEvent next;
+            if (!player.luckyBreakUsed && player.traitTree.has(Trait.LUCKY_BREAK)) {
+                next = buildLuckyBreakEvent();
+            } else {
+                next = eventPool.get(eventPoolIndex % eventPool.size());
+            }
+            sb.append("Next: ").append(next.title);
+        }
+        if (player.traitTree.has(Trait.MARKET_MANIPULATION)) {
+            if (sb.length() > 0) sb.append("  |  ");
+            if (player.marketManipulationCd > 0) {
+                sb.append("[M] Market CD: ").append(player.marketManipulationCd).append("d");
+            } else {
+                sb.append("[M] Market: READY");
+            }
+        }
+        nextEventLabel.setText(sb.toString());
+    }
+
+    private void updateFulfillmentBar() {
+        if (fulfillmentLabel == null) return;
+        TraitTree tree = player.traitTree;
+        if (!tree.canPickMore()) {
+            fulfillmentLabel.setText("Traits " + tree.totalPicks() + "/" + TraitTree.MAX_TRAITS + " (MAX)");
+            if (fulfillmentFill != null) fulfillmentFill.setWidth(FULFILLMENT_BAR_WIDTH);
+            return;
+        }
+        int happy = countMaxHappyKids();
+        String suffix = happy > 0 ? " (x" + happy + ")" : " (need 100% happy kid)";
+        fulfillmentLabel.setText("Traits " + tree.totalPicks() + "/" + TraitTree.MAX_TRAITS + suffix);
+        if (fulfillmentFill != null) {
+            fulfillmentFill.setWidth(FULFILLMENT_BAR_WIDTH * Math.min(1f, tree.fulfillment));
+        }
+    }
+
+    /**
+     * Called the first time a kid transitions to dead. Applies trait effects:
+     *  - Default: Elon's insurance premium takes -$2,000 from kids budget.
+     *  - GOLDEN_PARACHUTE (Investor T2): waives that penalty.
+     *  - INSURANCE_FRAUD (Schemer T2): +$3,000 to personal savings.
+     */
+    private void onKidDied(Kid kid) {
+        autoRepeatAction.remove(kid);
+        actionQueue.removeIf(qa -> qa.kid == kid);
+        runLog.add(kid.name + " died on day " + daysPassed + ".");
+        if (!player.traitTree.has(Trait.GOLDEN_PARACHUTE)) {
+            player.kidsBalance = Math.max(0, player.kidsBalance - 2000);
+        }
+        if (player.traitTree.has(Trait.INSURANCE_FRAUD)) {
+            player.balance += 3000;
+        }
+    }
+
+    /** Open the mid-run trait-pick dialog. Called when fulfillment bar fills. */
+    private void openTraitUnlockDialog() {
+        if (!player.traitTree.canPickMore()) return;
+        java.util.List<Trait> options = player.traitTree.availableOptions();
+        if (options.isEmpty()) return;
+        dialogs.showTraitPickerDialog(stage, "New Trait Unlocked!", options, (trait) -> {
+            player.traitTree.pick(trait);
+            applyInstantTraitEffects(trait);
+            runLog.add("Unlocked trait: " + trait.displayName + ".");
+        });
     }
 
     @Override
@@ -2361,19 +2879,40 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         Table leftCol = new Table();
         leftCol.top().left();
 
-        leftCol.add(new Label("YOUR TRAIT", white12)).left().expandX().fillX().padBottom(6).row();
-        Table traitCard = new Table();
-        traitCard.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(rowBg.r, rowBg.g, rowBg.b, 1f))));
-        traitCard.pad(10, 14, 10, 14);
-        if (player.trait != null) {
-            traitCard.add(new Label(player.trait.displayName, yellow12)).left().expandX().fillX().row();
-            Label desc = new Label(player.trait.description.replace("\n", " "), white7);
-            desc.setWrap(true);
-            traitCard.add(desc).left().expandX().fillX();
+        Archetype arc = player.traitTree.archetype;
+        leftCol.add(new Label("ARCHETYPE", white12)).left().expandX().fillX().padBottom(6).row();
+        Table archetypeCard = new Table();
+        archetypeCard.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(rowBg.r, rowBg.g, rowBg.b, 1f))));
+        archetypeCard.pad(10, 14, 10, 14);
+        if (arc != null) {
+            archetypeCard.add(new Label(arc.displayName, yellow12)).left().expandX().fillX().row();
+            Label flavor = new Label("\"" + arc.flavor + "\"", white7);
+            flavor.setWrap(true);
+            archetypeCard.add(flavor).left().expandX().fillX();
         } else {
-            traitCard.add(new Label("None selected", white7)).left();
+            archetypeCard.add(new Label("None selected", white7)).left();
         }
-        leftCol.add(traitCard).expandX().fillX().padBottom(16).row();
+        leftCol.add(archetypeCard).expandX().fillX().padBottom(16).row();
+
+        leftCol.add(new Label("UNLOCKED TRAITS (" + player.traitTree.totalPicks() + "/" +
+                              TraitTree.MAX_TRAITS + ")", white12))
+            .left().expandX().fillX().padBottom(6).row();
+        Table traitsCard = new Table();
+        traitsCard.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(rowBg.r, rowBg.g, rowBg.b, 1f))));
+        traitsCard.pad(10, 14, 10, 14);
+        if (player.traitTree.unlocked.isEmpty()) {
+            traitsCard.add(new Label("None yet.", white7)).left();
+        } else {
+            for (Trait t : player.traitTree.unlocked) {
+                Table row = new Table();
+                row.add(new Label("- " + t.displayName, yellow12)).left().padRight(8);
+                Label d = new Label(t.description, white7);
+                d.setWrap(true);
+                row.add(d).left().expandX().fillX();
+                traitsCard.add(row).expandX().fillX().padBottom(3).row();
+            }
+        }
+        leftCol.add(traitsCard).expandX().fillX().padBottom(16).row();
 
         leftCol.add(new Label("MONTHLY INCOME", white12)).left().expandX().fillX().padBottom(6).row();
         Table incomeCard = new Table();
@@ -2456,7 +2995,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             return tab;
         }
 
-        boolean heli = player.trait == BabysitterTrait.HELICOPTER_PARENT;
+        boolean heli = player.traitTree.has(Trait.DIAGNOSIS);
 
         // Tab background = the border/grid colour — 1-2 px gaps between cells expose it
         Color borderCol = new Color(0.06f, 0.10f, 0.22f, 1f);
@@ -2777,7 +3316,15 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
         prefs.putFloat("save.player.balance", player.balance);
         prefs.putFloat("save.player.kidsBalance", player.kidsBalance);
-        prefs.putString("save.player.trait", player.trait != null ? player.trait.name() : "");
+        prefs.putString("save.player.archetype",
+            player.traitTree.archetype != null ? player.traitTree.archetype.name() : "");
+        StringBuilder traitsCsv = new StringBuilder();
+        for (Trait t : player.traitTree.unlocked) {
+            if (traitsCsv.length() > 0) traitsCsv.append(",");
+            traitsCsv.append(t.name());
+        }
+        prefs.putString("save.player.traits", traitsCsv.toString());
+        prefs.putFloat("save.player.fulfillment", player.traitTree.fulfillment);
 
         prefs.putInteger("save.kids.count", kids.size());
         for (int i = 0; i < kids.size(); i++) {
@@ -2861,14 +3408,23 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
         player.balance      = prefs.getFloat("save.player.balance", 0);
         player.kidsBalance  = prefs.getFloat("save.player.kidsBalance", 4000);
-        String traitName = prefs.getString("save.player.trait", "");
-        if (!traitName.isEmpty()) {
-            player.trait   = BabysitterTrait.valueOf(traitName);
-            selectedTrait  = player.trait;
-            if (player.trait == BabysitterTrait.MARATHON_RUNNER) {
-                babysitterActor.setSpeedMultiplier(1.75f);
+        String archetypeName = prefs.getString("save.player.archetype", "");
+        if (!archetypeName.isEmpty()) {
+            try {
+                player.traitTree.archetype = Archetype.valueOf(archetypeName);
+                applyArchetypeSprite(player.traitTree.archetype);
+            }
+            catch (Exception ignored) {}
+        }
+        String traitsCsv = prefs.getString("save.player.traits", "");
+        if (!traitsCsv.isEmpty()) {
+            for (String name : traitsCsv.split(",")) {
+                if (name.isEmpty()) continue;
+                try { player.traitTree.unlocked.add(Trait.valueOf(name)); }
+                catch (Exception ignored) {}
             }
         }
+        player.traitTree.fulfillment = prefs.getFloat("save.player.fulfillment", 0f);
 
         int kidCount = prefs.getInteger("save.kids.count", 0);
         for (int i = 0; i < kidCount; i++) {

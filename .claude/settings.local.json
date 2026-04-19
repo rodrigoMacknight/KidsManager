@@ -13,7 +13,29 @@
       "Bash(javac -version)",
       "Bash(powershell.exe:*)",
       "Bash(rm -rf dist/KidsManager)",
-      "Bash('C:/Program Files/Eclipse Adoptium/jdk-17.0.17.10-hotspot/bin/jpackage' --type app-image --name KidsManager --input desktop/build/libs --main-jar desktop-1.0.jar --main-class com.mygdx.kidsmanager.DesktopLauncher --dest dist)"
+      "Bash('C:/Program Files/Eclipse Adoptium/jdk-17.0.17.10-hotspot/bin/jpackage' --type app-image --name KidsManager --input desktop/build/libs --main-jar desktop-1.0.jar --main-class com.mygdx.kidsmanager.DesktopLauncher --dest dist)",
+      "Bash(magick identify *)",
+      "Bash(python -c \"from PIL import Image; i=Image.open\\(r'C:/dev/KidsManager/docs/imgs/archetypesimg.png'\\); print\\(i.size\\)\")",
+      "Bash(python -c ' *)",
+      "mcp__pixellab__get_character",
+      "Bash(unzip -j character.zip \"animations/*\" -d /c/dev/KidsManager/docs/imgs/investor_pro/walk/)",
+      "Bash(unzip -o /c/character.zip)",
+      "Read(//c/c/dev/KidsManager/docs/imgs/investor_pro/**)",
+      "mcp__pixellab__create_map_object",
+      "mcp__pixellab__get_map_object",
+      "Bash(curl --fail -o /c/dev/KidsManager/assets/traits/investor/high_roller.png \"https://api.pixellab.ai/mcp/map-objects/68411132-76de-44e1-9935-afa5e4784417/download\")",
+      "Bash(curl --fail -o /c/dev/KidsManager/assets/traits/investor/market_manipulation.png \"https://api.pixellab.ai/mcp/map-objects/fc23772d-c5fa-4a5d-b863-39942afe5316/download\")",
+      "Bash(curl --fail -o /c/dev/KidsManager/assets/traits/investor/trust_fund.png \"https://api.pixellab.ai/mcp/map-objects/717fb33c-982f-47a1-85d8-8f6bbaa0d77e/download\")",
+      "Bash(curl --fail -o /c/dev/KidsManager/assets/traits/investor/hostile_takeover.png \"https://api.pixellab.ai/mcp/map-objects/4d8eb646-d9a2-4019-bb52-c9917ed4b3a0/download\")",
+      "Bash(curl --fail -o /c/dev/KidsManager/assets/traits/investor/friends_high_places.png \"https://api.pixellab.ai/mcp/map-objects/ea95b58d-481a-4c00-949a-118b72c090ef/download\")",
+      "mcp__pixellab__create_character",
+      "mcp__pixellab__animate_character",
+      "Bash(unzip -o anitta.zip -d extracted)",
+      "Read(//c/c/dev/KidsManager/assets/babysitters/anitta/**)",
+      "Bash(curl --fail -o /tmp/bronson.zip \"https://api.pixellab.ai/mcp/characters/067c3f1b-fc0f-49e5-a9e5-79fe05a11285/download\")",
+      "Bash(curl --fail -o /tmp/carlita.zip \"https://api.pixellab.ai/mcp/characters/3a67297a-0cae-4b17-9962-8b73e47010b4/download\")",
+      "Bash(curl --fail -o /tmp/lolita.zip \"https://api.pixellab.ai/mcp/characters/8d36c726-0560-4e77-9343-6e9ca72d5894/download\")",
+      "Bash(curl --fail -o /tmp/carter.zip \"https://api.pixellab.ai/mcp/characters/cbe89138-2cf3-495f-96b2-3b0f40f04a01/download\")"
     ]
   }
 }

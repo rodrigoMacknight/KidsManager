@@ -24,6 +24,7 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 import com.mygdx.kidsmanager.domain.Kid;
 import com.mygdx.kidsmanager.domain.KidStatus;
 import com.mygdx.kidsmanager.domain.Player;
+import com.mygdx.kidsmanager.domain.Trait;
 import com.mygdx.kidsmanager.service.SoftwareCursor;
 import com.mygdx.kidsmanager.view.Fonts;
 
@@ -42,7 +43,8 @@ public class GameOverScreen extends ScreenAdapter {
     private final float playerBalance;
     private final float kidsBalance;
     private final int babysittersHired;
-    private final String traitName;
+    private final String archetypeName;
+    private final List<String> unlockedTraitNames;
     private final List<KidSnapshot> kidSnapshots;
     private final List<String> runLog;
 
@@ -88,8 +90,18 @@ public class GameOverScreen extends ScreenAdapter {
         playerBalance = PlayScreen.player != null ? PlayScreen.player.balance : 0;
         kidsBalance = PlayScreen.player != null ? PlayScreen.player.kidsBalance : 0;
         babysittersHired = PlayScreen.hires != null ? PlayScreen.hires.size() : 0;
-        traitName = (PlayScreen.player != null && PlayScreen.player.trait != null)
-                ? PlayScreen.player.trait.displayName : "None";
+        if (PlayScreen.player != null && PlayScreen.player.traitTree != null
+                && PlayScreen.player.traitTree.archetype != null) {
+            archetypeName = PlayScreen.player.traitTree.archetype.displayName;
+        } else {
+            archetypeName = "None";
+        }
+        unlockedTraitNames = new ArrayList<>();
+        if (PlayScreen.player != null && PlayScreen.player.traitTree != null) {
+            for (Trait t : PlayScreen.player.traitTree.unlocked) {
+                unlockedTraitNames.add(t.displayName);
+            }
+        }
 
         kidSnapshots = new ArrayList<>();
         if (PlayScreen.kids != null) {
@@ -246,7 +258,19 @@ public class GameOverScreen extends ScreenAdapter {
                 playerBalance >= 750000 ? valueGreen : value);
         addRow(card, "Kids budget left", formatMoney(kidsBalance), header, value);
         addRow(card, "Babysitters hired", babysittersHired + "", header, value);
-        addRow(card, "Your trait", traitName, header, new Label.LabelStyle(fonts.font10, new Color(0.7f, 0.9f, 1f, 1f)));
+        addRow(card, "Archetype", archetypeName, header, new Label.LabelStyle(fonts.font10, new Color(0.7f, 0.9f, 1f, 1f)));
+
+        // Traits: title row + one line per unlocked trait.
+        card.add(new Label("Traits (" + unlockedTraitNames.size() + ")", header))
+                .left().expandX().padRight(16).padTop(6).padBottom(4).colspan(2).row();
+        Label.LabelStyle traitStyle = new Label.LabelStyle(fonts.font7, new Color(0.85f, 0.95f, 1f, 1f));
+        if (unlockedTraitNames.isEmpty()) {
+            card.add(new Label("- None", traitStyle)).left().colspan(2).padBottom(2).row();
+        } else {
+            for (String name : unlockedTraitNames) {
+                card.add(new Label("- " + name, traitStyle)).left().colspan(2).padBottom(2).row();
+            }
+        }
 
         return card;
     }

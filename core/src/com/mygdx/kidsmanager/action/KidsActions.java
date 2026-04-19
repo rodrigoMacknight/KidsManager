@@ -3,6 +3,7 @@ package com.mygdx.kidsmanager.action;
 import com.mygdx.kidsmanager.Screen.PlayScreen;
 import com.mygdx.kidsmanager.domain.Kid;
 import com.mygdx.kidsmanager.domain.KidStatus;
+import com.mygdx.kidsmanager.domain.Trait;
 
 import java.util.Random;
 
@@ -67,11 +68,7 @@ public class KidsActions {
             return kid.name + " is having a tantrum!";
         }
 
-        // Apply PENNY_PINCHER trait: 50% discount
-        int finalPrice = price;
-        if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.PENNY_PINCHER) {
-            finalPrice = price / 2;
-        }
+        int finalPrice = applyCostTraits(price);
 
         if (PlayScreen.player.kidsBalance - finalPrice < 0) return "Not enough money.";
 
@@ -98,6 +95,10 @@ public class KidsActions {
         kid.higiene = 100;
         if (batheHappinessBonus > 0)
             kid.happiness = Math.min(100, kid.happiness + batheHappinessBonus);
+        // Gentle Hands: bathe also heals +5 HP
+        if (PlayScreen.player.traitTree.has(Trait.GENTLE_HANDS)) {
+            kid.health = Math.min(100, kid.health + 5);
+        }
         return null;
     }
 
@@ -115,13 +116,15 @@ public class KidsActions {
         // Spank has no cost check
         if (kid == null || kid.dead) return "Invalid child.";
 
-        // DRILL_SERGEANT trait: double submission boost
+        // Iron Fist: +50% submission boost
         int submissionBoost = 20 + spankSubmissionBonus;
-        if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.DRILL_SERGEANT) {
-            submissionBoost *= 2;
+        if (PlayScreen.player.traitTree.has(Trait.IRON_FIST)) {
+            submissionBoost = (int)(submissionBoost * 1.5f);
         }
 
         kid.submission = Math.min(100, kid.submission + submissionBoost);
+        // Stockholm Syndrome: kids >70 submission don't lose happiness from spanks
+        // (spank currently doesn't reduce happiness directly, kept as a no-op hook)
         kid.mentalHealth -= 2;
         kid.health -= 2;
         return null;
@@ -131,9 +134,9 @@ public class KidsActions {
         String error = canPerformAction(kid, playWithPrice);
         if (error != null) return error;
 
-        // FUN_AUNT trait: +50% happiness
+        // Soft Touch: +50% happiness
         int happinessBoost = 20 + playHappinessBonus;
-        if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.FUN_AUNT) {
+        if (PlayScreen.player.traitTree.has(Trait.SOFT_TOUCH)) {
             happinessBoost = (int)(happinessBoost * 1.5f);
         }
 
@@ -169,9 +172,9 @@ public class KidsActions {
 
         kid.social = Math.min(100, kid.social + socialBoost);
 
-        // FUN_AUNT trait: also boosts happiness
-        if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.FUN_AUNT) {
-            kid.happiness = Math.min(100, kid.happiness + 15);
+        // Group Therapy: socialize gives +10 extra happiness
+        if (PlayScreen.player.traitTree.has(Trait.GROUP_THERAPY)) {
+            kid.happiness = Math.min(100, kid.happiness + 10);
         }
 
         return null;
@@ -213,8 +216,11 @@ public class KidsActions {
     }
 
     public static String doctor(Kid kid) {
-        // FORMER_EMT trait: doctor visits are free
-        int cost = (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.FORMER_EMT) ? 0 : medicCost;
+        // Home Remedies: doctor visits cost 50% less
+        int cost = medicCost;
+        if (PlayScreen.player.traitTree.has(Trait.HOME_REMEDIES)) {
+            cost = medicCost / 2;
+        }
         String error = canPerformAction(kid, cost);
         if (error != null) return error;
         kid.health = 100;
@@ -228,36 +234,36 @@ public class KidsActions {
         return null;
     }
 
-    /**
-     * Gets the actual feed time, considering trait modifiers.
-     * PROFESSIONAL_CHEF makes it instant.
-     */
-    public static float getModifiedFeedTime() {
-        if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.PROFESSIONAL_CHEF) {
-            return 0.5f;
+    /** Apply trait-based time modifiers to an action duration. */
+    public static float applyTimeTraits(float baseTime) {
+        float t = baseTime;
+        // Quick Hands: all player actions take 20% less time
+        if (PlayScreen.player.traitTree.has(Trait.QUICK_HANDS)) {
+            t *= 0.8f;
         }
-        return feedTime;
+        // Shortcuts: instant actions (but effects reduced 20% — handled by callers if needed)
+        if (PlayScreen.player.traitTree.has(Trait.SHORTCUTS)) {
+            t = 0.3f;
+        }
+        return t;
     }
 
-    /**
-     * Gets the actual sleep time, considering trait modifiers.
-     * INSOMNIAC makes it half time.
-     */
-    public static float getModifiedSleepTime() {
-        if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.INSOMNIAC) {
-            return sleepTime / 2f;
+    /** Apply trait-based cost modifiers to an action price. */
+    public static int applyCostTraits(int basePrice) {
+        if (basePrice <= 0) return basePrice;
+        float p = basePrice;
+        // Penny Pincher (Investor): 40% off paid actions
+        if (PlayScreen.player.traitTree.has(Trait.PENNY_PINCHER)) {
+            p *= 0.6f;
         }
-        return sleepTime;
+        // Overcharge Elon: action costs +10%
+        if (PlayScreen.player.traitTree.has(Trait.OVERCHARGE_ELON)) {
+            p *= 1.1f;
+        }
+        return (int) p;
     }
 
-    /**
-     * Gets the actual exercise time, considering trait modifiers.
-     * YOGA_INSTRUCTOR makes it half time.
-     */
-    public static float getModifiedExerciseTime() {
-        if (PlayScreen.player.trait == com.mygdx.kidsmanager.domain.BabysitterTrait.YOGA_INSTRUCTOR) {
-            return exerciseTime / 2f;
-        }
-        return exerciseTime;
-    }
+    public static float getModifiedFeedTime()    { return applyTimeTraits(feedTime); }
+    public static float getModifiedSleepTime()   { return applyTimeTraits(sleepTime); }
+    public static float getModifiedExerciseTime(){ return applyTimeTraits(exerciseTime); }
 }
