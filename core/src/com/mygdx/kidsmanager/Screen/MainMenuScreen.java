@@ -7,11 +7,9 @@ import com.badlogic.gdx.ScreenAdapter;
 import com.badlogic.gdx.graphics.Color;
 import com.badlogic.gdx.graphics.GL20;
 import com.badlogic.gdx.graphics.OrthographicCamera;
-import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.BitmapFont;
 import com.badlogic.gdx.graphics.g2d.SpriteBatch;
-import com.badlogic.gdx.graphics.g2d.TextureRegion;
 import com.badlogic.gdx.graphics.g2d.freetype.FreeTypeFontGenerator;
 import com.badlogic.gdx.scenes.scene2d.InputEvent;
 import com.badlogic.gdx.scenes.scene2d.Stage;
@@ -22,10 +20,10 @@ import com.badlogic.gdx.scenes.scene2d.ui.ScrollPane;
 import com.badlogic.gdx.scenes.scene2d.ui.Table;
 import com.badlogic.gdx.scenes.scene2d.ui.TextButton;
 import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
-import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.mygdx.kidsmanager.service.SoftwareCursor;
+import com.mygdx.kidsmanager.service.UITheme;
 public class MainMenuScreen extends ScreenAdapter {
 	public static final String VERSION = "v0.06";
 
@@ -40,6 +38,7 @@ public class MainMenuScreen extends ScreenAdapter {
 	private OrthographicCamera camera;
 	private Stage stage;
 	private BitmapFont menuFont;
+	private UITheme theme;
 	private SoftwareCursor softwareCursor;
 
 	public MainMenuScreen(Game game) {
@@ -66,6 +65,7 @@ public class MainMenuScreen extends ScreenAdapter {
 		camera.update();
 
 		stage = new Stage(viewport, batch);
+		theme = new UITheme();
 		buildMenu();
 		Gdx.input.setInputProcessor(stage);
 		softwareCursor = new SoftwareCursor();
@@ -170,52 +170,22 @@ public class MainMenuScreen extends ScreenAdapter {
 		stage.addActor(buttonTable);
 
 		// Version label — bottom-right corner
-		Label.LabelStyle versionStyle = new Label.LabelStyle(menuFont, new Color(1f, 1f, 0.6f, 1f));
+		Label.LabelStyle versionStyle = new Label.LabelStyle(menuFont, UITheme.PANEL_BORDER);
 		Label versionLabel = new Label(VERSION, versionStyle);
 		versionLabel.setPosition(WORLD_WIDTH - versionLabel.getPrefWidth() - 10, 10);
 		stage.addActor(versionLabel);
 	}
 
 	private TextButton.TextButtonStyle createButtonStyle() {
-		TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
-		style.font = menuFont;
-		style.fontColor = Color.WHITE;
-
-		// Blue rounded buttons
-		style.up = new TextureRegionDrawable(new TextureRegion(makeRoundedButton(0.3f, 0.5f, 0.85f, 0.9f)));
-		style.down = new TextureRegionDrawable(new TextureRegion(makeRoundedButton(0.25f, 0.45f, 0.75f, 1f)));
-		style.over = new TextureRegionDrawable(new TextureRegion(makeRoundedButton(0.35f, 0.55f, 0.9f, 0.9f)));
-
-		return style;
+		return theme.primaryButtonStyle(menuFont);
 	}
 
 	private TextButton.TextButtonStyle createDisabledStyle() {
 		TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
 		style.font = menuFont;
-		style.fontColor = new Color(0.6f, 0.6f, 0.6f, 1f);
-		style.up = new TextureRegionDrawable(new TextureRegion(makeRoundedButton(0.5f, 0.5f, 0.5f, 0.5f)));
+		style.fontColor = UITheme.DISABLED;
+		style.up = theme.secondaryBtn;
 		return style;
-	}
-
-	private Texture makeRoundedButton(float r, float g, float b, float a) {
-		int width = 240;
-		int height = 50;
-		int radius = 12;
-
-		Pixmap pixmap = new Pixmap(width, height, Pixmap.Format.RGBA8888);
-		pixmap.setColor(r, g, b, a);
-
-		// Draw rounded rectangle
-		pixmap.fillRectangle(radius, 0, width - 2 * radius, height);
-		pixmap.fillRectangle(0, radius, width, height - 2 * radius);
-		pixmap.fillCircle(radius, radius, radius);
-		pixmap.fillCircle(width - radius, radius, radius);
-		pixmap.fillCircle(radius, height - radius, radius);
-		pixmap.fillCircle(width - radius, height - radius, radius);
-
-		Texture texture = new Texture(pixmap);
-		pixmap.dispose();
-		return texture;
 	}
 
 	private void addHoverEffect(TextButton button) {
@@ -234,36 +204,23 @@ public class MainMenuScreen extends ScreenAdapter {
 		});
 	}
 
-	private Texture makeColorTexture(float r, float g, float b, float a) {
-		Pixmap p = new Pixmap(1, 1, Pixmap.Format.RGBA8888);
-		p.setColor(r, g, b, a);
-		p.fill();
-		Texture t = new Texture(p);
-		p.dispose();
-		return t;
-	}
-
 	private void showOptionsOverlay() {
 		// Dim overlay
 		Table overlay = new Table();
 		overlay.setFillParent(true);
-		overlay.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0f, 0f, 0f, 0.6f))));
+		overlay.setBackground(theme.overlayDim);
 
-		// Panel
+		// Panel (cream w/ coral border)
 		Table panel = new Table();
-		panel.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.18f, 0.22f, 0.38f, 1f))));
+		panel.setBackground(theme.panel);
+		panel.pad(4);
 
 		// Title bar
 		Table titleBar = new Table();
-		titleBar.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.12f, 0.16f, 0.32f, 1f))));
+		titleBar.setBackground(theme.titleBar);
 		titleBar.pad(10, 20, 10, 20);
-		titleBar.add(new Label("Options", new Label.LabelStyle(menuFont, Color.WHITE))).expandX().center();
-		panel.add(titleBar).fillX().row();
-
-		// Blue separator
-		Table sep = new Table();
-		sep.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.4f, 0.6f, 1f, 1f))));
-		panel.add(sep).fillX().height(2).row();
+		titleBar.add(new Label("Options", theme.titleStyle(menuFont))).expandX().center();
+		panel.add(titleBar).fillX().padBottom(4).row();
 
 		// Scrollable options content (audioManager is null — main menu has no live audio)
 		Table content = com.mygdx.kidsmanager.view.OptionsPanel.build(menuFont, menuFont, null, 340f);
@@ -293,32 +250,27 @@ public class MainMenuScreen extends ScreenAdapter {
 		// Dim overlay
 		Table overlay = new Table();
 		overlay.setFillParent(true);
-		overlay.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0f, 0f, 0f, 0.6f))));
+		overlay.setBackground(theme.overlayDim);
 
-		// Panel
+		// Panel (cream w/ coral border)
 		Table panel = new Table();
-		panel.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.18f, 0.22f, 0.38f, 1f))));
-		panel.pad(0);
+		panel.setBackground(theme.panel);
+		panel.pad(4);
 
 		// Title bar
 		Table titleBar = new Table();
-		titleBar.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.12f, 0.16f, 0.32f, 1f))));
+		titleBar.setBackground(theme.titleBar);
 		titleBar.pad(10, 20, 10, 20);
-		titleBar.add(new Label("How to Play", new Label.LabelStyle(menuFont, Color.WHITE))).expandX().center();
-		panel.add(titleBar).fillX().row();
-
-		// Separator
-		Table sep = new Table();
-		sep.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.4f, 0.6f, 1f, 1f))));
-		panel.add(sep).fillX().height(2).row();
+		titleBar.add(new Label("How to Play", theme.titleStyle(menuFont))).expandX().center();
+		panel.add(titleBar).fillX().padBottom(4).row();
 
 		// Scrollable content
 		Table content = new Table();
 		content.pad(20, 28, 20, 28);
 		content.left();
 
-		Label.LabelStyle heading  = new Label.LabelStyle(menuFont, new Color(1f, 1f, 0.4f, 1f));
-		Label.LabelStyle body     = new Label.LabelStyle(menuFont, Color.WHITE);
+		Label.LabelStyle heading  = new Label.LabelStyle(menuFont, UITheme.PANEL_BORDER);
+		Label.LabelStyle body     = theme.bodyStyle(menuFont);
 
 		String[][] sections = {
 			{"GOAL",

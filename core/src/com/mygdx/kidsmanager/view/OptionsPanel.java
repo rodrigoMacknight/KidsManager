@@ -17,6 +17,7 @@ import com.badlogic.gdx.scenes.scene2d.utils.ClickListener;
 import com.badlogic.gdx.scenes.scene2d.utils.TextureRegionDrawable;
 import com.mygdx.kidsmanager.KidsManagerGame;
 import com.mygdx.kidsmanager.service.AudioManager;
+import com.mygdx.kidsmanager.service.UITheme;
 
 /**
  * Builds a Table with Audio, Video, and Gameplay option sections.
@@ -41,8 +42,10 @@ public class OptionsPanel {
         Preferences audioPrefs    = Gdx.app.getPreferences("KidsManagerAudio");
         Preferences settingsPrefs = Gdx.app.getPreferences("KidsManagerSave");
 
-        Label.LabelStyle headerStyle = new Label.LabelStyle(headerFont, new Color(1f, 1f, 0.4f, 1f));
-        Label.LabelStyle bodyStyle   = new Label.LabelStyle(bodyFont, Color.WHITE);
+        Label.LabelStyle headerStyle = new Label.LabelStyle(headerFont, UITheme.PANEL_BORDER);
+        Label.LabelStyle bodyStyle   = new Label.LabelStyle(bodyFont, UITheme.BODY_TEXT);
+        Color activeColor = UITheme.PANEL_BORDER; // coral for selected
+        Color inactiveColor = UITheme.SUBTLE_TEXT;
         Slider.SliderStyle sliderStyle = makeSliderStyle();
 
         Table root = new Table();
@@ -134,7 +137,7 @@ public class OptionsPanel {
                 final int idx = mi;
                 TextButton.TextButtonStyle ms = new TextButton.TextButtonStyle();
                 ms.font      = bodyFont;
-                ms.fontColor = (idx == curMon[0]) ? Color.YELLOW : Color.WHITE;
+                ms.fontColor = (idx == curMon[0]) ? activeColor : inactiveColor;
                 monBtns[mi]  = new TextButton("Monitor " + (mi + 1), ms);
                 monBtns[mi].addListener(new ClickListener() {
                     @Override public void clicked(InputEvent e, float x, float y) {
@@ -142,7 +145,7 @@ public class OptionsPanel {
                         settingsPrefs.flush();
                         curMon[0] = idx;
                         for (int j = 0; j < monBtns.length; j++)
-                            monBtns[j].getStyle().fontColor = (j == idx) ? Color.YELLOW : Color.WHITE;
+                            monBtns[j].getStyle().fontColor = (j == idx) ? activeColor : inactiveColor;
                         KidsManagerGame.applyResolution(
                                 settingsPrefs.getString("settings.resolution", "FULLSCREEN"));
                     }
@@ -167,7 +170,7 @@ public class OptionsPanel {
             final String rKey = resOpts[ri][1];
             TextButton.TextButtonStyle rs = new TextButton.TextButtonStyle();
             rs.font      = bodyFont;
-            rs.fontColor = rKey.equals(curRes[0]) ? Color.YELLOW : Color.WHITE;
+            rs.fontColor = rKey.equals(curRes[0]) ? activeColor : inactiveColor;
             resBtns[ri]  = new TextButton(resOpts[ri][0], rs);
             resBtns[ri].addListener(new ClickListener() {
                 @Override public void clicked(InputEvent e, float x, float y) {
@@ -176,7 +179,7 @@ public class OptionsPanel {
                     curRes[0] = rKey;
                     for (int j = 0; j < resBtns.length; j++)
                         resBtns[j].getStyle().fontColor =
-                                resOpts[j][1].equals(rKey) ? Color.YELLOW : Color.WHITE;
+                                resOpts[j][1].equals(rKey) ? activeColor : inactiveColor;
                     KidsManagerGame.applyResolution(rKey);
                 }
             });
@@ -195,7 +198,7 @@ public class OptionsPanel {
             final float sv = SPEED_VALUES[si];
             TextButton.TextButtonStyle ss = new TextButton.TextButtonStyle();
             ss.font      = bodyFont;
-            ss.fontColor = (sv == curSpeed[0]) ? Color.YELLOW : Color.WHITE;
+            ss.fontColor = (sv == curSpeed[0]) ? activeColor : inactiveColor;
             speedBtns[si] = new TextButton(SPEED_LABELS[si], ss);
             final int si2 = si;
             speedBtns[si].addListener(new ClickListener() {
@@ -205,7 +208,7 @@ public class OptionsPanel {
                     curSpeed[0] = sv;
                     for (int j = 0; j < speedBtns.length; j++)
                         speedBtns[j].getStyle().fontColor =
-                                (SPEED_VALUES[j] == sv) ? Color.YELLOW : Color.WHITE;
+                                (SPEED_VALUES[j] == sv) ? activeColor : inactiveColor;
                 }
             });
             speedRow.add(speedBtns[si]).padRight(10);
@@ -228,19 +231,19 @@ public class OptionsPanel {
     private static TextButton.TextButtonStyle plainBtn(BitmapFont font) {
         TextButton.TextButtonStyle s = new TextButton.TextButtonStyle();
         s.font      = font;
-        s.fontColor = Color.WHITE;
+        s.fontColor = UITheme.BODY_TEXT;
         return s;
     }
 
     private static Slider.SliderStyle makeSliderStyle() {
         Pixmap bgPix = new Pixmap(1, 8, Pixmap.Format.RGBA8888);
-        bgPix.setColor(0.45f, 0.45f, 0.45f, 1f);
+        bgPix.setColor(UITheme.DIVIDER); // pale coral track
         bgPix.fill();
         Texture bgTex = new Texture(bgPix);
         bgPix.dispose();
 
         Pixmap knobPix = new Pixmap(12, 20, Pixmap.Format.RGBA8888);
-        knobPix.setColor(0.9f, 0.9f, 0.9f, 1f);
+        knobPix.setColor(UITheme.PANEL_BORDER); // coral knob
         knobPix.fill();
         Texture knobTex = new Texture(knobPix);
         knobPix.dispose();

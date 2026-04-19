@@ -98,6 +98,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private float popupAlpha = 1f;
 
     private final Fonts fonts;
+    private final com.mygdx.kidsmanager.service.UITheme theme;
+    private com.mygdx.kidsmanager.service.CameraGrader grader;
     private static final int TOTAL_DAYS = 10_000;
     private int daysPassed = 0;
 
@@ -219,6 +221,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         stage = new Stage(viewport, batch);
 
         fonts = new Fonts();
+        theme = new com.mygdx.kidsmanager.service.UITheme();
+        grader = new com.mygdx.kidsmanager.service.CameraGrader();
         currentDate = LocalDate.of(2000, 1, 1);
         loadActionIcons();
         dialogs = new Dialogs(skin, this);
@@ -264,18 +268,25 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
     private void loadActionIcons() {
         actionIcons = new java.util.HashMap<>();
-        actionIcons.put("Feed",        new Texture(Gdx.files.internal("buttons/foodBtnUp.png")));
-        actionIcons.put("Bathe",       new Texture(Gdx.files.internal("buttons/bathBtnUp.png")));
-        actionIcons.put("Sleep",       new Texture(Gdx.files.internal("buttons/napBtnUp.png")));
-        actionIcons.put("Spank",       new Texture(Gdx.files.internal("buttons/slapBtnUp.png")));
-        actionIcons.put("Play",        new Texture(Gdx.files.internal("buttons/playBtnUp.png")));
-        actionIcons.put("Socialize",   new Texture(Gdx.files.internal("buttons/socializeBtnUp.png")));
-        actionIcons.put("Exercise",    new Texture(Gdx.files.internal("buttons/exerciseBtnUp.png")));
-        actionIcons.put("Study",       new Texture(Gdx.files.internal("buttons/studyBtnUp.png")));
-        actionIcons.put("Music",       new Texture(Gdx.files.internal("buttons/musicBtnUp.png")));
-        actionIcons.put("Videogame",   new Texture(Gdx.files.internal("buttons/videogameBtnUp.png")));
-        actionIcons.put("Doctor",      new Texture(Gdx.files.internal("buttons/medicBtnUp.png")));
-        actionIcons.put("Psychiatrist",new Texture(Gdx.files.internal("buttons/psychyatristBtn.png")));
+        actionIcons.put("Feed",        loadIconTexture("buttons/foodBtnUp.png"));
+        actionIcons.put("Bathe",       loadIconTexture("buttons/bathBtnUp.png"));
+        actionIcons.put("Sleep",       loadIconTexture("buttons/napBtnUp.png"));
+        actionIcons.put("Spank",       loadIconTexture("buttons/slapBtnUp.png"));
+        actionIcons.put("Play",        loadIconTexture("buttons/playBtnUp.png"));
+        actionIcons.put("Socialize",   loadIconTexture("buttons/socializeBtnUp.png"));
+        actionIcons.put("Exercise",    loadIconTexture("buttons/exerciseBtnUp.png"));
+        actionIcons.put("Study",       loadIconTexture("buttons/studyBtnUp.png"));
+        actionIcons.put("Music",       loadIconTexture("buttons/musicBtnUp.png"));
+        actionIcons.put("Videogame",   loadIconTexture("buttons/videogameBtnUp.png"));
+        actionIcons.put("Doctor",      loadIconTexture("buttons/medicBtnUp.png"));
+        actionIcons.put("Psychiatrist",loadIconTexture("buttons/psychyatristBtn.png"));
+    }
+
+    /** Load an action-icon texture with mipmaps + linear filter so downscale to 48px stays crisp. */
+    private static Texture loadIconTexture(String path) {
+        Texture t = new Texture(Gdx.files.internal(path), true);
+        t.setFilter(Texture.TextureFilter.MipMapLinearLinear, Texture.TextureFilter.Linear);
+        return t;
     }
 
     private static Texture makeColorTexture(float r, float g, float b, float a) {
@@ -796,28 +807,20 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
      * Returns Table[]{outer, content}: add outer to stage; add rows/widgets to content.
      */
     private Table[] buildPanel(String title, Runnable onClose) {
-        Color border = new Color( 61/255f, 166/255f, 255/255f, 1f);  // #3da6ff bright blue
-        Color bg     = new Color( 90/255f, 124/255f, 255/255f, 1f);  // #5a7cff medium blue
-        Color titleC = Color.WHITE;
-
         Table outer = new Table();
-        outer.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(border.r, border.g, border.b, border.a))));
-        outer.pad(2);
+        outer.setBackground(theme.panel);
+        outer.pad(4);
 
         Table inner = new Table();
-        inner.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(bg.r, bg.g, bg.b, bg.a))));
 
-        // Title bar — slightly lighter than body
+        // Title bar — coral over cream panel
         Table titleRow = new Table();
-        titleRow.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(45/255f, 100/255f, 220/255f, 1f))));
+        titleRow.setBackground(theme.titleBar);
         titleRow.pad(6, 12, 6, 10);
-        Label titleLabel = new Label(title, new Label.LabelStyle(fonts.font12, titleC));
+        Label titleLabel = new Label(title, theme.titleStyle(fonts.font12));
         titleRow.add(titleLabel).expandX().fillX().left();
         if (onClose != null) {
-            Label closeX = new Label("[X]", new Label.LabelStyle(fonts.font12, Color.WHITE));
+            Label closeX = new Label("[X]", theme.titleStyle(fonts.font12));
             closeX.addListener(new ClickListener() {
                 @Override public void clicked(InputEvent e, float x, float y) { onClose.run(); }
             });
@@ -853,13 +856,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             }
         });
 
-        inner.add(titleRow).fillX().row();
-
-        // Separator
-        Table sep = new Table();
-        sep.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(0.30f, 0.30f, 0.30f, 1f))));
-        inner.add(sep).fillX().height(1).row();
+        inner.add(titleRow).fillX().padBottom(2).row();
 
         // Content area
         Table content = new Table();
@@ -892,17 +889,19 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         if (kidActions.isEmpty()) return;
 
         Table row = new Table();
-        row.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(30/255f, 30/255f, 30/255f, 0.85f))));
-        row.pad(3);
+        row.setBackground(theme.panel);
+        row.pad(6);
 
-        int iconSize = 28;
+        int iconSize = 32;
 
         for (QueuedAction qa : kidActions) {
             Texture icon = actionIcons.get(qa.actionName);
             if (icon != null) {
                 com.badlogic.gdx.scenes.scene2d.ui.Image img = new com.badlogic.gdx.scenes.scene2d.ui.Image(icon);
-                img.addListener(new ClickListener() {
+                Table cell = new Table();
+                cell.setBackground(theme.iconPlate);
+                cell.add(img).size(iconSize, iconSize).pad(2);
+                cell.addListener(new ClickListener() {
                     @Override
                     public void clicked(InputEvent event, float x, float y) {
                         actionQueue.remove(qa);
@@ -910,12 +909,12 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                         refreshQueueDisplay();
                     }
                 });
-                row.add(img).size(iconSize, iconSize).pad(1);
+                row.add(cell).pad(2);
             }
         }
 
         // Clear queue button — only clears this kid's actions
-        Label.LabelStyle clearStyle = new Label.LabelStyle(fonts.font7, new Color(1f, 0.4f, 0.4f, 1f));
+        Label.LabelStyle clearStyle = new Label.LabelStyle(fonts.font12, com.mygdx.kidsmanager.service.UITheme.PANEL_BORDER);
         Label clearBtn = new Label("X", clearStyle);
         clearBtn.addListener(new ClickListener() {
             @Override
@@ -925,7 +924,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 refreshQueueDisplay();
             }
         });
-        row.add(clearBtn).size(iconSize, iconSize).pad(1);
+        row.add(clearBtn).padLeft(6).padRight(4);
 
         row.pack();
         // Position above the action popup
@@ -950,21 +949,16 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         Table buttonGrid = new Table();
 
         // Description panel (right)
-        Label.LabelStyle nameStyle  = new Label.LabelStyle(fonts.font10, new Color(1f, 1f, 0.4f, 1f));
-        Label.LabelStyle bodyStyle  = new Label.LabelStyle(fonts.font7,  Color.WHITE);
-        Label.LabelStyle priceStyle = new Label.LabelStyle(fonts.font10, new Color(0.4f, 1f, 0.4f, 1f));
-
-        Label descName  = new Label("", nameStyle);
-        Label descBody  = new Label("", bodyStyle);
-        Label descPrice = new Label("", priceStyle);
+        Label descName  = new Label("", new Label.LabelStyle(fonts.font12, com.mygdx.kidsmanager.service.UITheme.PANEL_BORDER));
+        Label descBody  = new Label("", theme.bodyStyle(fonts.font10));
+        Label descPrice = new Label("", theme.priceStyle(fonts.font12));
         descBody.setWrap(true);
 
         Table descPanel = new Table();
-        descPanel.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(0.12f, 0.12f, 0.22f, 1f))));
-        descPanel.pad(8).top().left();
-        descPanel.add(descName).left().padBottom(4).row();
-        descPanel.add(descBody).left().width(120).padBottom(4).row();
+        descPanel.setBackground(theme.descPanel);
+        descPanel.pad(10, 12, 10, 12).top().left();
+        descPanel.add(descName).left().padBottom(6).row();
+        descPanel.add(descBody).left().width(150).padBottom(10).expandY().top().row();
         descPanel.add(descPrice).left().row();
 
         // Row 1: Bathe, Feed, Sleep
@@ -1011,11 +1005,16 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             .addListener(makeHoverListener("Psychiatrist", "Restores mental health.\n+mental 100", KidsActions.psychatristCost, descName, descBody, descPrice));
 
         content.add(buttonGrid).top().padRight(6);
-        content.add(descPanel).top().width(140).fillY();
+        content.add(descPanel).top().width(180).fillY();
 
         actionPopup = panel[0];
         actionPopup.pack();
-        actionPopup.setPosition(10, 10);
+        float popupW = actionPopup.getWidth();
+        float rightX = kid.getX() + kid.getWidth() + 10;
+        float leftX  = kid.getX() - popupW - 10;
+        float px = (rightX + popupW <= WORLD_WIDTH) ? rightX : Math.max(0, leftX);
+        float py = Math.min(kid.getY(), WORLD_HEIGHT - actionPopup.getHeight());
+        actionPopup.setPosition(Math.max(0, px), Math.max(0, py));
         stage.addActor(actionPopup);
         refreshQueueDisplay();
 
@@ -1025,7 +1024,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private com.badlogic.gdx.scenes.scene2d.InputListener makeHoverListener(
             String name, String desc, int price,
             Label nameLabel, Label bodyLabel, Label priceLabel) {
-        String priceText = price > 0 ? "$" + price : "Free";
+        String priceText = price > 0 ? "Cost: $" + price : "Cost: Free";
         return new com.badlogic.gdx.scenes.scene2d.InputListener() {
             @Override
             public void enter(InputEvent event, float x, float y, int pointer, com.badlogic.gdx.scenes.scene2d.Actor from) {
@@ -1044,14 +1043,18 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     }
 
     private ImageButton addImageAction(Table content, Kid kid, String upImagePath, String downImagePath, String actionName, float actionTime, boolean requiresSubmission, int price, ActionOnKid action) {
-        Texture upTexture = new Texture(Gdx.files.internal("buttons/" + upImagePath));
-        Texture downTexture = new Texture(Gdx.files.internal("buttons/" + downImagePath));
+        Texture upTexture = loadIconTexture("buttons/" + upImagePath);
+        Texture downTexture = loadIconTexture("buttons/" + downImagePath);
 
         ImageButton.ImageButtonStyle btnStyle = new ImageButton.ImageButtonStyle();
+        btnStyle.up   = theme.iconPlate;
+        btnStyle.over = theme.iconPlateOver;
+        btnStyle.down = theme.iconPlateDown;
         btnStyle.imageUp = new TextureRegionDrawable(new TextureRegion(upTexture));
         btnStyle.imageDown = new TextureRegionDrawable(new TextureRegion(downTexture));
 
         ImageButton btn = new ImageButton(btnStyle);
+        btn.getImageCell().size(48, 48).pad(2);
         btn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -1083,7 +1086,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             }
         });
         if (actionName.equals(autoRepeatAction.get(kid))) btn.setColor(new Color(1f, 0.85f, 0f, 1f));
-        content.add(btn).size(48, 48).pad(2);
+        content.add(btn).pad(3);
         return btn;
     }
 
@@ -1091,14 +1094,18 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private ImageButton addConditionalAction(Table content, Kid kid, String upImagePath, String downImagePath,
             String actionName, float actionTime, boolean requiresSubmission, int price,
             ActionOnKid action, java.util.function.BooleanSupplier unlocked, String lockedMsg) {
-        Texture upTexture = new Texture(Gdx.files.internal("buttons/" + upImagePath));
-        Texture downTexture = new Texture(Gdx.files.internal("buttons/" + downImagePath));
+        Texture upTexture = loadIconTexture("buttons/" + upImagePath);
+        Texture downTexture = loadIconTexture("buttons/" + downImagePath);
 
         ImageButton.ImageButtonStyle btnStyle = new ImageButton.ImageButtonStyle();
+        btnStyle.up   = theme.iconPlate;
+        btnStyle.over = theme.iconPlateOver;
+        btnStyle.down = theme.iconPlateDown;
         btnStyle.imageUp = new TextureRegionDrawable(new TextureRegion(upTexture));
         btnStyle.imageDown = new TextureRegionDrawable(new TextureRegion(downTexture));
 
         ImageButton btn = new ImageButton(btnStyle);
+        btn.getImageCell().size(48, 48).pad(2);
         btn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
@@ -1119,12 +1126,12 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 enqueueAction(kid, actionName, actionTime, action);
             }
         });
-        content.add(btn).size(48, 48).pad(2);
+        content.add(btn).pad(3);
         return btn;
     }
 
     private ImageButton addConfirmAction(Table content, Kid kid, String imagePath, String actionName, float actionTime, ActionOnKid action) {
-        Texture tex = new Texture(Gdx.files.internal("buttons/" + imagePath));
+        Texture tex = loadIconTexture("buttons/" + imagePath);
         ImageButton.ImageButtonStyle style = new ImageButton.ImageButtonStyle();
         style.imageUp   = new TextureRegionDrawable(new TextureRegion(tex));
         style.imageDown = new TextureRegionDrawable(new TextureRegion(tex));
@@ -1151,7 +1158,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     }
 
     private ImageButton addLockedAction(Table content, String imagePath, String tooltip) {
-        Texture tex = new Texture(Gdx.files.internal("buttons/" + imagePath));
+        Texture tex = loadIconTexture("buttons/" + imagePath);
         ImageButton.ImageButtonStyle style = new ImageButton.ImageButtonStyle();
         style.imageUp = new TextureRegionDrawable(new TextureRegion(tex));
         ImageButton btn = new ImageButton(style);
@@ -1169,9 +1176,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         statKeyLabels.clear();
         statBars.clear();
 
-        Label.LabelStyle headerStyle = new Label.LabelStyle(fonts.font7, new Color(0.7f, 0.8f, 1f, 1f));
-        Label.LabelStyle labelStyle  = new Label.LabelStyle(fonts.font10, Color.WHITE);
-        Label.LabelStyle numStyle    = new Label.LabelStyle(fonts.font10, new Color(1f, 1f, 0.6f, 1f));
+        Label.LabelStyle headerStyle = new Label.LabelStyle(fonts.font10, com.mygdx.kidsmanager.service.UITheme.PANEL_BORDER);
+        Label.LabelStyle labelStyle  = new Label.LabelStyle(fonts.font10, com.mygdx.kidsmanager.service.UITheme.BODY_TEXT);
+        Label.LabelStyle numStyle    = new Label.LabelStyle(fonts.font10, com.mygdx.kidsmanager.service.UITheme.PRICE_TEXT);
 
         Table[] panel = buildPanel(kid.name, () -> { statsPopup.remove(); statsPopup = null; statsKid = null; });
         Table content = panel[1];
@@ -1207,6 +1214,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             content.add(lk).left().padRight(6).minWidth(80);
 
             ProgressBarWidget lBar = new ProgressBarWidget(barWidth, barHeight);
+            lBar.setBackground(theme.barTrack);
+            lBar.pad(1);
             lBar.setValue(barValsLeft[i]);
             statBars.put(barStatsLeft[i], lBar);
             content.add(lBar).left().size(barWidth, barHeight).padRight(16);
@@ -1218,6 +1227,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
             if (barValsRight[i] >= 0) {
                 ProgressBarWidget rBar = new ProgressBarWidget(barWidth, barHeight);
+                rBar.setBackground(theme.barTrack);
+                rBar.pad(1);
                 rBar.setValue(barValsRight[i]);
                 statBars.put(barStatsRight[i], rBar);
                 content.add(rBar).left().size(barWidth, barHeight);
@@ -1227,12 +1238,12 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 content.add(ql).left();
             }
 
-            content.row().padTop(3);
+            content.row().padTop(6);
         }
 
         // --- Section: Skills (numbers) ---
         Label skillsHeader = new Label("SKILLS", headerStyle);
-        content.add(skillsHeader).left().colspan(4).padTop(8).padBottom(2);
+        content.add(skillsHeader).left().colspan(4).padTop(12).padBottom(4);
         content.row();
 
         String[] skillNames = {"Fitness", "Intelligence", "Creativity"};
@@ -1418,31 +1429,19 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             hirePopup.remove();
         }
 
-        Color borderCol = new Color(61/255f, 166/255f, 255/255f, 1f);
-        Color panelBg   = new Color(90/255f, 124/255f, 255/255f, 1f);
-        Color titleBg   = new Color(45/255f, 100/255f, 220/255f, 1f);
-
         Table outer = new Table();
-        outer.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(borderCol.r, borderCol.g, borderCol.b, 1f))));
-        outer.pad(3);
+        outer.setBackground(theme.panel);
+        outer.pad(4);
 
         Table inner = new Table();
-        inner.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(panelBg.r, panelBg.g, panelBg.b, 1f))));
 
         // Title bar
         Table titleBar = new Table();
-        titleBar.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(titleBg.r, titleBg.g, titleBg.b, 1f))));
+        titleBar.setBackground(theme.titleBar);
         titleBar.pad(8, 12, 8, 12);
-        titleBar.add(new Label("Babysitters", new Label.LabelStyle(fonts.font12, Color.WHITE))).expandX().left();
+        titleBar.add(new Label("Babysitters", theme.titleStyle(fonts.font12))).expandX().left();
 
-        TextButton.TextButtonStyle closeStyle = new TextButton.TextButtonStyle();
-        closeStyle.font = fonts.font12;
-        closeStyle.fontColor = Color.WHITE;
-        closeStyle.up = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.7f,0.1f,0.1f,1f)));
-        TextButton closeBtn = new TextButton("X", closeStyle);
+        TextButton closeBtn = new TextButton("X", theme.dangerButtonStyle(fonts.font12));
         closeBtn.addListener(new ClickListener() {
             @Override public void clicked(InputEvent event, float x, float y) {
                 if (hirePopup != null) hirePopup.remove();
@@ -1450,49 +1449,31 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 if (hireDialogWasRunning) isPaused = false;
             }
         });
-        titleBar.add(closeBtn).width(28).height(28);
-        inner.add(titleBar).fillX().row();
+        titleBar.add(closeBtn).width(32).height(28);
+        inner.add(titleBar).fillX().padBottom(2).row();
 
-        // ── Tab bar (shop style) ──
+        // ── Tab bar ──
         Table tabBarRow = new Table();
-        tabBarRow.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(0.18f, 0.22f, 0.50f, 1f))));
+        tabBarRow.setBackground(theme.tabBarBg);
         tabBarRow.pad(4, 12, 4, 12);
 
-        TextButton.TextButtonStyle activeTabStyle = new TextButton.TextButtonStyle();
-        activeTabStyle.font = fonts.font12;
-        activeTabStyle.fontColor = new Color(1f, 1f, 0f, 1f);
-        activeTabStyle.up = new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(titleBg.r, titleBg.g, titleBg.b, 1f)));
-
-        TextButton.TextButtonStyle inactiveTabStyle = new TextButton.TextButtonStyle();
-        inactiveTabStyle.font = fonts.font12;
-        inactiveTabStyle.fontColor = new Color(0.7f, 0.7f, 0.7f, 1f);
-        inactiveTabStyle.up = new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(0.22f, 0.28f, 0.55f, 1f)));
-
-        TextButton hireTabBtn = new TextButton("Hire", tab == 0 ? activeTabStyle : inactiveTabStyle);
+        TextButton hireTabBtn = new TextButton("Hire", theme.tabStyle(fonts.font12, tab == 0));
         hireTabBtn.addListener(new ClickListener() {
             @Override public void clicked(InputEvent e, float x, float y) {
                 if (hireDialogTab != 0) showHireDialog(0);
             }
         });
-        TextButton stratTabBtn = new TextButton("Strategy", tab == 1 ? activeTabStyle : inactiveTabStyle);
+        TextButton stratTabBtn = new TextButton("Strategy", theme.tabStyle(fonts.font12, tab == 1));
         stratTabBtn.addListener(new ClickListener() {
             @Override public void clicked(InputEvent e, float x, float y) {
                 if (hireDialogTab != 1) showHireDialog(1);
             }
         });
 
-        tabBarRow.add(hireTabBtn).width(90).height(28).padRight(4);
-        tabBarRow.add(stratTabBtn).width(90).height(28);
+        tabBarRow.add(hireTabBtn).width(100).height(30).padRight(4);
+        tabBarRow.add(stratTabBtn).width(100).height(30);
         tabBarRow.add().expandX();
         inner.add(tabBarRow).fillX().row();
-
-        // Separator
-        Table sep = new Table();
-        sep.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.2f, 0.2f, 0.2f, 1f))));
-        inner.add(sep).fillX().height(2).row();
 
         // Content (scrollable)
         Table content = new Table();
@@ -1511,11 +1492,10 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
         outer.add(inner).grow();
 
-        // Fixed-size overlay (same approach as status screen)
+        // Fixed-size overlay with dim background
         Table overlay = new Table();
         overlay.setFillParent(true);
-        overlay.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(0f, 0f, 0f, 0.85f))));
+        overlay.setBackground(theme.overlayDim);
         overlay.add(outer).width(WORLD_WIDTH * 0.95f).height(WORLD_HEIGHT * 0.92f);
 
         hirePopup = overlay;
@@ -1853,6 +1833,23 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             showEscMenu();
         }
 
+        // Grade preset hotkeys (F1..F12) — lets you compare color grades live.
+        int[] fKeys = {
+            com.badlogic.gdx.Input.Keys.F1,  com.badlogic.gdx.Input.Keys.F2,
+            com.badlogic.gdx.Input.Keys.F3,  com.badlogic.gdx.Input.Keys.F4,
+            com.badlogic.gdx.Input.Keys.F5,  com.badlogic.gdx.Input.Keys.F6,
+            com.badlogic.gdx.Input.Keys.F7,  com.badlogic.gdx.Input.Keys.F8,
+            com.badlogic.gdx.Input.Keys.F9,  com.badlogic.gdx.Input.Keys.F10,
+            com.badlogic.gdx.Input.Keys.F11, com.badlogic.gdx.Input.Keys.F12,
+        };
+        for (int i = 0; i < fKeys.length; i++) {
+            if (Gdx.input.isKeyJustPressed(fKeys[i])) {
+                grader.applyPreset(i);
+                GameLog.queue("Grade → " + grader.activePresetName);
+                break;
+            }
+        }
+
         // Event timer — scaled by game speed
         if (!isPaused) {
             eventTimer += delta * speedMultiplier;
@@ -2009,14 +2006,14 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             }
             if (!overlaps && babysitterActor != null) {
                 overlaps = rectsOverlap(px, py, pw, ph,
-                    babysitterActor.getX(), babysitterActor.getY(),
-                    babysitterActor.getWidth(), babysitterActor.getHeight());
+                    visualRectX(babysitterActor), visualRectY(babysitterActor),
+                    visualRectW(babysitterActor), visualRectH(babysitterActor));
             }
             if (!overlaps) {
                 for (Babysitter bs : hires) {
                     if (bs.actor != null && rectsOverlap(px, py, pw, ph,
-                            bs.actor.getX(), bs.actor.getY(),
-                            bs.actor.getWidth(), bs.actor.getHeight())) {
+                            visualRectX(bs.actor), visualRectY(bs.actor),
+                            visualRectW(bs.actor), visualRectH(bs.actor))) {
                         overlaps = true;
                         break;
                     }
@@ -2039,6 +2036,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             return 0;
         });
 
+        grader.begin();
         if (popupAlpha < 1f && actionPopup != null) {
             actionPopup.setVisible(false);
             if (queueDisplay != null) queueDisplay.setVisible(false);
@@ -2049,6 +2047,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             if (queueDisplay != null) queueDisplay.setVisible(true);
             drawPopupWithFbo();
         }
+        grader.end();
+        grader.apply();
 
         if (softwareCursor != null) softwareCursor.render(camera);
     }
@@ -2441,6 +2441,19 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         return ax < bx + bw && ax + aw > bx && ay < by + bh && ay + ah > by;
     }
 
+    // Tighter visual-footprint rect for a BabysitterActor — the actor canvas is 250×250
+    // but the chibi sprite only fills ~120×180 in the center, so use that for overlap checks.
+    private static final float BS_VISUAL_HALF_W = 56f;
+    private static final float BS_VISUAL_H      = 180f;
+    private static float visualRectX(BabysitterActor a) {
+        return a.getX() + a.getWidth() / 2f - BS_VISUAL_HALF_W;
+    }
+    private static float visualRectY(BabysitterActor a) {
+        return a.getY() + 50f; // foot padding
+    }
+    private static float visualRectW(BabysitterActor a) { return BS_VISUAL_HALF_W * 2f; }
+    private static float visualRectH(BabysitterActor a) { return BS_VISUAL_H; }
+
     /** Renders the action popup (and queue) to an FBO at full opacity, then blits
      *  it to the screen at {@code popupAlpha}. This avoids the nested-Table alpha
      *  compounding that occurs with Scene2D's setColor propagation. */
@@ -2454,12 +2467,16 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             fy -= qh + 2;
             fh += qh + 2;
         }
-        int iw = Math.max(1, Math.round(fw));
-        int ih = Math.max(1, Math.round(fh));
+        // Size FBO at screen-pixel density so the blit is sampled 1:1 (no blur).
+        float scale = stage.getViewport().getScreenWidth() / (float) stage.getViewport().getWorldWidth();
+        int iw = Math.max(1, Math.round(fw * scale));
+        int ih = Math.max(1, Math.round(fh * scale));
 
         if (popupFbo == null || popupFbo.getWidth() != iw || popupFbo.getHeight() != ih) {
             if (popupFbo != null) popupFbo.dispose();
             popupFbo = new FrameBuffer(Pixmap.Format.RGBA8888, iw, ih, false);
+            popupFbo.getColorBufferTexture().setFilter(
+                Texture.TextureFilter.Linear, Texture.TextureFilter.Linear);
         }
 
         // Render popup + queue into FBO at full opacity
@@ -3530,6 +3547,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         if (audioManager != null) audioManager.dispose();
         if (softwareCursor != null) softwareCursor.dispose();
         if (popupBatch != null) popupBatch.dispose();
+        if (grader != null) grader.dispose();
         if (popupFbo != null) popupFbo.dispose();
         stage.dispose();
         batch.dispose();
