@@ -3478,9 +3478,26 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         prefs.putInteger("save.daysPassed", daysPassed);
         prefs.putFloat("save.speedMultiplier", speedMultiplier);
         prefs.putInteger("save.eventPoolIndex", eventPoolIndex);
+        // The pool is shuffled every run, so the index only makes sense with its order
+        StringBuilder eventOrder = new StringBuilder();
+        for (GameEvent e : eventPool) {
+            if (eventOrder.length() > 0) eventOrder.append("|");
+            eventOrder.append(e.title);
+        }
+        prefs.putString("save.eventOrder", eventOrder.toString());
+        prefs.putFloat("save.eventTimer", eventTimer);
+        prefs.putFloat("save.nextEventTime", nextEventTime);
+        prefs.putFloat("save.babySpawnTimer", babySpawnTimer);
+        prefs.putFloat("save.nextBabySpawnTime", nextBabySpawnTime);
+        prefs.putInteger("save.hiringCostPenalty", hiringCostPenalty);
 
         prefs.putFloat("save.player.balance", player.balance);
         prefs.putFloat("save.player.kidsBalance", player.kidsBalance);
+        prefs.putFloat("save.player.salary", player.salary);
+        prefs.putFloat("save.player.kidsSalary", player.kidsSalary);
+        prefs.putBoolean("save.player.luckyBreakUsed", player.luckyBreakUsed);
+        prefs.putBoolean("save.player.friendsVetoUsed", player.friendsVetoUsed);
+        prefs.putInteger("save.player.marketManipulationCd", player.marketManipulationCd);
         prefs.putString("save.player.archetype",
             player.traitTree.archetype != null ? player.traitTree.archetype.name() : "");
         StringBuilder traitsCsv = new StringBuilder();
@@ -3524,6 +3541,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             prefs.putInteger(pre + "happinessCap",     k.happinessCap);
             prefs.putBoolean(pre + "dead",        k.dead);
             prefs.putBoolean(pre + "secondWindUsed", k.secondWindUsed);
+            prefs.putBoolean(pre + "assessed", performanceAssessedKids.contains(k));
+            prefs.putInteger(pre + "spawnSlot", k.spawnSlot);
             prefs.putInteger(pre + "textureVariant", k.textureVariant);
             String stage;
             if (k.textureName.contains("baby"))       stage = "baby";
@@ -3580,6 +3599,17 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         daysPassed  = prefs.getInteger("save.daysPassed", 0);
         speedMultiplier = prefs.getFloat("save.speedMultiplier", 1f);
         eventPoolIndex  = prefs.getInteger("save.eventPoolIndex", 0);
+        // Events missing from the saved order go to the end
+        List<String> eventOrder = java.util.Arrays.asList(prefs.getString("save.eventOrder", "").split("\\|"));
+        eventPool.sort(java.util.Comparator.comparingInt(e -> {
+            int pos = eventOrder.indexOf(e.title);
+            return pos >= 0 ? pos : Integer.MAX_VALUE;
+        }));
+        eventTimer        = prefs.getFloat("save.eventTimer", 0f);
+        nextEventTime     = prefs.getFloat("save.nextEventTime", nextEventTime);
+        babySpawnTimer    = prefs.getFloat("save.babySpawnTimer", 0f);
+        nextBabySpawnTime = prefs.getFloat("save.nextBabySpawnTime", nextBabySpawnTime);
+        hiringCostPenalty = prefs.getInteger("save.hiringCostPenalty", 0);
 
         player.balance      = prefs.getFloat("save.player.balance", 0);
         player.kidsBalance  = prefs.getFloat("save.player.kidsBalance", 4000);
@@ -3601,6 +3631,15 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         }
         player.traitTree.fulfillment = prefs.getFloat("save.player.fulfillment", 0f);
         player.miracleUsed = prefs.getBoolean("save.player.miracleUsed", false);
+        player.luckyBreakUsed = prefs.getBoolean("save.player.luckyBreakUsed", false);
+        player.friendsVetoUsed = prefs.getBoolean("save.player.friendsVetoUsed", false);
+        player.marketManipulationCd = prefs.getInteger("save.player.marketManipulationCd", 0);
+        player.salary = prefs.getFloat("save.player.salary", player.salary);
+        // Saves from before this field existed: rebuild the income from the traits
+        float incomeFromTraits = player.kidsSalary;
+        if (player.traitTree.has(Trait.SILVER_TONGUE))
+            incomeFromTraits += player.traitTree.has(Trait.CORNER_OFFICE) ? 1750 : 1000;
+        player.kidsSalary = prefs.getFloat("save.player.kidsSalary", incomeFromTraits);
         player.blackMarketCd = prefs.getInteger("save.player.blackMarketCd", 0);
         for (Babysitter bs : AVAILABLE_BABYSITTERS) bs.blackmailed = prefs.getBoolean("save.blackmailed." + bs.name, false);
         updateWalkSpeeds();
@@ -3637,6 +3676,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             k.restoreTextures(variant, stage);
             k.secondWindUsed = prefs.getBoolean(pre + "secondWindUsed", false);
             if (prefs.getBoolean(pre + "dead", false)) k.forceDead();
+            if (prefs.getBoolean(pre + "assessed", false)) performanceAssessedKids.add(k);
+            k.spawnSlot = prefs.getInteger(pre + "spawnSlot", -1);
+            if (!k.dead && k.spawnSlot >= 0 && k.spawnSlot < spawnSlotUsed.length) spawnSlotUsed[k.spawnSlot] = true;
 
             kids.add(k);
             if (selectedKid == null && !k.dead) { selectedKid = k; k.selected = true; }
@@ -3691,6 +3733,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             }
         }
 
+        runLog.clear(); // re-hiring above logs again what the saved log already has
         int logCount = prefs.getInteger("save.log.count", 0);
         for (int i = 0; i < logCount; i++) {
             runLog.add(prefs.getString("save.log." + i, ""));
