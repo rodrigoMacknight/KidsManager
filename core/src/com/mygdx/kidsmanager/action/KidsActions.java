@@ -125,14 +125,16 @@ public class KidsActions {
         // Iron Fist: +50% submission boost
         int submissionBoost = 20 + spankSubmissionBonus;
         if (PlayScreen.player.traitTree.has(Trait.IRON_FIST)) {
-            submissionBoost = (int)(submissionBoost * 1.5f);
+            submissionBoost = (int)(submissionBoost * (1f + PlayScreen.player.traitTree.schemer(0.5f)));
         }
 
+        // Stockholm Syndrome: no damage to kids who already had 50+ submission
+        boolean unharmed = kid.submission >= 50 && PlayScreen.player.traitTree.has(Trait.STOCKHOLM_SYNDROME);
         kid.submission = Math.min(100, kid.submission + submissionBoost);
-        // Stockholm Syndrome: kids >70 submission don't lose happiness from spanks
-        // (spank currently doesn't reduce happiness directly, kept as a no-op hook)
-        kid.mentalHealth -= 2;
-        kid.health -= 2;
+        if (!unharmed) {
+            kid.mentalHealth -= 2;
+            kid.health -= 2;
+        }
         return null;
     }
 
@@ -161,7 +163,7 @@ public class KidsActions {
 
         // DIAGNOSED_AUTISM: socialize costs 2x
         int cost = socializePrice;
-        if (kid.status == KidStatus.DIAGNOSED_AUTISM) {
+        if (kid.suffers(KidStatus.DIAGNOSED_AUTISM)) {
             cost *= 2;
         }
 
@@ -172,7 +174,7 @@ public class KidsActions {
         int socialBoost = (int)(40 + (aliveCount - 2) * 15);
 
         // DIAGNOSED_AUTISM: socialize gives half the social bonus
-        if (kid.status == KidStatus.DIAGNOSED_AUTISM) {
+        if (kid.suffers(KidStatus.DIAGNOSED_AUTISM)) {
             socialBoost /= 2;
         }
 
@@ -240,28 +242,46 @@ public class KidsActions {
         return null;
     }
 
-    /** Apply trait-based time modifiers to an action duration. */
-    public static float applyTimeTraits(float baseTime) {
-        float t = baseTime;
-        // Shortcuts: instant actions (but effects reduced 20% — handled by callers if needed)
-        if (PlayScreen.player.traitTree.has(Trait.SHORTCUTS)) {
-            t = 0.3f;
-        }
-        return t;
-    }
-
     /** Final duration of an action done by the player. */
-    public static float playerActionTime(String actionName, float time) {
+    public static float playerActionTime(Kid kid, String actionName, float time) {
+        // Shortcuts: half the time (the 20% weaker effect is applied by PlayScreen.weakenGains)
+        if (PlayScreen.player.traitTree.has(Trait.SHORTCUTS)) time *= 0.5f;
         // Quick Hands: all player actions take 20% less time
         if (PlayScreen.player.traitTree.has(Trait.QUICK_HANDS)) time *= 0.8f;
-        return time * routineRate(actionName);
+        return time * routineRate(actionName) * obedienceRate(kid);
     }
 
     /** Final duration of an action done by a hired babysitter. */
-    public static float hireActionTime(String actionName, float time) {
+    public static float hireActionTime(Kid kid, String actionName, float time) {
         // Double Shift: hired babysitters take 20% less time
         if (PlayScreen.player.traitTree.has(Trait.DOUBLE_SHIFT)) time *= 0.8f;
-        return time * routineRate(actionName);
+        return time * routineRate(actionName) * obedienceRate(kid);
+    }
+
+    /** Obedience Training: kids with 70+ submission cooperate, so actions take 25% less time. */
+    private static float obedienceRate(Kid kid) {
+        boolean obedient = kid.submission >= 70 && PlayScreen.player.traitTree.has(Trait.OBEDIENCE_TRAINING);
+        return obedient ? 1f - PlayScreen.player.traitTree.schemer(0.25f) : 1f;
+    }
+
+    /** Black market items (UNDERGROUND_NETWORK). Share one cooldown. */
+    public static final int BLACK_MARKET_COOLDOWN = 30;
+    public static final String[][] BLACK_MARKET = {
+        {"Miracle Syrup",     "All kids +50 Health. Don't read the label", "1500"},
+        {"Sugar Rush",        "All kids +50 Happiness. Contains some sugar", "1500"},
+        {"Offshore Transfer", "Moves $3000 to your personal savings. Bank keeps $1000", "4000"},
+    };
+
+    public static void buyBlackMarketItem(int index) {
+        PlayScreen.player.kidsBalance -= Integer.parseInt(BLACK_MARKET[index][2]);
+        PlayScreen.player.blackMarketCd = BLACK_MARKET_COOLDOWN;
+        PlayScreen.runLog.add("Black market: bought " + BLACK_MARKET[index][0] + ".");
+        if (index == 2) { PlayScreen.player.balance += 3000; return; }
+        for (Kid k : PlayScreen.kids) {
+            if (k.dead) continue;
+            if (index == 0) k.health = Math.min(100, k.health + 50);
+            else            k.happiness = Math.min(k.happinessLimit(), k.happiness + 50);
+        }
     }
 
     /** Efficient Routine: Feed and Bath take 30% less time for everyone. */
@@ -285,7 +305,7 @@ public class KidsActions {
         return (int) p;
     }
 
-    public static float getModifiedFeedTime()    { return applyTimeTraits(feedTime); }
-    public static float getModifiedSleepTime()   { return applyTimeTraits(sleepTime); }
-    public static float getModifiedExerciseTime(){ return applyTimeTraits(exerciseTime); }
+    public static float getModifiedFeedTime()    { return feedTime; }
+    public static float getModifiedSleepTime()   { return sleepTime; }
+    public static float getModifiedExerciseTime(){ return exerciseTime; }
 }

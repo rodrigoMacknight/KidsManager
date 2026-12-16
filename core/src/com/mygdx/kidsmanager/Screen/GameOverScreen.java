@@ -77,7 +77,9 @@ public class GameOverScreen extends ScreenAdapter {
             health = k.health; hunger = k.hunger; hygiene = k.higiene; energy = k.energy;
             happiness = k.happiness; social = k.social; mentalHealth = k.mentalHealth;
             fitness = k.fitness; intelligence = k.intelligence; creativity = k.creativity;
-            status = k.status;
+            // PLAUSIBLE_DENIABILITY: nothing on the record
+            boolean hidden = PlayScreen.player != null && PlayScreen.player.traitTree.has(Trait.PLAUSIBLE_DENIABILITY);
+            status = hidden ? KidStatus.NONE : k.status;
         }
     }
 

@@ -62,29 +62,29 @@ public enum Trait {
     // ── SCHEMER — Tier 1 ──
     IRON_FIST      (Archetype.SCHEMER, 1, "Manipulator",   "Iron Fist",      "Spank gives +50% submission boost."),
     FEAR_FACTOR    (Archetype.SCHEMER, 1, "Manipulator",   "Fear Factor",    "All kids gain +3 submission per day passively."),
-    OBEDIENCE_TRAINING(Archetype.SCHEMER,1,"Manipulator",  "Obedience Training","Kids with >70 submission: actions 25% faster."),
+    OBEDIENCE_TRAINING(Archetype.SCHEMER,1,"Manipulator",  "Obedience Training","Kids with 70+ Submission: every action takes 25% less time."),
     CREATIVE_ACCOUNTING(Archetype.SCHEMER,1,"Hustler",     "Creative Accounting","Skim $500/mo from kids budget to personal savings."),
-    FAKE_REFERENCES(Archetype.SCHEMER, 1, "Hustler",       "Fake References","Hire babysitters at 30% discount."),
-    THICK_SKIN     (Archetype.SCHEMER, 1, "Saboteur",      "Thick Skin",     "Firing a babysitter has no hiring cost penalty."),
-    SHORTCUTS      (Archetype.SCHEMER, 1, "Saboteur",      "Shortcuts",      "Skip action animations for instant results (20% less effect)."),
+    FAKE_REFERENCES(Archetype.SCHEMER, 1, "Hustler",       "Fake References","Babysitters work for 25% less salary."),
+    THICK_SKIN     (Archetype.SCHEMER, 1, "Saboteur",      "Thick Skin",     "Unpaid babysitters wait 1 extra month and never add a hiring fee."),
+    SHORTCUTS      (Archetype.SCHEMER, 1, "Saboteur",      "Shortcuts",      "Your actions take half the time, but have 20% less effect."),
 
     // ── SCHEMER — Tier 2 ──
-    STOCKHOLM_SYNDROME(Archetype.SCHEMER,2,"Manipulator",  "Stockholm Syndrome","Kids >70 submission don't lose happiness from spanks."),
-    BROKEN_SPIRIT  (Archetype.SCHEMER, 2, "Manipulator",   "Broken Spirit",  "Kids >90 submission never trigger dark statuses."),
+    STOCKHOLM_SYNDROME(Archetype.SCHEMER,2,"Manipulator",  "Stockholm Syndrome","Spank doesn't hurt Health or Mental Health of kids with 50+ Submission."),
+    BROKEN_SPIRIT  (Archetype.SCHEMER, 2, "Manipulator",   "Broken Spirit",  "Kids with 90+ Submission never trigger dark statuses."),
     INSURANCE_FRAUD(Archetype.SCHEMER, 2, "Hustler",       "Insurance Fraud","Collect $3,000 when a kid dies."),
     PHANTOM_EMPLOYEE(Archetype.SCHEMER, 2, "Hustler",      "Phantom Employee","Add a fake babysitter to payroll — pocket $1k/mo."),
     OVERCHARGE_ELON(Archetype.SCHEMER, 2, "Hustler",       "Overcharge Elon","Kids budget income +20%, but action costs +10%."),
-    BLACKMAIL_MATERIAL(Archetype.SCHEMER,2,"Saboteur",     "Blackmail Material","When you fire a babysitter, they pay YOU $2k."),
-    PUPPET_MASTER  (Archetype.SCHEMER, 2, "Saboteur",      "Puppet Master",  "Manually pick a hired babysitter's next 10 actions."),
+    BLACKMAIL_MATERIAL(Archetype.SCHEMER,2,"Saboteur",     "Blackmail Material","Babysitters pay you $2k when fired (once each, after 1 month of work)."),
+    PUPPET_MASTER  (Archetype.SCHEMER, 2, "Saboteur",      "Puppet Master",  "Babysitters also play with kids whose Happiness is 80 or less."),
 
     // ── SCHEMER — Tier 3 ──
-    SCAPEGOAT      (Archetype.SCHEMER, 3, "Saboteur",      "Scapegoat",      "When a kid dies, blame a babysitter — no penalty."),
+    SCAPEGOAT      (Archetype.SCHEMER, 3, "Saboteur",      "Scapegoat",      "When a kid dies, a babysitter takes the blame and Elon pays you $2k."),
     EMBEZZLEMENT_RING(Archetype.SCHEMER,3, "Hustler",      "Embezzlement Ring","Creative Accounting scales to $2k/mo."),
     CHILD_LABOR    (Archetype.SCHEMER, 3, "Manipulator",   "Child Labor",    "Kids with >80 submission generate $300/mo income."),
-    MASTER_PLAN    (Archetype.SCHEMER, 3, "Saboteur",      "Master Plan",    "Pick 2 traits on your next unlock instead of 1."),
-    PLAUSIBLE_DENIABILITY(Archetype.SCHEMER,3,"Saboteur",  "Plausible Deniability","Dark statuses are hidden from game-over screen."),
-    UNDERGROUND_NETWORK(Archetype.SCHEMER,3,"Saboteur",    "Underground Network","Unlock black market shop: powerful one-use items."),
-    KINGPIN        (Archetype.SCHEMER, 3, "Hustler",       "Kingpin",        "All Schemer trait effects are +50% stronger.");
+    MASTER_PLAN    (Archetype.SCHEMER, 3, "Saboteur",      "Master Plan",    "Pick 2 more Tier 1 or 2 traits right now, above the limit."),
+    PLAUSIBLE_DENIABILITY(Archetype.SCHEMER,3,"Saboteur",  "Plausible Deniability","Dark statuses have no side effects and never reach your record."),
+    UNDERGROUND_NETWORK(Archetype.SCHEMER,3,"Saboteur",    "Underground Network","Opens a black market in Shop > Services (1 item every 30 days)."),
+    KINGPIN        (Archetype.SCHEMER, 3, "Hustler",       "Kingpin",        "Money and bonuses from your Schemer traits are 50% bigger.");
 
     public final Archetype archetype;
     public final int tier;                // 1, 2, or 3

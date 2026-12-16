@@ -312,6 +312,16 @@ public class Kid extends Actor {
         return PlayScreen.player != null && PlayScreen.player.traitTree.has(t);
     }
 
+    /** True if the kid has this status and feels its side effects (PLAUSIBLE_DENIABILITY cancels them). */
+    public boolean suffers(KidStatus s) {
+        return this.status == s && !hasTrait(Trait.PLAUSIBLE_DENIABILITY);
+    }
+
+    /** Max happiness right now, considering statuses. */
+    public int happinessLimit() {
+        return hasTrait(Trait.PLAUSIBLE_DENIABILITY) ? 100 : this.happinessCap;
+    }
+
     /** SANCTUARY: every daily stat loss is 25% smaller. */
     private static float sanctuaryRate() {
         return hasTrait(Trait.SANCTUARY) ? 0.75f : 1f;
@@ -332,7 +342,7 @@ public class Kid extends Actor {
             happinessLoss += (happinessBefore - this.happiness) * happinessRate;
             int lost = (int) happinessLoss;
             happinessLoss -= lost;
-            this.happiness = Math.min(this.happinessCap, happinessBefore - lost);
+            this.happiness = Math.min(happinessLimit(), happinessBefore - lost);
         }
     }
 
@@ -343,7 +353,7 @@ public class Kid extends Actor {
         this.health       = Math.max(this.health, 25);
         this.hunger       = Math.max(this.hunger, 50);
         this.higiene      = Math.max(this.higiene, 50);
-        this.happiness    = Math.min(this.happinessCap, Math.max(this.happiness, 40));
+        this.happiness    = Math.min(happinessLimit(), Math.max(this.happiness, 40));
         this.mentalHealth = Math.max(this.mentalHealth, 40);
         this.daysVeryLow = 0;
         this.daysLowHappiness = 0;
@@ -383,15 +393,15 @@ public class Kid extends Actor {
         }
 
         // Self-harm: extra health drain when status is active
-        if (this.status == KidStatus.SELF_HARMING) {
+        if (suffers(KidStatus.SELF_HARMING)) {
             this.health -= 2;
         }
 
         regenerateHealth();
 
         // Enforce happiness cap (set by statuses like INCEL)
-        if (this.happiness > this.happinessCap) {
-            this.happiness = this.happinessCap;
+        if (this.happiness > happinessLimit()) {
+            this.happiness = happinessLimit();
         }
         if (this.happiness < 0) {
             this.happiness = 0;
@@ -401,7 +411,7 @@ public class Kid extends Actor {
     /** Heals slowly while fed and clean. Self-harming kids don't heal on their own. */
     private void regenerateHealth() {
         boolean wellCared = this.hunger >= REGEN_MIN_HUNGER && this.higiene >= REGEN_MIN_HYGIENE
-                && this.status != KidStatus.SELF_HARMING;
+                && !suffers(KidStatus.SELF_HARMING);
         if (!wellCared || this.health <= 0 || this.health >= 100) {
             healthRegen = 0f;
             return;
@@ -451,6 +461,9 @@ public class Kid extends Actor {
     private KidStatus trackSustainedNeglect() {
         // Already has a terminal status — don't overwrite
         if (this.status == KidStatus.SUICIDE) return null;
+
+        // BROKEN_SPIRIT: very submissive kids don't accumulate neglect
+        if (this.submission >= 90 && hasTrait(Trait.BROKEN_SPIRIT)) return null;
 
         KidStatus newlyTriggered = null;
 

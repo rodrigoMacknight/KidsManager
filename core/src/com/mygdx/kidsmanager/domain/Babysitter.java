@@ -22,6 +22,9 @@ public class Babysitter {
     public boolean hired = false;
     public int stamina = 0;
     public int permanentStaminaBonus = 0;  // PERFORMANCE_REVIEW bonus (persists across days)
+    public int monthsWorked = 0;            // since hired
+    public boolean blackmailed = false;     // BLACKMAIL_MATERIAL: already paid once this run
+    public boolean unpaidLastMonth = false; // THICK_SKIN: the extra month was already used
     public BabysitterActor actor = null; // Visual representation in nursery
     public Kid currentTarget = null;     // Kid this babysitter is currently walking toward
 

@@ -848,6 +848,17 @@ public class Dialogs {
             }
 
             servicesGrid.add(serviceRow).fillX().row();
+
+            if (PlayScreen.player.traitTree.has(Trait.UNDERGROUND_NETWORK)) {
+                int wait = PlayScreen.player.blackMarketCd;
+                String header = wait > 0 ? "Black Market (back in " + wait + " days)" : "Black Market";
+                servicesGrid.add(new Label(header, new Label.LabelStyle(fonts.font12, new Color(1f, 1f, 0.4f, 1f))))
+                    .left().padTop(14).padBottom(6).row();
+                for (int i = 0; i < KidsActions.BLACK_MARKET.length; i++) {
+                    servicesGrid.add(buildBlackMarketRow(i, nameStyle, descStyle, plain, rowBg, outer, stage, upgrades))
+                        .fillX().padBottom(6).row();
+                }
+            }
             inner.add(servicesGrid).width(contentWidth).height(contentHeight).row();
         }
 
@@ -859,6 +870,48 @@ public class Dialogs {
         );
         stage.addActor(outer);
         outer.toFront();
+    }
+
+    /** Builds one black market item row (UNDERGROUND_NETWORK). */
+    private Table buildBlackMarketRow(int index, Label.LabelStyle nameStyle, Label.LabelStyle descStyle,
+            Label.LabelStyle plain, Color rowBg, Table outer, Stage stage, List<Upgrade> upgrades) {
+        String[] item = KidsActions.BLACK_MARKET[index];
+        int cost = Integer.parseInt(item[2]);
+        boolean available = PlayScreen.player.blackMarketCd <= 0 && PlayScreen.player.kidsBalance >= cost;
+
+        Table row = new Table();
+        row.setBackground(new TextureRegionDrawable(new TextureRegion(
+            makeColorTexture(rowBg.r, rowBg.g, rowBg.b, 1f))));
+        row.pad(8, 12, 8, 12);
+
+        Table info = new Table();
+        info.add(new Label(item[0], nameStyle)).left().row();
+        info.add(new Label(item[1], descStyle)).left();
+        row.add(info).expandX().left().padRight(8);
+
+        Label costLbl = new Label("$" + cost, plain);
+        costLbl.setColor(available ? new Color(0.3f, 1f, 0.3f, 1f) : new Color(0.6f, 0.6f, 0.6f, 1f));
+        row.add(costLbl).width(60).right().padRight(6);
+
+        TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
+        style.font = fonts.font12;
+        style.fontColor = available ? new Color(1f, 1f, 0f, 1f) : new Color(0.5f, 0.5f, 0.5f, 1f);
+        style.up = new TextureRegionDrawable(new TextureRegion(available
+            ? makeColorTexture(0.2f, 0.6f, 0.2f, 1f) : makeColorTexture(0.3f, 0.3f, 0.3f, 1f)));
+        TextButton btn = new TextButton("Buy", style);
+        btn.setDisabled(!available);
+        if (available) {
+            btn.addListener(new ClickListener() {
+                @Override public void clicked(InputEvent event, float x, float y) {
+                    KidsActions.buyBlackMarketItem(index);
+                    outer.remove();
+                    notifyDialogHidden();
+                    showShopDialog(stage, upgrades, true);
+                }
+            });
+        }
+        row.add(btn).width(70).height(28);
+        return row;
     }
 
     /** Builds a single upgrade row widget used by the shop Upgrades tab. */
