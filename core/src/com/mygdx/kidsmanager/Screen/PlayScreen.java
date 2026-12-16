@@ -778,15 +778,11 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             runLog.add(bs.name + " left — couldn't pay salary. Word is getting around.");
             for (Kid kid : orphanedKids) { assignKidToBabysitter(kid); }
         }
-        isPaused = true;
         showNextLeavingDialog(unpaid, 0);
     }
 
     private void showNextLeavingDialog(List<Babysitter> unpaid, int index) {
-        if (index >= unpaid.size()) {
-            isPaused = false;
-            return;
-        }
+        if (index >= unpaid.size()) return;
         Babysitter bs = unpaid.get(index);
         dialogs.showBabysitterLeavingDialog(stage, bs, () -> showNextLeavingDialog(unpaid, index + 1));
     }

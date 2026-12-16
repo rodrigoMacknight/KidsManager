@@ -55,12 +55,18 @@ public class Dialogs {
         return t;
     }
 
+    /** Dialogs currently on screen. The game only resumes when the last one closes. */
+    private int openDialogs = 0;
+
     private void notifyDialogShown() {
+        openDialogs++;
         for (DialogObserver observer : observers) {
             observer.onDialogShown();
         }
     }
     private void notifyDialogHidden() {
+        openDialogs = Math.max(0, openDialogs - 1);
+        if (openDialogs > 0) return;
         for (DialogObserver observer : observers) {
             observer.onDialogHidden();
         }
@@ -74,6 +80,7 @@ public class Dialogs {
                     "Im a very busy businessman as you must know.\n" +
                     "I have no time to take care of him\nso I need you to take care of him for me.";
 
+            notifyDialogShown();
             Table dialog = buildStyledDialog("Welcome", message, "Continue", () -> notifyDialogHidden());
             dialog.setPosition(
                 (stage.getWidth() - dialog.getWidth()) / 2,
@@ -564,6 +571,7 @@ public class Dialogs {
     }
 
     public void showBabysitterLeavingDialog(Stage stage, com.mygdx.kidsmanager.domain.Babysitter bs, Runnable onContinue) {
+        notifyDialogShown();
         com.badlogic.gdx.graphics.Texture portrait = new com.badlogic.gdx.graphics.Texture(
             com.badlogic.gdx.Gdx.files.internal(bs.portraitFile));
 
