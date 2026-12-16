@@ -570,6 +570,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     }
 
     private void enqueueAction(Kid kid, String actionName, float actionTime, ActionOnKid action, boolean repeat) {
+        actionTime = KidsActions.playerActionTime(actionName, actionTime);
         actionQueue.add(new QueuedAction(kid, actionName, actionTime, action, repeat));
         GameLog.queue("Added " + actionName + " for " + kid.name + " (queue size: " + actionQueue.size() + ")");
         refreshQueueDisplay();
@@ -1833,6 +1834,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         // Don't tint PixelLab sprites — they have their own intentional colours.
         if (babysitter.spritePaths == null) babysitter.actor.setColor(randomTintColor(random));
         stage.addActor(babysitter.actor);
+        updateWalkSpeeds();
         // Auto-assign unassigned kids to this babysitter
         assignUnassignedKids(babysitter);
         GameLog.hire("Hired " + babysitter.name + " — assigned: " + babysitter.assignedKids.size() + " kids");
@@ -1924,7 +1926,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
             // Baby spawn timer (affected by game speed) - max 10 babies
             babySpawnTimer += delta * speedMultiplier;
-            if (babySpawnTimer >= nextBabySpawnTime && kids.size() < 10) {
+            if (babySpawnTimer >= nextBabySpawnTime && kids.size() < maxKids()) {
                 babySpawnTimer = 0;
                 nextBabySpawnTime = getRandomSpawnInterval();
                 Kid newBaby = spawnBaby();
@@ -2131,6 +2133,11 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 player.balance += 500 * living;
             }
 
+            // Crowd Control (Nurturer Tier 3): each living kid adds $200/mo to the kids budget
+            if (player.traitTree.has(Trait.CROWD_CONTROL)) {
+                for (Kid k : kids) if (!k.dead) player.kidsBalance += 200;
+            }
+
             // Phantom Employee: fake payroll pockets $1k/mo
             if (player.traitTree.has(Trait.PHANTOM_EMPLOYEE)) {
                 player.balance += 1000;
@@ -2168,6 +2175,38 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         return MIN_SPAWN_INTERVAL + random.nextFloat() * (MAX_SPAWN_INTERVAL - MIN_SPAWN_INTERVAL);
     }
 
+    /** CROWD_CONTROL raises the kid limit from 10 to 13. */
+    private int maxKids() {
+        return player.traitTree.has(Trait.CROWD_CONTROL) ? 13 : 10;
+    }
+
+    /** ASSEMBLY_LINE: player and hired babysitters walk 60% faster. */
+    private void updateWalkSpeeds() {
+        float speed = player.traitTree.has(Trait.ASSEMBLY_LINE) ? 1.6f : 1f;
+        babysitterActor.setSpeedMultiplier(speed);
+        for (Babysitter hire : hires) {
+            if (hire.actor != null) hire.actor.setSpeedMultiplier(speed);
+        }
+    }
+
+    /** MIRACLE_WORKER: asks whether to spend the run's only revive on this kid. */
+    private void offerMiracle(Kid kid) {
+        dialogs.showEventDialog(stage, new GameEvent(
+            "Miracle Worker",
+            kid.name + " is gone.\n\n" +
+            "You can bring one kid back per run.\n" +
+            "Is this the one?",
+            new EventChoice("Bring " + kid.name + " back", kid.name + " came back. Nobody asks how.", () -> {
+                player.miracleUsed = true;
+                kid.revive();
+                boolean assigned = false;
+                for (Babysitter bs : hires) if (bs.assignedKids.contains(kid)) assigned = true;
+                if (!assigned) assignKidToBabysitter(kid);
+            }),
+            new EventChoice("Save it for another kid", null, () -> onKidDied(kid))
+        ));
+    }
+
     private void updateDay() {
         // No longer spawn babies monthly - only via timer
 
@@ -2180,8 +2219,10 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             // Investor T2 — HR_EXPERT: babysitters start with +3 stamina each day.
             if (hrExpert) hire.stamina += 3;
         }
+        boolean miracleOffered = false; // holds back the game-over checks until the player answers
         for (Kid kid : kids) {
             boolean wasDeadBefore = kid.dead;
+            boolean hadSecondWind = kid.secondWindUsed;
             KidStatus triggered = kid.passDay();
 
             // Fear Factor (Schemer): +3 submission per day passively
@@ -2189,14 +2230,21 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 kid.submission = Math.min(100, kid.submission + 3);
             }
 
-            // First Aid (Nurturer): kid health never drops below 10
-            if (!kid.dead && player.traitTree.has(Trait.FIRST_AID) && kid.health < 10) {
-                kid.health = 10;
-            }
-
             // Show dark comedy events when a new status is triggered
             if (triggered != null) {
                 handleStatusTrigger(kid, triggered);
+            }
+
+            if (kid.secondWindUsed && !hadSecondWind) {
+                showFloatingLabel(kid, kid.name + " got a second wind!");
+                runLog.add(kid.name + " nearly died, but got a second wind.");
+            }
+
+            if (!wasDeadBefore && kid.dead && !miracleOffered && !player.miracleUsed
+                    && player.traitTree.has(Trait.MIRACLE_WORKER)) {
+                miracleOffered = true;
+                offerMiracle(kid);
+                continue;
             }
 
             // Kid just died this day — apply trait-based money effects.
@@ -2212,7 +2260,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             checkOnlyChildDead(kid);
         }
 
-        if (areAllKidsDead()) {
+        if (!miracleOffered && areAllKidsDead()) {
             lastDaysPassed = daysPassed;
             dialogs.showEveryKidDiedDialog(stage,
                     () -> ((Game) Gdx.app.getApplicationListener()).setScreen(new GameOverScreen()));
@@ -2451,6 +2499,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         GameLog.ai(hire.name + " → " + iconKey + " on " + kid.name + " (stamina left: " + (hire.stamina - 1) + ")");
         hire.actor.setPerformingAction(true);
         hire.useStamina();
+        duration = KidsActions.hireActionTime(iconKey, duration);
         kid.showActionIndicator(actionIcons.get(iconKey), stage, duration, () -> {
             action.run();
             if (hire.actor != null) hire.actor.setPerformingAction(false);
@@ -2671,6 +2720,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             case CORNER_OFFICE:
                 // Retroactively apply the +75% buff if SILVER_TONGUE was already picked.
                 if (player.traitTree.has(Trait.SILVER_TONGUE)) player.kidsSalary += 750;
+                break;
+            case ASSEMBLY_LINE:
+                updateWalkSpeeds();
                 break;
             case INTERN_PROGRAM:
                 // Flag checked in hireBabysitterInternal on first hire.
@@ -3349,6 +3401,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         }
         prefs.putString("save.player.traits", traitsCsv.toString());
         prefs.putFloat("save.player.fulfillment", player.traitTree.fulfillment);
+        prefs.putBoolean("save.player.miracleUsed", player.miracleUsed);
 
         prefs.putInteger("save.kids.count", kids.size());
         for (int i = 0; i < kids.size(); i++) {
@@ -3377,6 +3430,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             prefs.putString(pre + "status",            k.status.name());
             prefs.putInteger(pre + "happinessCap",     k.happinessCap);
             prefs.putBoolean(pre + "dead",        k.dead);
+            prefs.putBoolean(pre + "secondWindUsed", k.secondWindUsed);
             prefs.putInteger(pre + "textureVariant", k.textureVariant);
             String stage;
             if (k.textureName.contains("baby"))       stage = "baby";
@@ -3449,6 +3503,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             }
         }
         player.traitTree.fulfillment = prefs.getFloat("save.player.fulfillment", 0f);
+        player.miracleUsed = prefs.getBoolean("save.player.miracleUsed", false);
+        updateWalkSpeeds();
 
         int kidCount = prefs.getInteger("save.kids.count", 0);
         for (int i = 0; i < kidCount; i++) {
@@ -3480,6 +3536,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             int variant    = prefs.getInteger(pre + "textureVariant", 0);
             String stage   = prefs.getString(pre + "stage", "baby");
             k.restoreTextures(variant, stage);
+            k.secondWindUsed = prefs.getBoolean(pre + "secondWindUsed", false);
             if (prefs.getBoolean(pre + "dead", false)) k.forceDead();
 
             kids.add(k);

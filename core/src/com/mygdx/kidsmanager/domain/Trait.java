@@ -12,25 +12,25 @@ public enum Trait {
     WARM_SMILE     (Archetype.NURTURER, 1, "Empath",       "Warm Smile",     "New kids start with +20 happiness."),
     SOFT_TOUCH     (Archetype.NURTURER, 1, "Empath",       "Soft Touch",     "Play action gives +50% happiness."),
     QUICK_HANDS    (Archetype.NURTURER, 1, "Multitasker",  "Quick Hands",    "All player actions take 20% less time."),
-    DOUBLE_SHIFT   (Archetype.NURTURER, 1, "Multitasker",  "Double Shift",   "Babysitters get +2 stamina per day."),
+    DOUBLE_SHIFT   (Archetype.NURTURER, 1, "Multitasker",  "Double Shift",   "Hired babysitters take 20% less time per action."),
 
     // ── NURTURER — Tier 2 ──
     DIAGNOSIS      (Archetype.NURTURER, 2, "Healer",       "Diagnosis",      "See hidden stats without doctor exams."),
-    FIRST_AID      (Archetype.NURTURER, 2, "Healer",       "First Aid",      "Kid health can never drop below 10."),
+    FIRST_AID      (Archetype.NURTURER, 2, "Healer",       "First Aid",      "Kids below 30 HP lose health 50% slower per day."),
     CLEAN_FREAK    (Archetype.NURTURER, 2, "Healer",       "Clean Freak",    "Hygiene degrades 50% slower."),
     SAFE_SPACE     (Archetype.NURTURER, 2, "Empath",       "Safe Space",     "Self-harm status is completely blocked."),
     GROUP_THERAPY  (Archetype.NURTURER, 2, "Empath",       "Group Therapy",  "Socialize gives +10 extra happiness."),
     EMOTIONAL_ARMOR(Archetype.NURTURER, 2, "Empath",       "Emotional Armor","Happiness degrades 30% slower per day."),
-    EFFICIENT_ROUTINE(Archetype.NURTURER, 2, "Multitasker","Efficient Routine","Feed + Bath combo costs 30% less money."),
+    EFFICIENT_ROUTINE(Archetype.NURTURER, 2, "Multitasker","Efficient Routine","Feed and Bath take 30% less time, for you and babysitters."),
 
     // ── NURTURER — Tier 3 ──
-    GUARDIAN_ANGEL (Archetype.NURTURER, 3, "Empath",       "Guardian Angel", "Dark status triggers delayed by 20 extra days."),
+    GUARDIAN_ANGEL (Archetype.NURTURER, 3, "Empath",       "Guardian Angel", "Dark statuses take 20 more days of neglect to trigger."),
     MIRACLE_WORKER (Archetype.NURTURER, 3, "Healer",       "Miracle Worker", "Revive one dead kid per run (one-time use)."),
-    CROWD_CONTROL  (Archetype.NURTURER, 3, "Multitasker",  "Crowd Control",  "Max kids increased from 10 to 13."),
-    ASSEMBLY_LINE  (Archetype.NURTURER, 3, "Multitasker",  "Assembly Line",  "Action queue holds 3 extra slots."),
+    CROWD_CONTROL  (Archetype.NURTURER, 3, "Multitasker",  "Crowd Control",  "Max kids up to 13. Kids budget gets +$200/mo per living kid."),
+    ASSEMBLY_LINE  (Archetype.NURTURER, 3, "Multitasker",  "Assembly Line",  "You and your babysitters walk 60% faster."),
     SANCTUARY      (Archetype.NURTURER, 3, "Healer",       "Sanctuary",      "ALL stat degradation reduced by 25% globally."),
-    UNCONDITIONAL_LOVE(Archetype.NURTURER, 3, "Empath",    "Unconditional Love","No action you perform can reduce happiness."),
-    SECOND_WIND    (Archetype.NURTURER, 3, "Healer",       "Second Wind",    "When a kid would die, they survive at 1 HP (once per kid)."),
+    UNCONDITIONAL_LOVE(Archetype.NURTURER, 3, "Empath",    "Unconditional Love","Kids with 80+ happiness lose no Submission when cared for."),
+    SECOND_WIND    (Archetype.NURTURER, 3, "Healer",       "Second Wind",    "A dying kid bounces back with 25 HP, fed and calm (once per kid)."),
 
     // ── INVESTOR — Tier 1 ──
     SILVER_TONGUE  (Archetype.INVESTOR, 1, "Tycoon",       "Silver Tongue",  "Kids budget salary is +$1000/mo."),

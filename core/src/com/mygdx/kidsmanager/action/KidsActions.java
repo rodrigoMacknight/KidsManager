@@ -76,8 +76,14 @@ public class KidsActions {
 
         // Low mental health doubles submission loss per action
         int submissionLoss = (kid.mentalHealth < 30) ? 8 : 4;
-        kid.submission = Math.max(0, kid.submission - submissionLoss);
+        loseSubmission(kid, submissionLoss);
         return null;
+    }
+
+    /** UNCONDITIONAL_LOVE: happy kids don't resent being cared for. */
+    private static void loseSubmission(Kid kid, int amount) {
+        if (kid.happiness >= 80 && PlayScreen.player.traitTree.has(Trait.UNCONDITIONAL_LOVE)) return;
+        kid.submission = Math.max(0, kid.submission - amount);
     }
 
     public static String feed(Kid kid) {
@@ -106,7 +112,7 @@ public class KidsActions {
         if (kid == null || kid.dead) return "Invalid child.";
         if (kid.submission < 30) return "The child is not submissive enough.";
         kid.energy = 100;
-        kid.submission = Math.max(0, kid.submission - 4);
+        loseSubmission(kid, 4);
         if (sleepHealthBonus > 0)
             kid.health = Math.min(100, kid.health + sleepHealthBonus);
         return null;
@@ -237,15 +243,31 @@ public class KidsActions {
     /** Apply trait-based time modifiers to an action duration. */
     public static float applyTimeTraits(float baseTime) {
         float t = baseTime;
-        // Quick Hands: all player actions take 20% less time
-        if (PlayScreen.player.traitTree.has(Trait.QUICK_HANDS)) {
-            t *= 0.8f;
-        }
         // Shortcuts: instant actions (but effects reduced 20% — handled by callers if needed)
         if (PlayScreen.player.traitTree.has(Trait.SHORTCUTS)) {
             t = 0.3f;
         }
         return t;
+    }
+
+    /** Final duration of an action done by the player. */
+    public static float playerActionTime(String actionName, float time) {
+        // Quick Hands: all player actions take 20% less time
+        if (PlayScreen.player.traitTree.has(Trait.QUICK_HANDS)) time *= 0.8f;
+        return time * routineRate(actionName);
+    }
+
+    /** Final duration of an action done by a hired babysitter. */
+    public static float hireActionTime(String actionName, float time) {
+        // Double Shift: hired babysitters take 20% less time
+        if (PlayScreen.player.traitTree.has(Trait.DOUBLE_SHIFT)) time *= 0.8f;
+        return time * routineRate(actionName);
+    }
+
+    /** Efficient Routine: Feed and Bath take 30% less time for everyone. */
+    private static float routineRate(String actionName) {
+        boolean routine = "Feed".equals(actionName) || "Bathe".equals(actionName);
+        return routine && PlayScreen.player.traitTree.has(Trait.EFFICIENT_ROUTINE) ? 0.7f : 1f;
     }
 
     /** Apply trait-based cost modifiers to an action price. */

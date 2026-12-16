@@ -45,31 +45,31 @@ You genuinely care. Your strength is keeping kids alive, healthy, and happy. Thr
 | 4 | Warm Smile | New kids start with +20 happiness | Empath |
 | 5 | Soft Touch | Play action gives +50% happiness | Empath |
 | 6 | Quick Hands | All player actions take 20% less time | Multitasker |
-| 7 | Double Shift | Babysitters get +2 stamina per day | Multitasker |
+| 7 | Double Shift | Hired babysitters take 20% less time per action | Multitasker |
 
 #### Tier 2 — Mid (unlocks after 3 traits)
 
 | # | Trait | Effect | Build |
 |---|---|---|---|
 | 8 | Diagnosis | See hidden stats without doctor exams (mental, fitness, int, creativity) | Healer |
-| 9 | First Aid | Kid health can never drop below 10 (prevents health-based death) | Healer |
+| 9 | First Aid | Kids below 30 HP lose health 50% slower per day | Healer |
 | 10 | Clean Freak | Hygiene degrades 50% slower | Healer |
 | 11 | Safe Space | Self-harm status is completely blocked | Empath |
 | 12 | Group Therapy | Socialize gives +10 extra happiness | Empath |
 | 13 | Emotional Armor | Happiness degrades 30% slower per day | Empath |
-| 14 | Efficient Routine | Feed + Bath combo costs 30% less money | Multitasker |
+| 14 | Efficient Routine | Feed and Bath take 30% less time, for you and babysitters | Multitasker |
 
 #### Tier 3 — Late (unlocks after 6 traits)
 
 | # | Trait | Effect | Build |
 |---|---|---|---|
-| 15 | Guardian Angel | Dark status triggers are delayed by 20 extra days | Empath |
+| 15 | Guardian Angel | Dark statuses take 20 more days of neglect to trigger | Empath |
 | 16 | Miracle Worker | Revive one dead kid per run (one-time use) | Healer |
-| 17 | Crowd Control | Max kids increased from 10 to 13 | Multitasker |
-| 18 | Assembly Line | Action queue holds 3 extra slots | Multitasker |
+| 17 | Crowd Control | Max kids up to 13. Kids budget gets +$200/mo per living kid | Multitasker |
+| 18 | Assembly Line | You and your babysitters walk 60% faster | Multitasker |
 | 19 | Sanctuary | ALL stat degradation reduced by 25% globally | Healer |
-| 20 | Unconditional Love | No action you perform can reduce happiness | Empath |
-| 21 | Second Wind | When a kid would die, they survive at 1 HP (once per kid) | Healer |
+| 20 | Unconditional Love | Kids with 80+ happiness lose no Submission when cared for | Empath |
+| 21 | Second Wind | A dying kid bounces back with 25 HP, fed and calm (once per kid) | Healer |
 
 ---
 

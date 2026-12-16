@@ -5,6 +5,7 @@ import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
 import com.badlogic.gdx.scenes.scene2d.Stage;
+import com.mygdx.kidsmanager.Screen.PlayScreen;
 import com.mygdx.kidsmanager.service.KidNameGenerator;
 import java.util.Random;
 
@@ -29,6 +30,12 @@ public class Kid extends Actor {
     private static final int   REGEN_MIN_HYGIENE    = 50;
     private static final float REGEN_HEALTH_PER_DAY = 0.5f;
     private float healthRegen = 0f; // fractional accumulator
+
+    // Fractional accumulators for losses softened by Nurturer traits
+    private float socialDecay   = 0f;
+    private float healthLoss    = 0f;
+    private float happinessLoss = 0f;
+    public boolean secondWindUsed = false; // SECOND_WIND: once per kid
     public int happiness = 100;
     public int submission = 50;
 
@@ -284,17 +291,85 @@ public class Kid extends Actor {
     public KidStatus passDay() {
         if (dead) return null;
 
+        int healthBefore = this.health;
+        int happinessBefore = this.happiness;
+
         subtractDailyStats();
         applyLayer2Effects();
         checkKidsHealth();
+        softenDailyLosses(healthBefore, happinessBefore);
 
         KidStatus triggered = trackSustainedNeglect();
 
-        if (this.health <= 0) {
+        if (!this.dead && this.health <= 0 && !trySecondWind()) {
             killKid();
         }
 
         return triggered;
+    }
+
+    private static boolean hasTrait(Trait t) {
+        return PlayScreen.player != null && PlayScreen.player.traitTree.has(t);
+    }
+
+    /** SANCTUARY: every daily stat loss is 25% smaller. */
+    private static float sanctuaryRate() {
+        return hasTrait(Trait.SANCTUARY) ? 0.75f : 1f;
+    }
+
+    /** Scales down today's health and happiness losses (IMMUNE_BOOST, FIRST_AID, EMOTIONAL_ARMOR, SANCTUARY). */
+    private void softenDailyLosses(int healthBefore, int happinessBefore) {
+        float healthRate = sanctuaryRate() * (hasTrait(Trait.IMMUNE_BOOST) ? 0.7f : 1f);
+        if (healthBefore < 30 && hasTrait(Trait.FIRST_AID)) healthRate *= 0.5f;
+        if (healthRate < 1f && this.health < healthBefore) {
+            healthLoss += (healthBefore - this.health) * healthRate;
+            int lost = (int) healthLoss;
+            healthLoss -= lost;
+            this.health = healthBefore - lost;
+        }
+        float happinessRate = sanctuaryRate() * (hasTrait(Trait.EMOTIONAL_ARMOR) ? 0.7f : 1f);
+        if (happinessRate < 1f && this.happiness < happinessBefore) {
+            happinessLoss += (happinessBefore - this.happiness) * happinessRate;
+            int lost = (int) happinessLoss;
+            happinessLoss -= lost;
+            this.happiness = Math.min(this.happinessCap, happinessBefore - lost);
+        }
+    }
+
+    /** SECOND_WIND: the first time this kid would die, they recover instead. */
+    private boolean trySecondWind() {
+        if (secondWindUsed || !hasTrait(Trait.SECOND_WIND)) return false;
+        secondWindUsed = true;
+        this.health       = Math.max(this.health, 25);
+        this.hunger       = Math.max(this.hunger, 50);
+        this.higiene      = Math.max(this.higiene, 50);
+        this.happiness    = Math.min(this.happinessCap, Math.max(this.happiness, 40));
+        this.mentalHealth = Math.max(this.mentalHealth, 40);
+        this.daysVeryLow = 0;
+        this.daysLowHappiness = 0;
+        return true;
+    }
+
+    /** MIRACLE_WORKER: brings a dead kid back with average stats. */
+    public void revive() {
+        this.dead = false;
+        this.health = 50;
+        this.hunger = 60;
+        this.higiene = 60;
+        this.energy = 60;
+        this.happiness = 50;
+        this.social = 50;
+        this.mentalHealth = 50;
+        this.status = KidStatus.NONE;
+        this.happinessCap = 100;
+        this.daysLowHappiness = 0;
+        this.daysVeryLow = 0;
+        this.daysLowSocial = 0;
+        this.videoGameUses = 0;
+        if (textureName.contains("child"))      this.kidTexture = kidsTextures[1];
+        else if (textureName.contains("teen"))  this.kidTexture = kidsTextures[2];
+        else if (textureName.contains("adult")) this.kidTexture = kidsTextures[3];
+        else                                    this.kidTexture = kidsTextures[0];
     }
 
     private void checkKidsHealth() {
@@ -379,6 +454,12 @@ public class Kid extends Actor {
 
         KidStatus newlyTriggered = null;
 
+        // GUARDIAN_ANGEL: neglect has to last 20 days longer
+        int extraDays = hasTrait(Trait.GUARDIAN_ANGEL) ? 20 : 0;
+        // SAFE_SPACE: no self-harm, and kids already affected recover
+        boolean safeSpace = hasTrait(Trait.SAFE_SPACE);
+        if (safeSpace && this.status == KidStatus.SELF_HARMING) this.status = KidStatus.NONE;
+
         // --- Track low happiness for self-harm ---
         if (this.happiness < 20) {
             this.daysLowHappiness++;
@@ -387,7 +468,7 @@ public class Kid extends Actor {
         }
 
         // Self-harm triggers after 7 consecutive days of low happiness
-        if (this.daysLowHappiness >= 7 && this.status == KidStatus.NONE) {
+        if (!safeSpace && this.daysLowHappiness >= 7 + extraDays && this.status == KidStatus.NONE) {
             this.status = KidStatus.SELF_HARMING;
             newlyTriggered = KidStatus.SELF_HARMING;
         }
@@ -400,7 +481,7 @@ public class Kid extends Actor {
         }
 
         // Suicide triggers after 14 days of sustained crisis
-        if (this.daysVeryLow >= 14 && this.status != KidStatus.SUICIDE) {
+        if (this.daysVeryLow >= 14 + extraDays && this.status != KidStatus.SUICIDE && !trySecondWind()) {
             this.status = KidStatus.SUICIDE;
             newlyTriggered = KidStatus.SUICIDE;
             killKid();
@@ -414,7 +495,7 @@ public class Kid extends Actor {
         }
 
         // Incel triggers after 21 days (3 weeks) of social deprivation
-        if (this.daysLowSocial >= 21 && this.status == KidStatus.NONE) {
+        if (this.daysLowSocial >= 21 + extraDays && this.status == KidStatus.NONE) {
             this.status = KidStatus.INCEL;
             this.happinessCap = 40;
             newlyTriggered = KidStatus.INCEL;
@@ -431,9 +512,10 @@ public class Kid extends Actor {
     }
 
     private void subtractDailyStats() {
-        hungerDecay  += 1.8f;
-        higieneDecay += 0.75f;
-        energyDecay  += 0.5f;
+        float rate = sanctuaryRate();
+        hungerDecay  += 1.8f * rate;
+        higieneDecay += 0.75f * rate * (hasTrait(Trait.CLEAN_FREAK) ? 0.5f : 1f);
+        energyDecay  += 0.5f * rate;
 
         int hungerLost  = (int) hungerDecay;
         int hygieneLost = (int) higieneDecay;
@@ -447,7 +529,12 @@ public class Kid extends Actor {
         this.higiene = Math.max(0, this.higiene - hygieneLost);
         this.energy  = Math.max(0, this.energy  - energyLost);
         // Social only decays after age 3 — babies/toddlers don't need socialization
-        if (this.social > 0 && this.age >= 3) this.social -= 1;
+        if (this.social > 0 && this.age >= 3) {
+            socialDecay += rate;
+            int socialLost = (int) socialDecay;
+            socialDecay -= socialLost;
+            this.social = Math.max(0, this.social - socialLost);
+        }
     }
 
     private void killKid() {
