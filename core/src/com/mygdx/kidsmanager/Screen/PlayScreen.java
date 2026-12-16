@@ -253,7 +253,12 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                     float clampedY = Math.max(FLOOR_MIN_Y, Math.min(y, FLOOR_MAX_Y));
                     if (babysitterBusy) {
                         // Babysitter is mid-dispatch — walk to floor first, then resume queue
-                        babysitterActor.moveToAndDo(clampedX, clampedY, () -> dispatchNextAction());
+                        // (an interrupted relocate is resumed, otherwise its ghost and kid would be stranded)
+                        final RelocateTask interrupted = activeRelocate;
+                        babysitterActor.moveToAndDo(clampedX, clampedY, () -> {
+                            if (interrupted != null) interrupted.action.run();
+                            else dispatchNextAction();
+                        });
                     } else {
                         babysitterActor.moveTo(clampedX, clampedY);
                     }
@@ -587,6 +592,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             RelocateTask rt = pendingRelocates.remove(qa.kid);
             if (rt != null) {
                 GameLog.action("Dispatching Relocate for " + qa.kid.name);
+                activeRelocate = rt;
                 rt.action.run();
             } else {
                 // Stale relocate entry — skip
@@ -636,24 +642,34 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         // Build the multi-step relocate as a Runnable stored in pendingRelocates
         Runnable relocateAction = () -> {
             babysitterBusy = true;
-            float kidCX = kid.getX() + kid.getWidth() / 2;
-            float kidCY = kid.getY() + kid.getHeight() / 2;
-
-            // Phase 1: walk to the kid
-            babysitterActor.moveToAndDo(kidCX, kidCY, () -> {
-                if (kid.dead) { cleanupGhost(ghost); dispatchNextAction(); return; }
-                // Phase 2: pick up kid — kid attaches above babysitter
-                babysitterActor.pickUpKid(kid);
+            Runnable carryToTarget = () -> {
                 float dropCX = targetX + kid.getWidth() / 2;
                 float dropCY = targetY + kid.getHeight() / 2;
                 babysitterActor.moveToAndDo(dropCX, dropCY, () -> {
                     // Phase 3: put down — 0.25s slide-down animation to final position
                     cleanupGhost(ghost);
+                    activeRelocate = null;
                     babysitterActor.putDownKid(targetX, targetY, () -> dispatchNextAction());
                 });
+            };
+
+            // Resuming after a floor click with the kid already in her arms
+            if (babysitterActor.isCarrying()) { carryToTarget.run(); return; }
+
+            float kidCX = kid.getX() + kid.getWidth() / 2;
+            float kidCY = kid.getY() + kid.getHeight() / 2;
+
+            // Phase 1: walk to the kid
+            babysitterActor.moveToAndDo(kidCX, kidCY, () -> {
+                if (kid.dead) { cleanupGhost(ghost); activeRelocate = null; dispatchNextAction(); return; }
+                // Phase 2: pick up kid — kid attaches above babysitter
+                babysitterActor.pickUpKid(kid);
+                carryToTarget.run();
             });
         };
 
+        // Dragging the same kid again replaces the previous destination
+        cancelPendingRelocate(kid);
         pendingRelocates.put(kid, new RelocateTask(targetX, targetY, ghost, relocateAction));
         actionQueue.add(new QueuedAction(kid, "Relocate", -1f, () -> null));
         GameLog.queue("Added Relocate for " + kid.name);
@@ -662,6 +678,16 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     }
 
     private final java.util.Map<Kid, RelocateTask> pendingRelocates = new java.util.LinkedHashMap<>();
+    /** Relocate being carried out right now, or null. */
+    private RelocateTask activeRelocate = null;
+
+    /** Drops a relocate that has not started yet, along with its ghost. */
+    private void cancelPendingRelocate(Kid kid) {
+        RelocateTask old = pendingRelocates.remove(kid);
+        if (old == null) return;
+        cleanupGhost(old.ghost);
+        actionQueue.removeIf(qa -> qa.kid == kid && "Relocate".equals(qa.actionName));
+    }
 
     private static class RelocateTask {
         final float targetX, targetY;
@@ -916,6 +942,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         clearBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
+                cancelPendingRelocate(actionPopupKid);
                 actionQueue.removeIf(qa -> qa.kid == actionPopupKid);
                 GameLog.queue("Cleared queue for " + actionPopupKid.name);
                 refreshQueueDisplay();
@@ -2025,8 +2052,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
         // Y-sort world actors; push UI overlays (Tables) to the top of the draw order
         stage.getRoot().getChildren().sort((a, b) -> {
-            boolean aWorld = (a instanceof Kid || a instanceof BabysitterActor || a instanceof ActionIndicator || a instanceof NecessityIcon);
-            boolean bWorld = (b instanceof Kid || b instanceof BabysitterActor || b instanceof ActionIndicator || b instanceof NecessityIcon);
+            boolean aWorld = (a instanceof Kid || a instanceof KidGhost || a instanceof BabysitterActor || a instanceof ActionIndicator || a instanceof NecessityIcon);
+            boolean bWorld = (b instanceof Kid || b instanceof KidGhost || b instanceof BabysitterActor || b instanceof ActionIndicator || b instanceof NecessityIcon);
             // UI overlays always draw on top of world actors
             if (aWorld && !bWorld) return -1;
             if (!aWorld && bWorld) return 1;
@@ -2713,6 +2740,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
      */
     private void onKidDied(Kid kid) {
         autoRepeatAction.remove(kid);
+        cancelPendingRelocate(kid);
         actionQueue.removeIf(qa -> qa.kid == kid);
         runLog.add(kid.name + " died on day " + daysPassed + ".");
         if (!player.traitTree.has(Trait.GOLDEN_PARACHUTE)) {
