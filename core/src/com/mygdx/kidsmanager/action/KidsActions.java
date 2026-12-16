@@ -10,47 +10,87 @@ import java.util.Random;
 public class KidsActions {
     private static final Random rng = new Random();
 
-    public static int exercisePrice = 120;
-    public static int studyPrice = 120;
-    public static int guitarPrice = 120;
-    public static int socializePrice = 80;
-    public static int playWithPrice = 0;
-    public static int playVideoGamePrice = 80;
-    public static int sleepPrice = 0;
-    public static int spankPrice = 0;
-    public static int foodCost = 20;
-    public static int bathCost = 10;
-    public static int medicCost = 2000;
-    public static int psychatristCost = 2000;
+    public static int exercisePrice;
+    public static int studyPrice;
+    public static int guitarPrice;
+    public static int socializePrice;
+    public static int playWithPrice;
+    public static int playVideoGamePrice;
+    public static int sleepPrice;
+    public static int spankPrice;
+    public static int foodCost;
+    public static int bathCost;
+    public static int medicCost;
+    public static int psychatristCost;
 
     // Global multiplier applied to all action durations — increase to make actions slower
     public static float actionTimeMultiplier = 1.2f;
 
     // Upgrade bonuses (modified by shop purchases)
-    public static int   feedHungerBonus      = 0;  // extra hunger restored on feed
-    public static int   feedHealthBonus      = 0;  // extra health on feed
-    public static int   batheHappinessBonus  = 0;  // happiness bonus on bathe
-    public static int   sleepHealthBonus     = 0;  // extra health on sleep
-    public static int   spankSubmissionBonus = 0;  // extra submission on spank
-    public static int   playHappinessBonus   = 0;  // extra happiness on play
-    public static int   playCreativityBonus  = 0;  // creativity gained on play (0 = none)
-    public static boolean videoGameUnlocked  = false; // requires Game Console from shop
-    public static int   videoGameHappinessBonus = 0;  // extra happiness on videogame
-    public static int   videoGameMentalBonus    = 0;  // extra mental health on videogame
+    public static int   feedHungerBonus;  // extra hunger restored on feed
+    public static int   feedHealthBonus;  // extra health on feed
+    public static int   batheHappinessBonus;  // happiness bonus on bathe
+    public static int   sleepHealthBonus;  // extra health on sleep
+    public static int   spankSubmissionBonus;  // extra submission on spank
+    public static int   playHappinessBonus;  // extra happiness on play
+    public static int   playCreativityBonus;  // creativity gained on play (0 = none)
+    public static boolean videoGameUnlocked; // requires Game Console from shop
+    public static int   videoGameHappinessBonus;  // extra happiness on videogame
+    public static int   videoGameMentalBonus;  // extra mental health on videogame
 
     // How long each action takes once the babysitter is next to the kid (real seconds)
-    public static float feedTime         = 3f  * actionTimeMultiplier;
-    public static float batheTime        = 4f  * actionTimeMultiplier;
-    public static float sleepTime        = 5f  * actionTimeMultiplier;
-    public static float spankTime        = 2f  * actionTimeMultiplier;
-    public static float playTime         = 4f  * actionTimeMultiplier;
-    public static float socializeTime    = 4f  * actionTimeMultiplier;
-    public static float exerciseTime     = 5f  * actionTimeMultiplier;
-    public static float studyTime        = 5f  * actionTimeMultiplier;
-    public static float musicTime        = 4f  * actionTimeMultiplier;
-    public static float videogameTime    = 3f  * actionTimeMultiplier;
-    public static float doctorTime       = 6f  * actionTimeMultiplier;
-    public static float psychiatristTime = 6f  * actionTimeMultiplier;
+    public static float feedTime;
+    public static float batheTime;
+    public static float sleepTime;
+    public static float spankTime;
+    public static float playTime;
+    public static float socializeTime;
+    public static float exerciseTime;
+    public static float studyTime;
+    public static float musicTime;
+    public static float videogameTime;
+    public static float doctorTime;
+    public static float psychiatristTime;
+
+    static { resetForNewRun(); }
+
+    /** Base values. Shop upgrades change these fields, so every run must start from here. */
+    public static void resetForNewRun() {
+        exercisePrice = 120;
+        studyPrice = 120;
+        guitarPrice = 120;
+        socializePrice = 80;
+        playWithPrice = 0;
+        playVideoGamePrice = 80;
+        sleepPrice = 0;
+        spankPrice = 0;
+        foodCost = 20;
+        bathCost = 10;
+        medicCost = 2000;
+        psychatristCost = 2000;
+        feedHungerBonus = 0;
+        feedHealthBonus = 0;
+        batheHappinessBonus = 0;
+        sleepHealthBonus = 0;
+        spankSubmissionBonus = 0;
+        playHappinessBonus = 0;
+        playCreativityBonus = 0;
+        videoGameUnlocked = false;
+        videoGameHappinessBonus = 0;
+        videoGameMentalBonus = 0;
+        feedTime = 3f * actionTimeMultiplier;
+        batheTime = 4f * actionTimeMultiplier;
+        sleepTime = 5f * actionTimeMultiplier;
+        spankTime = 2f * actionTimeMultiplier;
+        playTime = 4f * actionTimeMultiplier;
+        socializeTime = 4f * actionTimeMultiplier;
+        exerciseTime = 5f * actionTimeMultiplier;
+        studyTime = 5f * actionTimeMultiplier;
+        musicTime = 4f * actionTimeMultiplier;
+        videogameTime = 3f * actionTimeMultiplier;
+        doctorTime = 6f * actionTimeMultiplier;
+        psychiatristTime = 6f * actionTimeMultiplier;
+    }
 
     /**
      * Checks if the babysitter can perform a paid action on the kid.

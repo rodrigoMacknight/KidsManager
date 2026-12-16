@@ -8,6 +8,7 @@ public class Babysitter {
     public  int age;
     public  int workHours;
     public  int salary;
+    private final int baseSalary;
     public  int efficiency;
     public  String portraitFile;
     // Optional custom sprite paths: [down[], up[], left[], right[]], each [idle, walk0..walkN].
@@ -42,9 +43,25 @@ public class Babysitter {
         this.age = age;
         this.workHours = workHours;
         this.salary = salary;
+        this.baseSalary = salary;
         this.efficiency = efficiency;
         this.stamina = workHours * efficiency;
         this.portraitFile = portraitFile;
+    }
+
+    /** Babysitters are shared between runs: clears everything the last run changed. */
+    public void resetForNewRun() {
+        hired = false;
+        salary = baseSalary;
+        permanentStaminaBonus = 0;
+        resetStamina();
+        actor = null;
+        currentTarget = null;
+        assignedKids.clear();
+        monthsWorked = 0;
+        blackmailed = false;
+        unpaidLastMonth = false;
+        taskFeed = taskBathe = taskSleep = taskSpank = true;
     }
 
     public void assignKid(Kid kid) {

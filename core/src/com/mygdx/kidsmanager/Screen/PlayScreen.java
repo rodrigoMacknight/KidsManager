@@ -194,12 +194,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         // Reset all static state so a new instance starts clean
         hires.clear();
         runLog.clear();
-        for (Babysitter bs : AVAILABLE_BABYSITTERS) { bs.hired = false; bs.actor = null; bs.blackmailed = false; }
-        KidsActions.feedHungerBonus      = 0;
-        KidsActions.feedHealthBonus      = 0;
-        KidsActions.batheHappinessBonus  = 0;
-        KidsActions.sleepHealthBonus     = 0;
-        KidsActions.spankSubmissionBonus = 0;
+        performanceAssessedKids.clear();
+        for (Babysitter bs : AVAILABLE_BABYSITTERS) bs.resetForNewRun();
+        KidsActions.resetForNewRun();
         speedMultiplier = Gdx.app.getPreferences("KidsManagerSave").getFloat("settings.defaultSpeed", 1f);
         isPaused = false;
         selectedKid = null;
@@ -3495,6 +3492,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         prefs.putFloat("save.player.fulfillment", player.traitTree.fulfillment);
         prefs.putBoolean("save.player.miracleUsed", player.miracleUsed);
         prefs.putInteger("save.player.blackMarketCd", player.blackMarketCd);
+        prefs.putBoolean("save.player.internUsed", player.internUsed);
+        prefs.putBoolean("save.player.hostileTakeoverUsed", player.hostileTakeoverUsed);
         for (Babysitter bs : AVAILABLE_BABYSITTERS) prefs.putBoolean("save.blackmailed." + bs.name, bs.blackmailed);
 
         prefs.putInteger("save.kids.count", kids.size());
@@ -3540,6 +3539,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             String hPre = "save.hire." + i + ".";
             prefs.putString(hPre + "name", bs.name);
             prefs.putInteger(hPre + "monthsWorked", bs.monthsWorked);
+            prefs.putInteger(hPre + "salary", bs.salary);
+            prefs.putInteger(hPre + "staminaBonus", bs.permanentStaminaBonus);
             prefs.putBoolean(hPre + "unpaidLastMonth", bs.unpaidLastMonth);
             prefs.putBoolean(hPre + "taskFeed",  bs.taskFeed);
             prefs.putBoolean(hPre + "taskBathe", bs.taskBathe);
@@ -3650,6 +3651,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 if (bs.name.equals(hireName)) {
                     hireBabysitterInternal(bs);
                     bs.monthsWorked = prefs.getInteger(hPre + "monthsWorked", 0);
+                    bs.salary = prefs.getInteger(hPre + "salary", bs.salary);
+                    bs.permanentStaminaBonus = prefs.getInteger(hPre + "staminaBonus", 0);
                     bs.unpaidLastMonth = prefs.getBoolean(hPre + "unpaidLastMonth", false);
                     // Restore task toggles
                     bs.taskFeed  = prefs.getBoolean(hPre + "taskFeed",  true);
@@ -3671,6 +3674,10 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 }
             }
         }
+
+        // Re-hiring above may have spent the free hires again: restore the saved state
+        player.internUsed = prefs.getBoolean("save.player.internUsed", player.internUsed);
+        player.hostileTakeoverUsed = prefs.getBoolean("save.player.hostileTakeoverUsed", player.hostileTakeoverUsed);
 
         int upgradeCount = prefs.getInteger("save.upgrades.count", 0);
         for (int i = 0; i < upgradeCount; i++) {
