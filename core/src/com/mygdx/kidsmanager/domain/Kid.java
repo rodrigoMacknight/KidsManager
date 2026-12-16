@@ -23,6 +23,12 @@ public class Kid extends Actor {
     private float hungerDecay  = 0f;
     private float higieneDecay = 0f;
     private float energyDecay  = 0f;
+
+    // Natural healing: a well-fed, clean kid slowly recovers health
+    private static final int   REGEN_MIN_HUNGER     = 50;
+    private static final int   REGEN_MIN_HYGIENE    = 50;
+    private static final float REGEN_HEALTH_PER_DAY = 0.5f;
+    private float healthRegen = 0f; // fractional accumulator
     public int happiness = 100;
     public int submission = 50;
 
@@ -306,6 +312,8 @@ public class Kid extends Actor {
             this.health -= 2;
         }
 
+        regenerateHealth();
+
         // Enforce happiness cap (set by statuses like INCEL)
         if (this.happiness > this.happinessCap) {
             this.happiness = this.happinessCap;
@@ -313,6 +321,20 @@ public class Kid extends Actor {
         if (this.happiness < 0) {
             this.happiness = 0;
         }
+    }
+
+    /** Heals slowly while fed and clean. Self-harming kids don't heal on their own. */
+    private void regenerateHealth() {
+        boolean wellCared = this.hunger >= REGEN_MIN_HUNGER && this.higiene >= REGEN_MIN_HYGIENE
+                && this.status != KidStatus.SELF_HARMING;
+        if (!wellCared || this.health <= 0 || this.health >= 100) {
+            healthRegen = 0f;
+            return;
+        }
+        healthRegen += REGEN_HEALTH_PER_DAY;
+        int healed = (int) healthRegen;
+        healthRegen -= healed;
+        this.health = Math.min(100, this.health + healed);
     }
 
     /** Layer 2: Well-being effects that make Layer 1 harder when neglected. */
