@@ -1,0 +1,65 @@
+{
+  "character": {
+    "id": "3804be1a-d057-404c-af56-e33c53913c1d",
+    "name": "The Nurturer",
+    "prompt": "A warm caring woman nurturer character with chibi proportions, big round head small body, enormous sparkly expressive eyes full of kindness, soft wavy brown hair, wearing a cozy pastel pink sweater and light blue skirt, rosy cheeks, gentle warm smile, very cute and adorable chibi style. Transparent background, no props.",
+    "size": {
+      "width": 184,
+      "height": 184
+    },
+    "template_id": "mannequin",
+    "directions": 8,
+    "view": "low top-down",
+    "created_at": "2026-04-19T22:27:32.256206+00:00"
+  },
+  "frames": {
+    "rotations": {
+      "south": "rotations/south.png",
+      "south-east": "rotations/south-east.png",
+      "east": "rotations/east.png",
+      "north-east": "rotations/north-east.png",
+      "north": "rotations/north.png",
+      "north-west": "rotations/north-west.png",
+      "west": "rotations/west.png",
+      "south-west": "rotations/south-west.png"
+    },
+    "animations": {
+      "animating-576b602f": {
+        "north": [
+          "animations/animating-576b602f/north/frame_000.png",
+          "animations/animating-576b602f/north/frame_001.png",
+          "animations/animating-576b602f/north/frame_002.png",
+          "animations/animating-576b602f/north/frame_003.png",
+          "animations/animating-576b602f/north/frame_004.png",
+          "animations/animating-576b602f/north/frame_005.png"
+        ],
+        "south": [
+          "animations/animating-576b602f/south/frame_000.png",
+          "animations/animating-576b602f/south/frame_001.png",
+          "animations/animating-576b602f/south/frame_002.png",
+          "animations/animating-576b602f/south/frame_003.png",
+          "animations/animating-576b602f/south/frame_004.png",
+          "animations/animating-576b602f/south/frame_005.png"
+        ],
+        "east": [
+          "animations/animating-576b602f/east/frame_000.png",
+          "animations/animating-576b602f/east/frame_001.png",
+          "animations/animating-576b602f/east/frame_002.png",
+          "animations/animating-576b602f/east/frame_003.png",
+          "animations/animating-576b602f/east/frame_004.png",
+          "animations/animating-576b602f/east/frame_005.png"
+        ],
+        "west": [
+          "animations/animating-576b602f/west/frame_000.png",
+          "animations/animating-576b602f/west/frame_001.png",
+          "animations/animating-576b602f/west/frame_002.png",
+          "animations/animating-576b602f/west/frame_003.png",
+          "animations/animating-576b602f/west/frame_004.png",
+          "animations/animating-576b602f/west/frame_005.png"
+        ]
+      }
+    }
+  },
+  "export_version": "2.0",
+  "export_date": "2026-04-19T23:11:05.030677"
+}

@@ -35,7 +35,25 @@
       "Bash(curl --fail -o /tmp/bronson.zip \"https://api.pixellab.ai/mcp/characters/067c3f1b-fc0f-49e5-a9e5-79fe05a11285/download\")",
       "Bash(curl --fail -o /tmp/carlita.zip \"https://api.pixellab.ai/mcp/characters/3a67297a-0cae-4b17-9962-8b73e47010b4/download\")",
       "Bash(curl --fail -o /tmp/lolita.zip \"https://api.pixellab.ai/mcp/characters/8d36c726-0560-4e77-9343-6e9ca72d5894/download\")",
-      "Bash(curl --fail -o /tmp/carter.zip \"https://api.pixellab.ai/mcp/characters/cbe89138-2cf3-495f-96b2-3b0f40f04a01/download\")"
+      "Bash(curl --fail -o /tmp/carter.zip \"https://api.pixellab.ai/mcp/characters/cbe89138-2cf3-495f-96b2-3b0f40f04a01/download\")",
+      "Bash(unzip -o \"docs/imgs/carlita/carlita.zip\" -d \"docs/imgs/carlita/\")",
+      "Bash(mkdir -p __TRACKED_VAR__/south __TRACKED_VAR__/north __TRACKED_VAR__/east __TRACKED_VAR__/west)",
+      "Bash(cp docs/imgs/carlita/rotations/south.png __TRACKED_VAR__/south/idle.png)",
+      "Bash(cp docs/imgs/carlita/rotations/north.png __TRACKED_VAR__/north/idle.png)",
+      "Bash(cp docs/imgs/carlita/rotations/east.png __TRACKED_VAR__/east/idle.png)",
+      "Bash(cp docs/imgs/carlita/rotations/west.png __TRACKED_VAR__/west/idle.png)",
+      "Bash(curl -s -o \"C:/dev/KidsManager/docs/imgs/investor_new/south.png\" \"https://backblaze.pixellab.ai/file/pixellab-characters/d8ae63c8-5f2f-4197-a810-5aee0d5be372/b15c6c16-6a35-412e-848d-29864d8ff213/rotations/south.png\")",
+      "Bash(curl -s -o \"C:/dev/KidsManager/docs/imgs/investor_new/north.png\" \"https://backblaze.pixellab.ai/file/pixellab-characters/d8ae63c8-5f2f-4197-a810-5aee0d5be372/b15c6c16-6a35-412e-848d-29864d8ff213/rotations/north.png\")",
+      "Bash(curl -s -o \"C:/dev/KidsManager/docs/imgs/investor_new/east.png\" \"https://backblaze.pixellab.ai/file/pixellab-characters/d8ae63c8-5f2f-4197-a810-5aee0d5be372/b15c6c16-6a35-412e-848d-29864d8ff213/rotations/east.png\")",
+      "Bash(curl -s -o \"C:/dev/KidsManager/docs/imgs/investor_new/west.png\" \"https://backblaze.pixellab.ai/file/pixellab-characters/d8ae63c8-5f2f-4197-a810-5aee0d5be372/b15c6c16-6a35-412e-848d-29864d8ff213/rotations/west.png\")",
+      "Bash(curl --fail -s -o \"C:/dev/KidsManager/docs/imgs/investor_new/investor.zip\" \"https://api.pixellab.ai/mcp/characters/b15c6c16-6a35-412e-848d-29864d8ff213/download\")",
+      "Bash(unzip -o \"C:/dev/KidsManager/docs/imgs/investor_new/investor.zip\" -d \"C:/dev/KidsManager/docs/imgs/investor_new/\")",
+      "Bash(cp -f C:/dev/KidsManager/docs/imgs/investor_new/rotations/__TRACKED_VAR__.png C:/dev/KidsManager/assets/babysitters/investor/__TRACKED_VAR__/idle.png)",
+      "Bash(cp -f C:/dev/KidsManager/docs/imgs/investor_new/animations/animating-40d0e578/__TRACKED_VAR__/frame_00__TRACKED_VAR__.png C:/dev/KidsManager/assets/babysitters/investor/__TRACKED_VAR__/walk___TRACKED_VAR__.png)",
+      "Bash(curl -s -o \"C:/dev/KidsManager/docs/imgs/schemer/south.png\" \"https://backblaze.pixellab.ai/file/pixellab-characters/d8ae63c8-5f2f-4197-a810-5aee0d5be372/dde8b699-5e7c-4074-ab21-96a8c985f081/rotations/south.png\")",
+      "Bash(curl -s -o \"C:/dev/KidsManager/docs/imgs/schemer/north.png\" \"https://backblaze.pixellab.ai/file/pixellab-characters/d8ae63c8-5f2f-4197-a810-5aee0d5be372/dde8b699-5e7c-4074-ab21-96a8c985f081/rotations/north.png\")",
+      "Bash(curl -s -o \"C:/dev/KidsManager/docs/imgs/schemer/east.png\" \"https://backblaze.pixellab.ai/file/pixellab-characters/d8ae63c8-5f2f-4197-a810-5aee0d5be372/dde8b699-5e7c-4074-ab21-96a8c985f081/rotations/east.png\")",
+      "Bash(curl -s -o \"C:/dev/KidsManager/docs/imgs/schemer/west.png\" \"https://backblaze.pixellab.ai/file/pixellab-characters/d8ae63c8-5f2f-4197-a810-5aee0d5be372/dde8b699-5e7c-4074-ab21-96a8c985f081/rotations/west.png\")"
     ]
   }
 }

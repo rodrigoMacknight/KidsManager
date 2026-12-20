@@ -1,0 +1,65 @@
+{
+  "character": {
+    "id": "f8970252-e5fb-4f58-9096-00f2e8ce9a3c",
+    "name": "The Schemer",
+    "prompt": "A scheming adolescent teenage boy with chibi proportions, big round head small body, enormous mischievous sparkly eyes, messy dark hair, wearing a hoodie and jeans, sly smirk, slightly sinister but cute chibi style, looks like a clever troublemaker teen. Transparent background, no props.",
+    "size": {
+      "width": 200,
+      "height": 200
+    },
+    "template_id": "mannequin",
+    "directions": 8,
+    "view": "low top-down",
+    "created_at": "2026-04-19T22:56:25.833945+00:00"
+  },
+  "frames": {
+    "rotations": {
+      "south": "rotations/south.png",
+      "south-east": "rotations/south-east.png",
+      "east": "rotations/east.png",
+      "north-east": "rotations/north-east.png",
+      "north": "rotations/north.png",
+      "north-west": "rotations/north-west.png",
+      "west": "rotations/west.png",
+      "south-west": "rotations/south-west.png"
+    },
+    "animations": {
+      "animating-4a24d8eb": {
+        "south": [
+          "animations/animating-4a24d8eb/south/frame_000.png",
+          "animations/animating-4a24d8eb/south/frame_001.png",
+          "animations/animating-4a24d8eb/south/frame_002.png",
+          "animations/animating-4a24d8eb/south/frame_003.png",
+          "animations/animating-4a24d8eb/south/frame_004.png",
+          "animations/animating-4a24d8eb/south/frame_005.png"
+        ],
+        "east": [
+          "animations/animating-4a24d8eb/east/frame_000.png",
+          "animations/animating-4a24d8eb/east/frame_001.png",
+          "animations/animating-4a24d8eb/east/frame_002.png",
+          "animations/animating-4a24d8eb/east/frame_003.png",
+          "animations/animating-4a24d8eb/east/frame_004.png",
+          "animations/animating-4a24d8eb/east/frame_005.png"
+        ],
+        "north": [
+          "animations/animating-4a24d8eb/north/frame_000.png",
+          "animations/animating-4a24d8eb/north/frame_001.png",
+          "animations/animating-4a24d8eb/north/frame_002.png",
+          "animations/animating-4a24d8eb/north/frame_003.png",
+          "animations/animating-4a24d8eb/north/frame_004.png",
+          "animations/animating-4a24d8eb/north/frame_005.png"
+        ],
+        "west": [
+          "animations/animating-4a24d8eb/west/frame_000.png",
+          "animations/animating-4a24d8eb/west/frame_001.png",
+          "animations/animating-4a24d8eb/west/frame_002.png",
+          "animations/animating-4a24d8eb/west/frame_003.png",
+          "animations/animating-4a24d8eb/west/frame_004.png",
+          "animations/animating-4a24d8eb/west/frame_005.png"
+        ]
+      }
+    }
+  },
+  "export_version": "2.0",
+  "export_date": "2026-04-19T23:25:28.737019"
+}

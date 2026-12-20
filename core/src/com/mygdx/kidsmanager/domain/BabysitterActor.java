@@ -25,6 +25,12 @@ public class BabysitterActor extends Actor {
     private float animTimer = 0f;
     private static final float FRAME_DURATION = 0.2f;
 
+    // Phone-idle animation: played when still for PHONE_IDLE_DELAY seconds
+    private Texture[] idleAnimFrames = null;
+    private float stillTimer = 0f;
+    private static final float PHONE_IDLE_DELAY = 1.5f;
+    private static final float IDLE_ANIM_FRAME_DURATION = 0.35f;
+
     private float targetX, targetY;
     private boolean moving = false;
     private float currentSpeed = 0f;
@@ -118,6 +124,8 @@ public class BabysitterActor extends Actor {
     public void setVisualHalfWidth(float halfWidth) { this.visualHalfWidth = halfWidth; }
     public void setVisualBottomPadding(float padding) { this.visualBottomPadding = padding; }
 
+    public void setIdleAnimFrames(String[] paths) { idleAnimFrames = loadFrames(paths); }
+
     public void setSpeedMultiplier(float multiplier) {
         this.speedMultiplier = multiplier;
     }
@@ -135,7 +143,8 @@ public class BabysitterActor extends Actor {
     public void setPerformingAction(boolean performing) {
         this.isPerformingAction = performing;
         if (performing) {
-            idleTimer = 0; // Reset idle timer when starting action
+            idleTimer = 0;
+            stillTimer = 0f;
         }
     }
 
@@ -151,6 +160,7 @@ public class BabysitterActor extends Actor {
         this.moving = true;
         this.onArrival = null;
         this.avoidObstacles = true;
+        this.stillTimer = 0f;
     }
 
     private static final float APPROACH_DISTANCE = 60f;
@@ -178,6 +188,7 @@ public class BabysitterActor extends Actor {
         this.moving = true;
         this.onArrival = action;
         this.avoidObstacles = false;
+        this.stillTimer = 0f;
     }
 
     @Override
@@ -188,14 +199,19 @@ public class BabysitterActor extends Actor {
         float scaledDelta = delta * com.mygdx.kidsmanager.Screen.PlayScreen.speedMultiplier;
 
         if (!moving) {
-            currentFrame = getDirectionFrames()[0];
             currentSpeed = 0f;
-
-            // Idle wandering disabled - babysitters stay still when not working
-            // if (isAutonomous && !isPerformingAction) {
-            //     // ... wandering code removed
-            // }
-
+            if (idleAnimFrames != null && !isPerformingAction) {
+                stillTimer += scaledDelta;
+                if (stillTimer >= PHONE_IDLE_DELAY) {
+                    direction = 0; // face south before/during phone animation
+                    int frameIdx = ((int) ((stillTimer - PHONE_IDLE_DELAY) / IDLE_ANIM_FRAME_DURATION)) % idleAnimFrames.length;
+                    currentFrame = idleAnimFrames[frameIdx];
+                } else {
+                    currentFrame = getDirectionFrames()[0];
+                }
+            } else {
+                currentFrame = getDirectionFrames()[0];
+            }
             return;
         }
 
