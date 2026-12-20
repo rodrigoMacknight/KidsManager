@@ -59,32 +59,32 @@ public enum Trait {
     FRIENDS_HIGH_PLACES(Archetype.INVESTOR, 3, "Gambler",  "Friends in High Places","Veto any one Elon event per run."),
     EARLY_RETIREMENT(Archetype.INVESTOR, 3, "Tycoon",      "Early Retirement","Win threshold reduced from $750k to $500k."),
 
-    // ── SCHEMER — Tier 1 ──
-    IRON_FIST      (Archetype.SCHEMER, 1, "Manipulator",   "Iron Fist",      "Spank gives +50% submission boost."),
-    FEAR_FACTOR    (Archetype.SCHEMER, 1, "Manipulator",   "Fear Factor",    "All kids gain +3 submission per day passively."),
-    OBEDIENCE_TRAINING(Archetype.SCHEMER,1,"Manipulator",  "Obedience Training","Kids with >70 submission: actions 25% faster."),
-    CREATIVE_ACCOUNTING(Archetype.SCHEMER,1,"Hustler",     "Creative Accounting","Skim $500/mo from kids budget to personal savings."),
-    FAKE_REFERENCES(Archetype.SCHEMER, 1, "Hustler",       "Fake References","Hire babysitters at 30% discount."),
-    THICK_SKIN     (Archetype.SCHEMER, 1, "Saboteur",      "Thick Skin",     "Firing a babysitter has no hiring cost penalty."),
-    SHORTCUTS      (Archetype.SCHEMER, 1, "Saboteur",      "Shortcuts",      "Skip action animations for instant results (20% less effect)."),
+    // ── HACKER — Tier 1 ──
+    IRON_FIST      (Archetype.HACKER, 1, "Social Engineer", "Iron Fist",      "Spank gives +50% submission boost."),
+    FEAR_FACTOR    (Archetype.HACKER, 1, "Social Engineer", "Fear Factor",    "All kids gain +3 submission per day passively."),
+    OBEDIENCE_TRAINING(Archetype.HACKER,1,"Social Engineer","Obedience Training","Kids with >70 submission: actions 25% faster."),
+    CREATIVE_ACCOUNTING(Archetype.HACKER,1,"Exploit",       "Creative Accounting","Skim $500/mo from kids budget to personal savings."),
+    FAKE_REFERENCES(Archetype.HACKER, 1, "Exploit",         "Fake References","Hire babysitters at 30% discount."),
+    THICK_SKIN     (Archetype.HACKER, 1, "Zero Day",        "Thick Skin",     "Firing a babysitter has no hiring cost penalty."),
+    SHORTCUTS      (Archetype.HACKER, 1, "Zero Day",        "Shortcuts",      "Skip action animations for instant results (20% less effect)."),
 
-    // ── SCHEMER — Tier 2 ──
-    STOCKHOLM_SYNDROME(Archetype.SCHEMER,2,"Manipulator",  "Stockholm Syndrome","Kids >70 submission don't lose happiness from spanks."),
-    BROKEN_SPIRIT  (Archetype.SCHEMER, 2, "Manipulator",   "Broken Spirit",  "Kids >90 submission never trigger dark statuses."),
-    INSURANCE_FRAUD(Archetype.SCHEMER, 2, "Hustler",       "Insurance Fraud","Collect $3,000 when a kid dies."),
-    PHANTOM_EMPLOYEE(Archetype.SCHEMER, 2, "Hustler",      "Phantom Employee","Add a fake babysitter to payroll — pocket $1k/mo."),
-    OVERCHARGE_ELON(Archetype.SCHEMER, 2, "Hustler",       "Overcharge Elon","Kids budget income +20%, but action costs +10%."),
-    BLACKMAIL_MATERIAL(Archetype.SCHEMER,2,"Saboteur",     "Blackmail Material","When you fire a babysitter, they pay YOU $2k."),
-    PUPPET_MASTER  (Archetype.SCHEMER, 2, "Saboteur",      "Puppet Master",  "Manually pick a hired babysitter's next 10 actions."),
+    // ── HACKER — Tier 2 ──
+    STOCKHOLM_SYNDROME(Archetype.HACKER,2,"Social Engineer","Stockholm Syndrome","Kids >70 submission don't lose happiness from spanks."),
+    BROKEN_SPIRIT  (Archetype.HACKER, 2, "Social Engineer", "Broken Spirit",  "Kids >90 submission never trigger dark statuses."),
+    INSURANCE_FRAUD(Archetype.HACKER, 2, "Exploit",         "Insurance Fraud","Collect $3,000 when a kid dies."),
+    PHANTOM_EMPLOYEE(Archetype.HACKER, 2, "Exploit",        "Phantom Employee","Add a fake babysitter to payroll — pocket $1k/mo."),
+    OVERCHARGE_ELON(Archetype.HACKER, 2, "Exploit",         "Overcharge Elon","Kids budget income +20%, but action costs +10%."),
+    BLACKMAIL_MATERIAL(Archetype.HACKER,2,"Zero Day",       "Blackmail Material","When you fire a babysitter, they pay YOU $2k."),
+    PUPPET_MASTER  (Archetype.HACKER, 2, "Zero Day",        "Puppet Master",  "Manually pick a hired babysitter's next 10 actions."),
 
-    // ── SCHEMER — Tier 3 ──
-    SCAPEGOAT      (Archetype.SCHEMER, 3, "Saboteur",      "Scapegoat",      "When a kid dies, blame a babysitter — no penalty."),
-    EMBEZZLEMENT_RING(Archetype.SCHEMER,3, "Hustler",      "Embezzlement Ring","Creative Accounting scales to $2k/mo."),
-    CHILD_LABOR    (Archetype.SCHEMER, 3, "Manipulator",   "Child Labor",    "Kids with >80 submission generate $300/mo income."),
-    MASTER_PLAN    (Archetype.SCHEMER, 3, "Saboteur",      "Master Plan",    "Pick 2 traits on your next unlock instead of 1."),
-    PLAUSIBLE_DENIABILITY(Archetype.SCHEMER,3,"Saboteur",  "Plausible Deniability","Dark statuses are hidden from game-over screen."),
-    UNDERGROUND_NETWORK(Archetype.SCHEMER,3,"Saboteur",    "Underground Network","Unlock black market shop: powerful one-use items."),
-    KINGPIN        (Archetype.SCHEMER, 3, "Hustler",       "Kingpin",        "All Schemer trait effects are +50% stronger.");
+    // ── HACKER — Tier 3 ──
+    SCAPEGOAT      (Archetype.HACKER, 3, "Zero Day",        "Scapegoat",      "When a kid dies, blame a babysitter — no penalty."),
+    EMBEZZLEMENT_RING(Archetype.HACKER,3, "Exploit",        "Embezzlement Ring","Creative Accounting scales to $2k/mo."),
+    CHILD_LABOR    (Archetype.HACKER, 3, "Social Engineer", "Child Labor",    "Kids with >80 submission generate $300/mo income."),
+    MASTER_PLAN    (Archetype.HACKER, 3, "Zero Day",        "Master Plan",    "Pick 2 traits on your next unlock instead of 1."),
+    PLAUSIBLE_DENIABILITY(Archetype.HACKER,3,"Zero Day",    "Plausible Deniability","Dark statuses are hidden from game-over screen."),
+    UNDERGROUND_NETWORK(Archetype.HACKER,3,"Zero Day",      "Underground Network","Unlock black market shop: powerful one-use items."),
+    KINGPIN        (Archetype.HACKER, 3, "Exploit",         "Kingpin",        "All Hacker trait effects are +50% stronger.");
 
     public final Archetype archetype;
     public final int tier;                // 1, 2, or 3

@@ -1,0 +1,65 @@
+{
+  "character": {
+    "id": "04416c62-bfbe-4e9c-91ae-2766929b0a9e",
+    "name": "Carlita Karen",
+    "prompt": "Carlita Karen, a chubby middle-aged woman babysitter with an exaggerated chibi style. She has a big round head with enormous sparkly expressive eyes, puffy bleached blonde hair in a bob cut, rosy round cheeks, wearing a pink floral blouse and beige mom jeans. Very cute and adorable despite being a stereotypical karen type. Transparent background, no props.",
+    "size": {
+      "width": 188,
+      "height": 188
+    },
+    "template_id": "mannequin",
+    "directions": 8,
+    "view": "low top-down",
+    "created_at": "2026-04-19T21:44:50.786421+00:00"
+  },
+  "frames": {
+    "rotations": {
+      "south": "rotations/south.png",
+      "south-east": "rotations/south-east.png",
+      "east": "rotations/east.png",
+      "north-east": "rotations/north-east.png",
+      "north": "rotations/north.png",
+      "north-west": "rotations/north-west.png",
+      "west": "rotations/west.png",
+      "south-west": "rotations/south-west.png"
+    },
+    "animations": {
+      "animating-39e4d273": {
+        "west": [
+          "animations/animating-39e4d273/west/frame_000.png",
+          "animations/animating-39e4d273/west/frame_001.png",
+          "animations/animating-39e4d273/west/frame_002.png",
+          "animations/animating-39e4d273/west/frame_003.png",
+          "animations/animating-39e4d273/west/frame_004.png",
+          "animations/animating-39e4d273/west/frame_005.png"
+        ],
+        "east": [
+          "animations/animating-39e4d273/east/frame_000.png",
+          "animations/animating-39e4d273/east/frame_001.png",
+          "animations/animating-39e4d273/east/frame_002.png",
+          "animations/animating-39e4d273/east/frame_003.png",
+          "animations/animating-39e4d273/east/frame_004.png",
+          "animations/animating-39e4d273/east/frame_005.png"
+        ],
+        "north": [
+          "animations/animating-39e4d273/north/frame_000.png",
+          "animations/animating-39e4d273/north/frame_001.png",
+          "animations/animating-39e4d273/north/frame_002.png",
+          "animations/animating-39e4d273/north/frame_003.png",
+          "animations/animating-39e4d273/north/frame_004.png",
+          "animations/animating-39e4d273/north/frame_005.png"
+        ],
+        "south": [
+          "animations/animating-39e4d273/south/frame_000.png",
+          "animations/animating-39e4d273/south/frame_001.png",
+          "animations/animating-39e4d273/south/frame_002.png",
+          "animations/animating-39e4d273/south/frame_003.png",
+          "animations/animating-39e4d273/south/frame_004.png",
+          "animations/animating-39e4d273/south/frame_005.png"
+        ]
+      }
+    }
+  },
+  "export_version": "2.0",
+  "export_date": "2026-04-19T21:55:44.149369"
+}

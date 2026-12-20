@@ -1,6 +1,7 @@
 package com.mygdx.kidsmanager.Screen;
 
 import com.mygdx.kidsmanager.GameLog;
+import com.mygdx.kidsmanager.service.UITheme;
 import com.badlogic.gdx.Game;
 import com.badlogic.gdx.Gdx;
 import com.badlogic.gdx.Graphics;
@@ -37,13 +38,10 @@ import com.badlogic.gdx.utils.viewport.Viewport;
 
 import com.mygdx.kidsmanager.KidsManagerGame;
 import com.mygdx.kidsmanager.action.KidsActions;
-import com.mygdx.kidsmanager.service.SoftwareCursor;
+import com.mygdx.kidsmanager.service.*;
 import com.mygdx.kidsmanager.domain.*;
-import com.mygdx.kidsmanager.service.ElonEvents;
-import com.mygdx.kidsmanager.service.AudioManager;
-import com.mygdx.kidsmanager.service.DialogObserver;
-import com.mygdx.kidsmanager.service.Dialogs;
 import com.mygdx.kidsmanager.view.Fonts;
+import com.mygdx.kidsmanager.view.PanelFactory;
 
 import java.time.LocalDate;
 import java.time.format.DateTimeFormatter;
@@ -117,8 +115,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private static final float FULFILLMENT_BAR_WIDTH = 140f;
     private static final float FULFILLMENT_BAR_HEIGHT = 10f;
     private final List<TextButton> speedButtons = new ArrayList<>();
-    private TextureRegionDrawable speedBgNormal;
-    private TextureRegionDrawable speedBgActive;
+    private com.badlogic.gdx.scenes.scene2d.utils.Drawable speedBgNormal;
+    private com.badlogic.gdx.scenes.scene2d.utils.Drawable speedBgActive;
 
     // Speed buttons
     private static final float[] SPEED_OPTIONS = {0, 1, 2, 4};
@@ -303,25 +301,17 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         commandBar.setFillParent(true);
         commandBar.top().left().pad(10, 2, 10, 10);
 
-        Label.LabelStyle labelStyle = new Label.LabelStyle(fonts.font10, Color.WHITE);
+        Label.LabelStyle labelStyle = theme.bodyStyle(fonts.font10);
 
         dayLabel         = new Label("Day 0 / 10,000", labelStyle);
         progressLabel    = new Label("Retire at: $0 / $750k", labelStyle);
         kidsBalanceLabel = new Label("Budget: $8000",   labelStyle);
-        dayLabel.setColor(1f, 1f, 0f, 1f);
-        progressLabel.setColor(1f, 1f, 0f, 1f);
-        kidsBalanceLabel.setColor(1f, 1f, 0f, 1f);
+        dayLabel.setColor(UITheme.PANEL_BORDER);
+        progressLabel.setColor(UITheme.PANEL_BORDER);
+        kidsBalanceLabel.setColor(UITheme.PANEL_BORDER);
 
-        // Border
-        Table border = new Table();
-        border.setBackground(new TextureRegionDrawable(new TextureRegion(
-                makeColorTexture(61/255f, 166/255f, 255/255f, 1f))));
-        border.pad(2);
-
-        // Body
         Table hudBar = new Table();
-        hudBar.setBackground(new TextureRegionDrawable(new TextureRegion(
-                makeColorTexture(90/255f, 124/255f, 255/255f, 1f))));
+        hudBar.setBackground(theme.panel);
         hudBar.pad(8, 14, 8, 14);
 
         hudBar.add(dayLabel).padRight(16).minWidth(140);
@@ -331,16 +321,14 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         // Fulfillment bar — shows progress toward next trait unlock.
         Table fulfillmentCol = new Table();
         fulfillmentLabel = new Label("Fulfillment 0/8", labelStyle);
-        fulfillmentLabel.setColor(1f, 1f, 0f, 1f);
+        fulfillmentLabel.setColor(UITheme.PANEL_BORDER);
         fulfillmentCol.add(fulfillmentLabel).left().row();
 
         Table barTrack = new Table();
-        barTrack.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(0.12f, 0.14f, 0.25f, 1f))));
+        barTrack.setBackground(theme.barTrack);
 
         fulfillmentFill = new Table();
-        fulfillmentFill.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(1f, 0.85f, 0.2f, 1f))));
+        fulfillmentFill.setBackground(theme.primaryBtn);
 
         fulfillmentFillContainer = new com.badlogic.gdx.scenes.scene2d.ui.Container<>(fulfillmentFill);
         fulfillmentFillContainer.align(com.badlogic.gdx.utils.Align.left);
@@ -356,20 +344,19 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         hudBar.add(fulfillmentCol).padRight(16);
 
         // INSIDE_INFO: shows the next Elon event title (and MARKET_MANIPULATION CD).
-        nextEventLabel = new Label("", new Label.LabelStyle(fonts.font7, new Color(0.75f, 0.9f, 1f, 1f)));
+        nextEventLabel = new Label("", theme.subtleStyle(fonts.font7));
         hudBar.add(nextEventLabel).padRight(16);
 
         hudBar.add().expandX(); // spacer — pushes buttons to the right
 
         // Budget tooltip (hidden by default, shown on hover)
-        Label.LabelStyle greenTip = new Label.LabelStyle(fonts.font7, new Color(0.3f, 1f, 0.4f, 1f));
-        Label.LabelStyle redTip   = new Label.LabelStyle(fonts.font7, new Color(1f, 0.35f, 0.35f, 1f));
+        Label.LabelStyle greenTip = theme.priceStyle(fonts.font7);
+        Label.LabelStyle redTip   = new Label.LabelStyle(fonts.font7, new Color(0.78f, 0.35f, 0.29f, 1f));
         tooltipIncomeLabel  = new Label("Income   +$0/mo", greenTip);
         tooltipOutcomeLabel = new Label("Sitters  -$0/mo", redTip);
 
         kidsBudgetTooltip = new Table();
-        kidsBudgetTooltip.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(0.08f, 0.08f, 0.15f, 0.92f))));
+        kidsBudgetTooltip.setBackground(theme.cardBg);
         kidsBudgetTooltip.pad(6, 10, 6, 10);
         kidsBudgetTooltip.add(tooltipIncomeLabel).left().row();
         kidsBudgetTooltip.add(tooltipOutcomeLabel).left();
@@ -391,55 +378,46 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         });
 
         // Hire button
-        TextButton.TextButtonStyle hireStyle = new TextButton.TextButtonStyle();
-        hireStyle.font      = fonts.font10;
-        hireStyle.fontColor = new Color(1f, 1f, 0f, 1f);
-        hireStyle.up   = new TextureRegionDrawable(new TextureRegion(
-                makeColorTexture(45/255f, 100/255f, 220/255f, 1f)));
-        hireStyle.down = new TextureRegionDrawable(new TextureRegion(
-                makeColorTexture(20/255f,  60/255f, 160/255f, 1f)));
-
-        TextButton hireBtn = new TextButton("Hire", hireStyle);
+        TextButton hireBtn = new TextButton("Hire", theme.primaryButtonStyle(fonts.font10));
         hireBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 showHireDialog();
             }
         });
-        hudBar.add(hireBtn).padRight(4).width(60).height(32);
+        hudBar.add(hireBtn).padRight(4).width(66).height(32);
 
-        TextButton shopBtn = new TextButton("Shop", hireStyle);
+        TextButton shopBtn = new TextButton("Shop", theme.mintButtonStyle(fonts.font10));
         shopBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 dialogs.showShopDialog(stage, upgrades);
             }
         });
-        hudBar.add(shopBtn).padRight(4).width(60).height(32);
+        hudBar.add(shopBtn).padRight(4).width(66).height(32);
 
-        TextButton statusBtn = new TextButton("Status", hireStyle);
+        TextButton statusBtn = new TextButton("Status", theme.secondaryButtonStyle(fonts.font10));
         statusBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 showStatusScreen();
             }
         });
-        hudBar.add(statusBtn).padRight(12).width(70).height(32);
+        hudBar.add(statusBtn).padRight(12).width(78).height(32);
 
         // Speed buttons
-        speedBgNormal = new TextureRegionDrawable(new TextureRegion(
-                makeColorTexture(45/255f, 100/255f, 220/255f, 1f)));
-        speedBgActive = new TextureRegionDrawable(new TextureRegion(
-                makeColorTexture(255/255f, 210/255f, 0/255f, 1f)));
-        TextureRegionDrawable speedBgDown = new TextureRegionDrawable(new TextureRegion(
-                makeColorTexture(20/255f, 60/255f, 160/255f, 1f)));
+        speedBgNormal = theme.secondaryBtn;
+        speedBgActive = theme.primaryBtn;
+        com.badlogic.gdx.scenes.scene2d.utils.Drawable speedBgOver = theme.secondaryBtnOver;
+        com.badlogic.gdx.scenes.scene2d.utils.Drawable speedBgDown = theme.secondaryBtnDown;
 
         for (int i = 0; i < SPEED_OPTIONS.length; i++) {
             final float speed = SPEED_OPTIONS[i];
             TextButton.TextButtonStyle btnStyle = new TextButton.TextButtonStyle();
             btnStyle.font      = fonts.font7;
-            btnStyle.fontColor = new Color(1f, 1f, 0f, 1f);
+            btnStyle.fontColor = UITheme.BODY_TEXT;
             btnStyle.up        = speedBgNormal;
+            btnStyle.over      = speedBgOver;
             btnStyle.down      = speedBgDown;
             TextButton speedBtn = new TextButton(SPEED_LABELS[i], btnStyle);
             speedBtn.addListener(new ClickListener() {
@@ -452,8 +430,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             hudBar.add(speedBtn).padRight(4).width(34).height(24);
         }
 
-        border.add(hudBar).fillX().expandX();
-        commandBar.add(border).fillX().expandX();
+        commandBar.add(hudBar).fillX().expandX();
         stage.addActor(commandBar);
     }
 
@@ -665,7 +642,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             });
         };
 
-        pendingRelocates.put(kid, new RelocateTask(targetX, targetY, ghost, relocateAction));
+        RelocateTask prev = pendingRelocates.put(kid, new RelocateTask(targetX, targetY, ghost, relocateAction));
+        if (prev != null) cleanupGhost(prev.ghost);
         actionQueue.add(new QueuedAction(kid, "Relocate", -1f, () -> null));
         GameLog.queue("Added Relocate for " + kid.name);
         refreshQueueDisplay();
@@ -807,65 +785,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
      * Returns Table[]{outer, content}: add outer to stage; add rows/widgets to content.
      */
     private Table[] buildPanel(String title, Runnable onClose) {
-        Table outer = new Table();
-        outer.setBackground(theme.panel);
-        outer.pad(4);
-
-        Table inner = new Table();
-
-        // Title bar — coral over cream panel
-        Table titleRow = new Table();
-        titleRow.setBackground(theme.titleBar);
-        titleRow.pad(6, 12, 6, 10);
-        Label titleLabel = new Label(title, theme.titleStyle(fonts.font12));
-        titleRow.add(titleLabel).expandX().fillX().left();
-        if (onClose != null) {
-            Label closeX = new Label("[X]", theme.titleStyle(fonts.font12));
-            closeX.addListener(new ClickListener() {
-                @Override public void clicked(InputEvent e, float x, float y) { onClose.run(); }
-            });
-            titleRow.add(closeX).right().padLeft(14);
-        }
-
-        // Drag the panel by clicking anywhere in the title bar.
-        // titleRow listener handles clicks on the empty bar area.
-        // titleLabel listener handles clicks on the title text (InputEvents don't bubble in LibGDX).
-        titleRow.addListener(new com.badlogic.gdx.scenes.scene2d.InputListener() {
-            float grabX, grabY;
-            @Override
-            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-                grabX = x; grabY = y;
-                return true;
-            }
-            @Override
-            public void touchDragged(InputEvent event, float x, float y, int pointer) {
-                outer.moveBy(x - grabX, y - grabY);
-            }
-        });
-        titleLabel.addListener(new com.badlogic.gdx.scenes.scene2d.InputListener() {
-            float lastSX, lastSY;
-            @Override
-            public boolean touchDown(InputEvent event, float x, float y, int pointer, int button) {
-                lastSX = event.getStageX(); lastSY = event.getStageY();
-                return true;
-            }
-            @Override
-            public void touchDragged(InputEvent event, float x, float y, int pointer) {
-                outer.moveBy(event.getStageX() - lastSX, event.getStageY() - lastSY);
-                lastSX = event.getStageX(); lastSY = event.getStageY();
-            }
-        });
-
-        inner.add(titleRow).fillX().padBottom(2).row();
-
-        // Content area
-        Table content = new Table();
-        content.defaults().left();
-        content.pad(10, 14, 10, 14);
-        inner.add(content).fill().row();
-
-        outer.add(inner).fill();
-        return new Table[]{outer, content};
+        PanelFactory.PanelRefs panel = PanelFactory.createPanel(theme, fonts.font12, title, onClose);
+        return new Table[]{panel.root, panel.content};
     }
 
     private void closeActionPopup() {
@@ -905,6 +826,10 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                     @Override
                     public void clicked(InputEvent event, float x, float y) {
                         actionQueue.remove(qa);
+                        if ("Relocate".equals(qa.actionName)) {
+                            RelocateTask orphan = pendingRelocates.remove(qa.kid);
+                            if (orphan != null) cleanupGhost(orphan.ghost);
+                        }
                         GameLog.queue("Removed " + qa.actionName + " for " + qa.kid.name);
                         refreshQueueDisplay();
                     }
@@ -920,6 +845,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             @Override
             public void clicked(InputEvent event, float x, float y) {
                 actionQueue.removeIf(qa -> qa.kid == actionPopupKid);
+                RelocateTask orphan = pendingRelocates.remove(actionPopupKid);
+                if (orphan != null) cleanupGhost(orphan.ghost);
                 GameLog.queue("Cleared queue for " + actionPopupKid.name);
                 refreshQueueDisplay();
             }
@@ -927,10 +854,10 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         row.add(clearBtn).padLeft(6).padRight(4);
 
         row.pack();
-        // Position above the action popup
+        // Position below the action popup (render loop keeps it anchored there too)
         float qx = actionPopup.getX();
-        float qy = actionPopup.getY() + actionPopup.getHeight() + 2;
-        row.setPosition(qx, qy);
+        float qy = actionPopup.getY() - row.getHeight() - 2;
+        row.setPosition(qx, Math.max(0, qy));
         queueDisplay = row;
         stage.addActor(queueDisplay);
     }
@@ -1009,12 +936,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
         actionPopup = panel[0];
         actionPopup.pack();
-        float popupW = actionPopup.getWidth();
-        float rightX = kid.getX() + kid.getWidth() + 10;
-        float leftX  = kid.getX() - popupW - 10;
-        float px = (rightX + popupW <= WORLD_WIDTH) ? rightX : Math.max(0, leftX);
-        float py = Math.min(kid.getY(), WORLD_HEIGHT - actionPopup.getHeight());
-        actionPopup.setPosition(Math.max(0, px), Math.max(0, py));
+        // Fixed top-left corner, below the command bar (~65px from top)
+        actionPopup.setPosition(10, WORLD_HEIGHT - actionPopup.getHeight() - 65);
         stage.addActor(actionPopup);
         refreshQueueDisplay();
 
@@ -1262,7 +1185,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
         statsPopup = panel[0];
         statsPopup.pack();
-        statsPopup.setPosition(10, WORLD_HEIGHT - statsPopup.getHeight() - 65);
+        // Fixed top-right corner, below the command bar (~65px from top)
+        statsPopup.setPosition(WORLD_WIDTH - statsPopup.getWidth() - 10,
+                               WORLD_HEIGHT - statsPopup.getHeight() - 65);
         stage.addActor(statsPopup);
         statsPopup.toFront();
     }
@@ -1429,28 +1354,13 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             hirePopup.remove();
         }
 
-        Table outer = new Table();
-        outer.setBackground(theme.panel);
-        outer.pad(4);
-
-        Table inner = new Table();
-
-        // Title bar
-        Table titleBar = new Table();
-        titleBar.setBackground(theme.titleBar);
-        titleBar.pad(8, 12, 8, 12);
-        titleBar.add(new Label("Babysitters", theme.titleStyle(fonts.font12))).expandX().left();
-
-        TextButton closeBtn = new TextButton("X", theme.dangerButtonStyle(fonts.font12));
-        closeBtn.addListener(new ClickListener() {
-            @Override public void clicked(InputEvent event, float x, float y) {
-                if (hirePopup != null) hirePopup.remove();
-                hirePopup = null;
-                if (hireDialogWasRunning) isPaused = false;
-            }
+        Table[] panel = buildPanel("Babysitters", () -> {
+            if (hirePopup != null) hirePopup.remove();
+            hirePopup = null;
+            if (hireDialogWasRunning) isPaused = false;
         });
-        titleBar.add(closeBtn).width(32).height(28);
-        inner.add(titleBar).fillX().padBottom(2).row();
+        Table outer = panel[0];
+        Table inner = panel[1];
 
         // ── Tab bar ──
         Table tabBarRow = new Table();
@@ -1473,7 +1383,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         tabBarRow.add(hireTabBtn).width(100).height(30).padRight(4);
         tabBarRow.add(stratTabBtn).width(100).height(30);
         tabBarRow.add().expandX();
-        inner.add(tabBarRow).fillX().row();
+        inner.add(tabBarRow).fillX().padBottom(8).row();
 
         // Content (scrollable)
         Table content = new Table();
@@ -1488,9 +1398,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             new com.badlogic.gdx.scenes.scene2d.ui.ScrollPane(content);
         hireScroll.setScrollingDisabled(false, false);
         hireScroll.setFadeScrollBars(false);
-        inner.add(hireScroll).grow().top().pad(8, 12, 12, 12).row();
-
-        outer.add(inner).grow();
+        inner.add(hireScroll).grow().top().row();
 
         // Fixed-size overlay with dim background
         Table overlay = new Table();
@@ -1506,42 +1414,26 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private void buildHireTab(Table content) {
         content.top().left().pad(8);
 
-        Label.LabelStyle nameStyle   = new Label.LabelStyle(fonts.font10, Color.WHITE);
-        Label.LabelStyle salaryStyle = new Label.LabelStyle(fonts.font7, new Color(1f, 1f, 0f, 1f));
-        Label.LabelStyle effStyle    = new Label.LabelStyle(fonts.font7, new Color(0.7f, 0.85f, 1f, 1f));
+        Label.LabelStyle nameStyle   = theme.bodyStyle(fonts.font10);
+        Label.LabelStyle salaryStyle = new Label.LabelStyle(fonts.font7, UITheme.PRICE_TEXT);
+        Label.LabelStyle effStyle    = theme.subtleStyle(fonts.font7);
         Label.LabelStyle redStyle    = new Label.LabelStyle(fonts.font7, new Color(1f, 0.35f, 0.35f, 1f));
-        Label.LabelStyle hiredLabel  = new Label.LabelStyle(fonts.font7, new Color(0.3f, 1f, 0.4f, 1f));
+        Label.LabelStyle hiredLabel  = new Label.LabelStyle(fonts.font7, new Color(0.24f, 0.55f, 0.31f, 1f));
 
-        Color cardBg     = new Color(0.18f, 0.24f, 0.52f, 1f);
-        Color cardHiredBg = new Color(0.14f, 0.30f, 0.22f, 1f);
-
-        TextButton.TextButtonStyle hireBtnStyle = new TextButton.TextButtonStyle();
-        hireBtnStyle.font = fonts.font7;
-        hireBtnStyle.fontColor = Color.WHITE;
-        hireBtnStyle.up   = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.15f, 0.45f, 0.2f, 1f)));
-        hireBtnStyle.down = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.1f, 0.35f, 0.15f, 1f)));
-
-        TextButton.TextButtonStyle dismissBtnStyle = new TextButton.TextButtonStyle();
-        dismissBtnStyle.font = fonts.font7;
-        dismissBtnStyle.fontColor = new Color(1f, 0.7f, 0.7f, 1f);
-        dismissBtnStyle.up   = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.5f, 0.12f, 0.12f, 1f)));
-        dismissBtnStyle.down = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.4f, 0.08f, 0.08f, 1f)));
+        TextButton.TextButtonStyle hireBtnStyle = theme.mintButtonStyle(fonts.font7);
+        TextButton.TextButtonStyle dismissBtnStyle = theme.dangerButtonStyle(fonts.font7);
 
         for (int i = 0; i < AVAILABLE_BABYSITTERS.length; i++) {
             Babysitter bs = AVAILABLE_BABYSITTERS[i];
-            Color bg = bs.hired ? cardHiredBg : cardBg;
-
             Table card = new Table();
-            card.setBackground(new TextureRegionDrawable(new TextureRegion(
-                makeColorTexture(bg.r, bg.g, bg.b, bg.a))));
+            card.setBackground(bs.hired ? theme.cardBgAlt : theme.cardBg);
             card.pad(10);
 
             // Portrait
             Texture portrait = new Texture(Gdx.files.internal(bs.portraitFile));
             com.badlogic.gdx.scenes.scene2d.ui.Image portraitImg = new com.badlogic.gdx.scenes.scene2d.ui.Image(portrait);
             Table portraitFrame = new Table();
-            portraitFrame.setBackground(new TextureRegionDrawable(new TextureRegion(
-                makeColorTexture(0.1f, 0.1f, 0.18f, 1f))));
+            portraitFrame.setBackground(theme.rowCellDark);
             portraitFrame.pad(3);
             portraitFrame.add(portraitImg).width(64).height(100);
             card.add(portraitFrame).padRight(10).top();
@@ -1610,14 +1502,10 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private void buildStrategyTab(Table content) {
         content.top().left().pad(12);
 
-        Label.LabelStyle white10 = new Label.LabelStyle(fonts.font10, Color.WHITE);
-        Label.LabelStyle white7  = new Label.LabelStyle(fonts.font7,  Color.WHITE);
-        Label.LabelStyle yellow10 = new Label.LabelStyle(fonts.font10, new Color(1f, 1f, 0f, 1f));
-        Label.LabelStyle headerStyle = new Label.LabelStyle(fonts.font7, new Color(0.75f, 0.82f, 1f, 1f));
-
-        Color cardBg     = new Color(0.18f, 0.24f, 0.52f, 1f);
-        Color cardBgAlt  = new Color(0.15f, 0.20f, 0.46f, 1f);
-        Color sectionBg  = new Color(0.12f, 0.18f, 0.42f, 1f);
+        Label.LabelStyle white10 = theme.bodyStyle(fonts.font10);
+        Label.LabelStyle white7  = theme.subtleStyle(fonts.font7);
+        Label.LabelStyle yellow10 = new Label.LabelStyle(fonts.font10, UITheme.PANEL_BORDER);
+        Label.LabelStyle headerStyle = new Label.LabelStyle(fonts.font7, UITheme.PANEL_BORDER);
 
         if (hires.isEmpty()) {
             content.add(new Label("No babysitters hired yet.", white10)).pad(20);
@@ -1636,11 +1524,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         boolean even = false;
         for (Babysitter bs : hires) {
             even = !even;
-            Color bg = even ? cardBg : cardBgAlt;
-
             Table card = new Table();
-            card.setBackground(new TextureRegionDrawable(new TextureRegion(
-                makeColorTexture(bg.r, bg.g, bg.b, bg.a))));
+            card.setBackground(even ? theme.cardBg : theme.cardBgAlt);
             card.pad(10, 14, 10, 14);
 
             // ── Row 1: Name + stamina bar ──
@@ -1670,8 +1555,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
             // ── Row 2: Assigned Babies section ──
             Table assignSection = new Table();
-            assignSection.setBackground(new TextureRegionDrawable(new TextureRegion(
-                makeColorTexture(sectionBg.r, sectionBg.g, sectionBg.b, 1f))));
+            assignSection.setBackground(theme.rowCell);
             assignSection.pad(6, 10, 6, 10);
 
             assignSection.add(new Label("ASSIGNED BABIES", headerStyle)).left().expandX().colspan(99).padBottom(4).row();
@@ -1683,11 +1567,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
                 TextButton.TextButtonStyle cbStyle = new TextButton.TextButtonStyle();
                 cbStyle.font = fonts.font7;
-                cbStyle.up = new TextureRegionDrawable(new TextureRegion(
-                    makeColorTexture(assigned ? 0.15f : 0.25f, assigned ? 0.40f : 0.25f, assigned ? 0.20f : 0.35f, 1f)));
-                cbStyle.down = new TextureRegionDrawable(new TextureRegion(
-                    makeColorTexture(0.3f, 0.3f, 0.45f, 1f)));
-                cbStyle.fontColor = assigned ? new Color(0.3f, 1f, 0.4f, 1f) : new Color(0.5f, 0.5f, 0.5f, 1f);
+                cbStyle.up = assigned ? theme.mintBtn : theme.secondaryBtn;
+                cbStyle.down = assigned ? theme.mintBtnDown : theme.secondaryBtnDown;
+                cbStyle.fontColor = assigned ? new Color(0.24f, 0.55f, 0.31f, 1f) : UITheme.BODY_TEXT;
 
                 TextButton cb = new TextButton(shortName, cbStyle);
                 Kid capturedKid = kid;
@@ -1708,8 +1590,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
             // ── Row 3: Task toggles ──
             Table taskSection = new Table();
-            taskSection.setBackground(new TextureRegionDrawable(new TextureRegion(
-                makeColorTexture(sectionBg.r, sectionBg.g, sectionBg.b, 1f))));
+            taskSection.setBackground(theme.rowCell);
             taskSection.pad(6, 10, 6, 10);
 
             taskSection.add(new Label("ALLOWED TASKS", headerStyle)).left().expandX().colspan(99).padBottom(4).row();
@@ -1731,11 +1612,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private void addStyledTaskToggle(Table row, Babysitter bs, String taskField, boolean enabled, String label) {
         TextButton.TextButtonStyle style = new TextButton.TextButtonStyle();
         style.font = fonts.font7;
-        style.up = new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(enabled ? 0.15f : 0.30f, enabled ? 0.40f : 0.15f, enabled ? 0.20f : 0.15f, 1f)));
-        style.down = new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(0.3f, 0.3f, 0.45f, 1f)));
-        style.fontColor = enabled ? new Color(0.3f, 1f, 0.4f, 1f) : new Color(0.6f, 0.3f, 0.3f, 1f);
+        style.up = enabled ? theme.mintBtn : theme.secondaryBtn;
+        style.down = enabled ? theme.mintBtnDown : theme.secondaryBtnDown;
+        style.fontColor = enabled ? new Color(0.24f, 0.55f, 0.31f, 1f) : UITheme.SUBTLE_TEXT;
 
         TextButton btn = new TextButton(label + (enabled ? ": ON" : ": OFF"), style);
         btn.addListener(new ClickListener() {
@@ -1947,7 +1826,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         for (int i = 0; i < speedButtons.size(); i++) {
             boolean active = SPEED_OPTIONS[i] == speedMultiplier;
             speedButtons.get(i).getStyle().up = active ? speedBgActive : speedBgNormal;
-            speedButtons.get(i).getLabel().setColor(active ? new Color(0.1f, 0.1f, 0.1f, 1f) : new Color(1f, 1f, 0f, 1f));
+            speedButtons.get(i).getStyle().over = active ? speedBgActive : theme.secondaryBtnOver;
+            speedButtons.get(i).getStyle().down = active ? theme.primaryBtnDown : theme.secondaryBtnDown;
+            speedButtons.get(i).getLabel().setColor(active ? Color.WHITE : UITheme.BODY_TEXT);
         }
 
         // Check win condition: retirement fund (750k default, 500k with EARLY_RETIREMENT)
@@ -2562,6 +2443,14 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         babysitterActor.setVisualHalfWidth(56f);
         babysitterActor.setVisualBottomPadding(50f);
         babysitterActor.setObstacles(kids);
+        if (arc == Archetype.INVESTOR) {
+            babysitterActor.setIdleAnimFrames(new String[]{
+                "babysitters/investor/south/phone_0.png",
+                "babysitters/investor/south/phone_1.png",
+                "babysitters/investor/south/phone_2.png",
+                "babysitters/investor/south/phone_3.png"
+            });
+        }
         stage.addActor(babysitterActor);
     }
 
@@ -2573,6 +2462,20 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                     { "babysitters/investor/north/idle.png", "babysitters/investor/north/walk_0.png", "babysitters/investor/north/walk_1.png", "babysitters/investor/north/walk_2.png", "babysitters/investor/north/walk_3.png", "babysitters/investor/north/walk_4.png", "babysitters/investor/north/walk_5.png" },
                     { "babysitters/investor/west/idle.png",  "babysitters/investor/west/walk_0.png",  "babysitters/investor/west/walk_1.png",  "babysitters/investor/west/walk_2.png",  "babysitters/investor/west/walk_3.png",  "babysitters/investor/west/walk_4.png",  "babysitters/investor/west/walk_5.png"  },
                     { "babysitters/investor/east/idle.png",  "babysitters/investor/east/walk_0.png",  "babysitters/investor/east/walk_1.png",  "babysitters/investor/east/walk_2.png",  "babysitters/investor/east/walk_3.png",  "babysitters/investor/east/walk_4.png",  "babysitters/investor/east/walk_5.png"  },
+                };
+            case NURTURER:
+                return new String[][] {
+                    { "babysitters/nurturer/south/idle.png", "babysitters/nurturer/south/walk_0.png", "babysitters/nurturer/south/walk_1.png", "babysitters/nurturer/south/walk_2.png", "babysitters/nurturer/south/walk_3.png", "babysitters/nurturer/south/walk_4.png", "babysitters/nurturer/south/walk_5.png" },
+                    { "babysitters/nurturer/north/idle.png", "babysitters/nurturer/north/walk_0.png", "babysitters/nurturer/north/walk_1.png", "babysitters/nurturer/north/walk_2.png", "babysitters/nurturer/north/walk_3.png", "babysitters/nurturer/north/walk_4.png", "babysitters/nurturer/north/walk_5.png" },
+                    { "babysitters/nurturer/west/idle.png",  "babysitters/nurturer/west/walk_0.png",  "babysitters/nurturer/west/walk_1.png",  "babysitters/nurturer/west/walk_2.png",  "babysitters/nurturer/west/walk_3.png",  "babysitters/nurturer/west/walk_4.png",  "babysitters/nurturer/west/walk_5.png"  },
+                    { "babysitters/nurturer/east/idle.png",  "babysitters/nurturer/east/walk_0.png",  "babysitters/nurturer/east/walk_1.png",  "babysitters/nurturer/east/walk_2.png",  "babysitters/nurturer/east/walk_3.png",  "babysitters/nurturer/east/walk_4.png",  "babysitters/nurturer/east/walk_5.png"  },
+                };
+            case HACKER:
+                return new String[][] {
+                    { "babysitters/schemer/south/idle.png", "babysitters/schemer/south/walk_0.png", "babysitters/schemer/south/walk_1.png", "babysitters/schemer/south/walk_2.png", "babysitters/schemer/south/walk_3.png", "babysitters/schemer/south/walk_4.png", "babysitters/schemer/south/walk_5.png" },
+                    { "babysitters/schemer/north/idle.png", "babysitters/schemer/north/walk_0.png", "babysitters/schemer/north/walk_1.png", "babysitters/schemer/north/walk_2.png", "babysitters/schemer/north/walk_3.png", "babysitters/schemer/north/walk_4.png", "babysitters/schemer/north/walk_5.png" },
+                    { "babysitters/schemer/west/idle.png",  "babysitters/schemer/west/walk_0.png",  "babysitters/schemer/west/walk_1.png",  "babysitters/schemer/west/walk_2.png",  "babysitters/schemer/west/walk_3.png",  "babysitters/schemer/west/walk_4.png",  "babysitters/schemer/west/walk_5.png"  },
+                    { "babysitters/schemer/east/idle.png",  "babysitters/schemer/east/walk_0.png",  "babysitters/schemer/east/walk_1.png",  "babysitters/schemer/east/walk_2.png",  "babysitters/schemer/east/walk_3.png",  "babysitters/schemer/east/walk_4.png",  "babysitters/schemer/east/walk_5.png"  },
                 };
             default:
                 return null; // use default hand-drawn sprite
@@ -2735,6 +2638,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private void onKidDied(Kid kid) {
         autoRepeatAction.remove(kid);
         actionQueue.removeIf(qa -> qa.kid == kid);
+        RelocateTask orphan = pendingRelocates.remove(kid);
+        if (orphan != null) cleanupGhost(orphan.ghost);
         runLog.add(kid.name + " died on day " + daysPassed + ".");
         if (!player.traitTree.has(Trait.GOLDEN_PARACHUTE)) {
             player.kidsBalance = Math.max(0, player.kidsBalance - 2000);
@@ -2795,61 +2700,28 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         Color borderCol = new Color(61/255f, 166/255f, 255/255f, 1f);
         Color rowBg     = new Color(70/255f, 104/255f, 235/255f, 1f);
 
-        Label.LabelStyle white12 = new Label.LabelStyle(fonts.font12, Color.WHITE);
-        Label.LabelStyle white7  = new Label.LabelStyle(fonts.font7,  Color.WHITE);
-        Label.LabelStyle yellow12 = new Label.LabelStyle(fonts.font12, new Color(1f,1f,0f,1f));
+        Label.LabelStyle white12 = theme.bodyStyle(fonts.font12);
+        Label.LabelStyle white7  = theme.subtleStyle(fonts.font7);
+        Label.LabelStyle yellow12 = new Label.LabelStyle(fonts.font12, UITheme.PANEL_BORDER);
 
         // Full-screen dark overlay
         Table overlay = new Table();
         overlay.setFillParent(true);
         overlay.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(darkBg.r, darkBg.g, darkBg.b, darkBg.a))));
 
-        // Outer border
-        Table outer = new Table();
-        outer.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(borderCol.r, borderCol.g, borderCol.b, 1f))));
-        outer.pad(3);
-
-        // Inner panel
-        Table inner = new Table();
-        inner.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(panelBg.r, panelBg.g, panelBg.b, 1f))));
-
-        // Title bar
-        Table titleBar = new Table();
-        titleBar.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(titleBg.r, titleBg.g, titleBg.b, 1f))));
-        titleBar.pad(8, 16, 8, 16);
-        titleBar.add(new Label("RUN STATUS", white12)).expandX().left();
-
-        TextButton.TextButtonStyle closeStyle = new TextButton.TextButtonStyle();
-        closeStyle.font = fonts.font12;
-        closeStyle.fontColor = Color.WHITE;
-        closeStyle.up = new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.7f,0.1f,0.1f,1f)));
-        TextButton closeBtn = new TextButton("X", closeStyle);
-        closeBtn.addListener(new ClickListener() {
-            @Override public void clicked(InputEvent event, float x, float y) {
-                overlay.remove();
-                if (wasRunning) isPaused = false;
-            }
+        Table[] panel = buildPanel("RUN STATUS", () -> {
+            overlay.remove();
+            if (wasRunning) isPaused = false;
         });
-        titleBar.add(closeBtn).width(28).height(28);
-        inner.add(titleBar).fillX().row();
+        Table outer = panel[0];
+        Table inner = panel[1];
 
-        // ── Tab bar (shop style) ──
         Table tabBarRow = new Table();
-        tabBarRow.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(0.18f, 0.22f, 0.50f, 1f))));
+        tabBarRow.setBackground(theme.tabBarBg);
         tabBarRow.pad(4, 12, 4, 12);
 
-        TextButton.TextButtonStyle activeTabStyle = new TextButton.TextButtonStyle();
-        activeTabStyle.font = fonts.font12;
-        activeTabStyle.fontColor = new Color(1f, 1f, 0f, 1f);
-        activeTabStyle.up = new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(titleBg.r, titleBg.g, titleBg.b, 1f)));
-
-        TextButton.TextButtonStyle inactiveTabStyle = new TextButton.TextButtonStyle();
-        inactiveTabStyle.font = fonts.font12;
-        inactiveTabStyle.fontColor = new Color(0.7f, 0.7f, 0.7f, 1f);
-        inactiveTabStyle.up = new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(0.22f, 0.28f, 0.55f, 1f)));
+        TextButton.TextButtonStyle activeTabStyle = theme.tabStyle(fonts.font12, true);
+        TextButton.TextButtonStyle inactiveTabStyle = theme.tabStyle(fonts.font12, false);
 
         TextButton babiesBtn = new TextButton("Babies", tab == 1 ? activeTabStyle : inactiveTabStyle);
         babiesBtn.addListener(new ClickListener() {
@@ -2867,12 +2739,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         tabBarRow.add(babiesBtn).width(90).height(28).padRight(4);
         tabBarRow.add(runInfoBtn).width(90).height(28);
         tabBarRow.add().expandX();
-        inner.add(tabBarRow).fillX().row();
-
-        // Separator
-        Table sep = new Table();
-        sep.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(0.2f, 0.2f, 0.2f, 1f))));
-        inner.add(sep).fillX().height(2).row();
+        inner.add(tabBarRow).fillX().padBottom(8).row();
 
         // Content (scrollable)
         Table content = (tab == 1) ? buildBabiesTab(white12, white7, yellow12, rowBg)
@@ -2881,15 +2748,13 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             new com.badlogic.gdx.scenes.scene2d.ui.ScrollPane(content);
         scroll.setScrollingDisabled(true, false); // horizontal disabled so cells fill the full panel width
         scroll.setFadeScrollBars(false);
-        inner.add(scroll).grow().top().pad(8, 12, 12, 12).row();
-
-        outer.add(inner).grow();
+        inner.add(scroll).grow().top().row();
         overlay.add(outer).width(WORLD_WIDTH * 0.88f).height(WORLD_HEIGHT * 0.88f);
         stage.addActor(overlay);
     }
 
     private Table buildRunTab(Label.LabelStyle white12, Label.LabelStyle white7, Label.LabelStyle yellow12, Color rowBg) {
-        Label.LabelStyle green12 = new Label.LabelStyle(fonts.font12, new Color(0.3f, 1f, 0.3f, 1f));
+        Label.LabelStyle green12 = new Label.LabelStyle(fonts.font12, UITheme.PRICE_TEXT);
         Label.LabelStyle red12   = new Label.LabelStyle(fonts.font12, new Color(1f, 0.35f, 0.35f, 1f));
 
         // ── Left column: Trait + Income ──
@@ -2899,7 +2764,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         Archetype arc = player.traitTree.archetype;
         leftCol.add(new Label("ARCHETYPE", white12)).left().expandX().fillX().padBottom(6).row();
         Table archetypeCard = new Table();
-        archetypeCard.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(rowBg.r, rowBg.g, rowBg.b, 1f))));
+        archetypeCard.setBackground(theme.cardBg);
         archetypeCard.pad(10, 14, 10, 14);
         if (arc != null) {
             archetypeCard.add(new Label(arc.displayName, yellow12)).left().expandX().fillX().row();
@@ -2915,7 +2780,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                               TraitTree.MAX_TRAITS + ")", white12))
             .left().expandX().fillX().padBottom(6).row();
         Table traitsCard = new Table();
-        traitsCard.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(rowBg.r, rowBg.g, rowBg.b, 1f))));
+        traitsCard.setBackground(theme.cardBg);
         traitsCard.pad(10, 14, 10, 14);
         if (player.traitTree.unlocked.isEmpty()) {
             traitsCard.add(new Label("None yet.", white7)).left();
@@ -2933,7 +2798,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
         leftCol.add(new Label("MONTHLY INCOME", white12)).left().expandX().fillX().padBottom(6).row();
         Table incomeCard = new Table();
-        incomeCard.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(rowBg.r, rowBg.g, rowBg.b, 1f))));
+        incomeCard.setBackground(theme.cardBg);
         incomeCard.pad(10, 14, 10, 14);
         incomeCard.defaults().padBottom(4);
 
@@ -2953,7 +2818,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         divider.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(1f, 1f, 1f, 0.2f))));
         incomeCard.add(divider).colspan(2).expandX().fillX().height(1).padTop(4).padBottom(4).row();
         Label.LabelStyle netStyle = new Label.LabelStyle(fonts.font12,
-            netKidsBudget >= 0 ? new Color(0.3f, 1f, 0.3f, 1f) : new Color(1f, 0.35f, 0.35f, 1f));
+            netKidsBudget >= 0 ? UITheme.PRICE_TEXT : new Color(1f, 0.35f, 0.35f, 1f));
         incomeCard.add(new Label("Net kids budget / month:", white12)).left().expandX();
         incomeCard.add(new Label((netKidsBudget >= 0 ? "+$" : "-$") + Math.abs(netKidsBudget), netStyle)).right().row();
         if (hiringCostPenalty > 0) {
@@ -2972,10 +2837,12 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             if (!u.purchased) continue;
             anyUpgrade = true;
             Table uRow = new Table();
-            uRow.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(rowBg.r, rowBg.g, rowBg.b, 1f))));
+            uRow.setBackground(theme.cardBg);
             uRow.pad(6, 14, 6, 14);
             uRow.add(new Label(u.name, yellow12)).left().expandX();
-            uRow.add(new Label(u.description, white7)).right();
+            Label upgradeDesc = new Label(u.description, white7);
+            upgradeDesc.setWrap(true);
+            uRow.add(upgradeDesc).right().expandX().fillX();
             rightCol.add(uRow).expandX().fillX().padBottom(4).row();
         }
         if (!anyUpgrade) {
@@ -3015,10 +2882,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         boolean heli = player.traitTree.has(Trait.DIAGNOSIS);
 
         // Tab background = the border/grid colour — 1-2 px gaps between cells expose it
-        Color borderCol = new Color(0.06f, 0.10f, 0.22f, 1f);
-        Color headerCol = new Color(0.15f, 0.22f, 0.50f, 1f);
-        tab.setBackground(new TextureRegionDrawable(new TextureRegion(
-            makeColorTexture(borderCol.r, borderCol.g, borderCol.b, 1f))));
+        Color headerCol = UITheme.PANEL_BORDER;
+        tab.setBackground(theme.divider);
         tab.pad(1);
 
         String[] cols = {"Name","Age","HP","Food","Bath","Zzz","Happy",
@@ -3033,7 +2898,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             cellBox.setBackground(new TextureRegionDrawable(new TextureRegion(
                 makeColorTexture(headerCol.r, headerCol.g, headerCol.b, 1f))));
             cellBox.pad(9, i == 0 ? 14 : 2, 9, 2);
-            Label.LabelStyle hs = new Label.LabelStyle(fonts.font7, new Color(0.8f, 0.85f, 1f, 1f));
+            Label.LabelStyle hs = new Label.LabelStyle(fonts.font7, Color.WHITE);
             Label hLabel = new Label(cols[i], hs);
             if (i != 0) hLabel.setAlignment(com.badlogic.gdx.utils.Align.center);
             cellBox.add(hLabel).minWidth(minW[i]).expandX().fillX();
@@ -3046,9 +2911,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         boolean even = false;
         for (Kid k : kids) {
             even = !even;
-            Color bg = k.dead ? new Color(0.4f, 0.1f, 0.1f, 1f)
-                : even ? new Color(rowBg.r, rowBg.g, rowBg.b, 0.95f)
-                : new Color(rowBg.r * 0.85f, rowBg.g * 0.85f, rowBg.b * 0.85f, 0.95f);
+            Color bg = k.dead ? new Color(0.70f, 0.42f, 0.38f, 1f)
+                : even ? new Color(UITheme.PANEL_BG)
+                : new Color(0.98f, 0.91f, 0.84f, 1f);
             boolean revealPerf = heli || performanceAssessedKids.contains(k);
 
             int[] statVals = {
@@ -3076,7 +2941,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 if (k.dead) {
                     textColor = new Color(0.5f, 0.5f, 0.5f, 1f);
                 } else if (i <= 1 || statVals[i] < 0) {
-                    textColor = Color.WHITE;
+                    textColor = UITheme.BODY_TEXT;
                 } else {
                     textColor = statColor(statVals[i]);
                 }
@@ -3186,7 +3051,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             content.clearChildren();
             content.defaults().reset();
 
-            Label.LabelStyle white12opts = new Label.LabelStyle(fonts.font12, Color.WHITE);
+            Label.LabelStyle white12opts = new Label.LabelStyle(fonts.font12, UITheme.BODY_TEXT);
 
             // Slider style
             Pixmap bgPix = new Pixmap(1, 6, Pixmap.Format.RGBA8888);
@@ -3256,7 +3121,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 String resKey   = opt[1];
                 TextButton.TextButtonStyle resStyle = new TextButton.TextButtonStyle();
                 resStyle.font = fonts.font12;
-                resStyle.fontColor = resKey.equals(currentRes) ? Color.YELLOW : Color.WHITE;
+                resStyle.fontColor = resKey.equals(currentRes) ? UITheme.PANEL_BORDER : UITheme.BODY_TEXT;
                 TextButton resBtn = new TextButton(resLabel, resStyle);
                 resBtn.addListener(new ClickListener() {
                     @Override public void clicked(InputEvent e, float x, float y) {
@@ -3277,7 +3142,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                     final int monIdx = mi;
                     TextButton.TextButtonStyle mStyle = new TextButton.TextButtonStyle();
                     mStyle.font = fonts.font12;
-                    mStyle.fontColor = (mi == currentMonitor) ? Color.YELLOW : Color.WHITE;
+                    mStyle.fontColor = (mi == currentMonitor) ? UITheme.PANEL_BORDER : UITheme.BODY_TEXT;
                     TextButton monBtn = new TextButton("Monitor " + (mi + 1), mStyle);
                     monBtn.addListener(new ClickListener() {
                         @Override public void clicked(InputEvent e, float x, float y) {

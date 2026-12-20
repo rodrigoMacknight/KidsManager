@@ -24,8 +24,9 @@ import com.badlogic.gdx.utils.viewport.ExtendViewport;
 import com.badlogic.gdx.utils.viewport.Viewport;
 import com.mygdx.kidsmanager.service.SoftwareCursor;
 import com.mygdx.kidsmanager.service.UITheme;
+import com.mygdx.kidsmanager.view.PanelFactory;
 public class MainMenuScreen extends ScreenAdapter {
-	public static final String VERSION = "v0.06";
+	public static final String VERSION = "v0.07";
 
 	private static final float WORLD_WIDTH = 1280f;
 	private static final float WORLD_HEIGHT = 720f;
@@ -205,31 +206,16 @@ public class MainMenuScreen extends ScreenAdapter {
 	}
 
 	private void showOptionsOverlay() {
-		// Dim overlay
-		Table overlay = new Table();
-		overlay.setFillParent(true);
-		overlay.setBackground(theme.overlayDim);
-
-		// Panel (cream w/ coral border)
-		Table panel = new Table();
-		panel.setBackground(theme.panel);
-		panel.pad(4);
-
-		// Title bar
-		Table titleBar = new Table();
-		titleBar.setBackground(theme.titleBar);
-		titleBar.pad(10, 20, 10, 20);
-		titleBar.add(new Label("Options", theme.titleStyle(menuFont))).expandX().center();
-		panel.add(titleBar).fillX().padBottom(4).row();
+		Table overlay = PanelFactory.createOverlay(theme);
+		PanelFactory.PanelRefs panel = PanelFactory.createPanel(theme, menuFont, "Options", overlay::remove);
 
 		// Scrollable options content (audioManager is null — main menu has no live audio)
 		Table content = com.mygdx.kidsmanager.view.OptionsPanel.build(menuFont, menuFont, null, 340f);
 		ScrollPane scroll = new ScrollPane(content);
 		scroll.setScrollingDisabled(true, false);
 		scroll.setFadeScrollBars(false);
-		panel.add(scroll).width(400).height(460).row();
+		panel.content.add(scroll).width(400).height(460).row();
 
-		// Close button
 		Table btnRow = new Table();
 		btnRow.pad(10);
 		TextButton closeBtn = new TextButton("Close", createButtonStyle());
@@ -240,31 +226,17 @@ public class MainMenuScreen extends ScreenAdapter {
 			}
 		});
 		btnRow.add(closeBtn).width(160).height(44);
-		panel.add(btnRow).center().row();
+		panel.content.add(btnRow).center().padTop(8).row();
 
-		overlay.add(panel);
+		panel.root.pack();
+		overlay.add(panel.root).center();
 		stage.addActor(overlay);
 	}
 
 	private void showHowToPlay() {
-		// Dim overlay
-		Table overlay = new Table();
-		overlay.setFillParent(true);
-		overlay.setBackground(theme.overlayDim);
+		Table overlay = PanelFactory.createOverlay(theme);
+		PanelFactory.PanelRefs panel = PanelFactory.createPanel(theme, menuFont, "How to Play", overlay::remove);
 
-		// Panel (cream w/ coral border)
-		Table panel = new Table();
-		panel.setBackground(theme.panel);
-		panel.pad(4);
-
-		// Title bar
-		Table titleBar = new Table();
-		titleBar.setBackground(theme.titleBar);
-		titleBar.pad(10, 20, 10, 20);
-		titleBar.add(new Label("How to Play", theme.titleStyle(menuFont))).expandX().center();
-		panel.add(titleBar).fillX().padBottom(4).row();
-
-		// Scrollable content
 		Table content = new Table();
 		content.pad(20, 28, 20, 28);
 		content.left();
@@ -323,9 +295,8 @@ public class MainMenuScreen extends ScreenAdapter {
 		ScrollPane scroll = new ScrollPane(content);
 		scroll.setScrollingDisabled(true, false);
 		scroll.setFadeScrollBars(false);
-		panel.add(scroll).width(680).height(440).row();
+		panel.content.add(scroll).width(680).height(440).row();
 
-		// Close button
 		Table btnRow = new Table();
 		btnRow.pad(10);
 		TextButton closeBtn = new TextButton("Got it!", createButtonStyle());
@@ -336,9 +307,10 @@ public class MainMenuScreen extends ScreenAdapter {
 			}
 		});
 		btnRow.add(closeBtn).width(160).height(44);
-		panel.add(btnRow).center().row();
+		panel.content.add(btnRow).center().padTop(8).row();
 
-		overlay.add(panel);
+		panel.root.pack();
+		overlay.add(panel.root).center();
 		stage.addActor(overlay);
 	}
 

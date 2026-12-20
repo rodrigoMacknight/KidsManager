@@ -2,7 +2,7 @@ package com.mygdx.kidsmanager.domain;
 
 public enum Archetype {
     NURTURER(
-        "The Nurturer",
+        "The Caregiver",
         "Every child deserves to be loved.",
         "You genuinely care. Your strength is keeping kids alive, healthy, and happy.\n" +
         "Three builds: Healer, Empath, Multitasker."
@@ -13,11 +13,11 @@ public enum Archetype {
         "You're here for the money. Kids are assets, babysitters are employees.\n" +
         "Three builds: Tycoon, Optimizer, Gambler."
     ),
-    SCHEMER(
-        "The Schemer",
-        "Rules are for people who can't think of something better.",
-        "You bend the system. Morally gray, manipulative, high-risk.\n" +
-        "Three builds: Manipulator, Hustler, Saboteur."
+    HACKER(
+        "The Hacker",
+        "The system is just code. Code can be exploited.",
+        "You find the edge cases in every system — kids, money, babysitters.\n" +
+        "Three builds: Social Engineer, Exploit, Zero Day."
     );
 
     public final String displayName;
