@@ -35,7 +35,24 @@ public class TraitTree {
     }
 
     public boolean canPickMore() {
-        return totalPicks() < MAX_TRAITS;
+        return totalPicks() < maxTraits();
+    }
+
+    /** Trait limit. MASTER_PLAN's two extra picks don't use up regular slots. */
+    public int maxTraits() {
+        return MAX_TRAITS + (has(Trait.MASTER_PLAN) ? 2 : 0);
+    }
+
+    /** A Schemer trait bonus, 50% bigger with KINGPIN. */
+    public float schemer(float bonus) {
+        return has(Trait.KINGPIN) ? bonus * 1.5f : bonus;
+    }
+
+    /** Tier 1-2 options offered by MASTER_PLAN. */
+    public List<Trait> masterPlanOptions() {
+        List<Trait> opts = availableOptions();
+        opts.removeIf(t -> t.tier > 2);
+        return opts;
     }
 
     /** Highest tier currently unlocked given total picks so far. */

@@ -6,6 +6,7 @@ import com.badlogic.gdx.graphics.Pixmap;
 import com.badlogic.gdx.graphics.Texture;
 import com.badlogic.gdx.graphics.g2d.Batch;
 import com.badlogic.gdx.scenes.scene2d.Actor;
+import com.badlogic.gdx.scenes.scene2d.Touchable;
 
 /**
  * A semi-transparent "shadow" of a kid, shown at the target position
@@ -24,6 +25,8 @@ public class KidGhost extends Actor {
         this.kidTexture = kidTexture;
         setPosition(x, y);
         setSize(width, height);
+        // Only a marker: clicks and drags must reach whatever is underneath
+        setTouchable(Touchable.disabled);
         this.borderTexture = createDottedBorder((int) width, (int) height);
     }
 

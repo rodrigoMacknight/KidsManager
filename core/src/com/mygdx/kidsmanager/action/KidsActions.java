@@ -10,47 +10,87 @@ import java.util.Random;
 public class KidsActions {
     private static final Random rng = new Random();
 
-    public static int exercisePrice = 120;
-    public static int studyPrice = 120;
-    public static int guitarPrice = 120;
-    public static int socializePrice = 80;
-    public static int playWithPrice = 0;
-    public static int playVideoGamePrice = 80;
-    public static int sleepPrice = 0;
-    public static int spankPrice = 0;
-    public static int foodCost = 20;
-    public static int bathCost = 10;
-    public static int medicCost = 2000;
-    public static int psychatristCost = 2000;
+    public static int exercisePrice;
+    public static int studyPrice;
+    public static int guitarPrice;
+    public static int socializePrice;
+    public static int playWithPrice;
+    public static int playVideoGamePrice;
+    public static int sleepPrice;
+    public static int spankPrice;
+    public static int foodCost;
+    public static int bathCost;
+    public static int medicCost;
+    public static int psychatristCost;
 
     // Global multiplier applied to all action durations — increase to make actions slower
     public static float actionTimeMultiplier = 1.2f;
 
     // Upgrade bonuses (modified by shop purchases)
-    public static int   feedHungerBonus      = 0;  // extra hunger restored on feed
-    public static int   feedHealthBonus      = 0;  // extra health on feed
-    public static int   batheHappinessBonus  = 0;  // happiness bonus on bathe
-    public static int   sleepHealthBonus     = 0;  // extra health on sleep
-    public static int   spankSubmissionBonus = 0;  // extra submission on spank
-    public static int   playHappinessBonus   = 0;  // extra happiness on play
-    public static int   playCreativityBonus  = 0;  // creativity gained on play (0 = none)
-    public static boolean videoGameUnlocked  = false; // requires Game Console from shop
-    public static int   videoGameHappinessBonus = 0;  // extra happiness on videogame
-    public static int   videoGameMentalBonus    = 0;  // extra mental health on videogame
+    public static int   feedHungerBonus;  // extra hunger restored on feed
+    public static int   feedHealthBonus;  // extra health on feed
+    public static int   batheHappinessBonus;  // happiness bonus on bathe
+    public static int   sleepHealthBonus;  // extra health on sleep
+    public static int   spankSubmissionBonus;  // extra submission on spank
+    public static int   playHappinessBonus;  // extra happiness on play
+    public static int   playCreativityBonus;  // creativity gained on play (0 = none)
+    public static boolean videoGameUnlocked; // requires Game Console from shop
+    public static int   videoGameHappinessBonus;  // extra happiness on videogame
+    public static int   videoGameMentalBonus;  // extra mental health on videogame
 
     // How long each action takes once the babysitter is next to the kid (real seconds)
-    public static float feedTime         = 3f  * actionTimeMultiplier;
-    public static float batheTime        = 4f  * actionTimeMultiplier;
-    public static float sleepTime        = 5f  * actionTimeMultiplier;
-    public static float spankTime        = 2f  * actionTimeMultiplier;
-    public static float playTime         = 4f  * actionTimeMultiplier;
-    public static float socializeTime    = 4f  * actionTimeMultiplier;
-    public static float exerciseTime     = 5f  * actionTimeMultiplier;
-    public static float studyTime        = 5f  * actionTimeMultiplier;
-    public static float musicTime        = 4f  * actionTimeMultiplier;
-    public static float videogameTime    = 3f  * actionTimeMultiplier;
-    public static float doctorTime       = 6f  * actionTimeMultiplier;
-    public static float psychiatristTime = 6f  * actionTimeMultiplier;
+    public static float feedTime;
+    public static float batheTime;
+    public static float sleepTime;
+    public static float spankTime;
+    public static float playTime;
+    public static float socializeTime;
+    public static float exerciseTime;
+    public static float studyTime;
+    public static float musicTime;
+    public static float videogameTime;
+    public static float doctorTime;
+    public static float psychiatristTime;
+
+    static { resetForNewRun(); }
+
+    /** Base values. Shop upgrades change these fields, so every run must start from here. */
+    public static void resetForNewRun() {
+        exercisePrice = 120;
+        studyPrice = 120;
+        guitarPrice = 120;
+        socializePrice = 80;
+        playWithPrice = 0;
+        playVideoGamePrice = 80;
+        sleepPrice = 0;
+        spankPrice = 0;
+        foodCost = 20;
+        bathCost = 10;
+        medicCost = 2000;
+        psychatristCost = 2000;
+        feedHungerBonus = 0;
+        feedHealthBonus = 0;
+        batheHappinessBonus = 0;
+        sleepHealthBonus = 0;
+        spankSubmissionBonus = 0;
+        playHappinessBonus = 0;
+        playCreativityBonus = 0;
+        videoGameUnlocked = false;
+        videoGameHappinessBonus = 0;
+        videoGameMentalBonus = 0;
+        feedTime = 3f * actionTimeMultiplier;
+        batheTime = 4f * actionTimeMultiplier;
+        sleepTime = 5f * actionTimeMultiplier;
+        spankTime = 2f * actionTimeMultiplier;
+        playTime = 4f * actionTimeMultiplier;
+        socializeTime = 4f * actionTimeMultiplier;
+        exerciseTime = 5f * actionTimeMultiplier;
+        studyTime = 5f * actionTimeMultiplier;
+        musicTime = 4f * actionTimeMultiplier;
+        videogameTime = 3f * actionTimeMultiplier;
+        doctorTime = 6f * actionTimeMultiplier;
+        psychiatristTime = 6f * actionTimeMultiplier;
+    }
 
     /**
      * Checks if the babysitter can perform a paid action on the kid.
@@ -76,8 +116,14 @@ public class KidsActions {
 
         // Low mental health doubles submission loss per action
         int submissionLoss = (kid.mentalHealth < 30) ? 8 : 4;
-        kid.submission = Math.max(0, kid.submission - submissionLoss);
+        loseSubmission(kid, submissionLoss);
         return null;
+    }
+
+    /** UNCONDITIONAL_LOVE: happy kids don't resent being cared for. */
+    private static void loseSubmission(Kid kid, int amount) {
+        if (kid.happiness >= 80 && PlayScreen.player.traitTree.has(Trait.UNCONDITIONAL_LOVE)) return;
+        kid.submission = Math.max(0, kid.submission - amount);
     }
 
     public static String feed(Kid kid) {
@@ -106,7 +152,7 @@ public class KidsActions {
         if (kid == null || kid.dead) return "Invalid child.";
         if (kid.submission < 30) return "The child is not submissive enough.";
         kid.energy = 100;
-        kid.submission = Math.max(0, kid.submission - 4);
+        loseSubmission(kid, 4);
         if (sleepHealthBonus > 0)
             kid.health = Math.min(100, kid.health + sleepHealthBonus);
         return null;
@@ -119,14 +165,16 @@ public class KidsActions {
         // Iron Fist: +50% submission boost
         int submissionBoost = 20 + spankSubmissionBonus;
         if (PlayScreen.player.traitTree.has(Trait.IRON_FIST)) {
-            submissionBoost = (int)(submissionBoost * 1.5f);
+            submissionBoost = (int)(submissionBoost * (1f + PlayScreen.player.traitTree.schemer(0.5f)));
         }
 
+        // Stockholm Syndrome: no damage to kids who already had 50+ submission
+        boolean unharmed = kid.submission >= 50 && PlayScreen.player.traitTree.has(Trait.STOCKHOLM_SYNDROME);
         kid.submission = Math.min(100, kid.submission + submissionBoost);
-        // Stockholm Syndrome: kids >70 submission don't lose happiness from spanks
-        // (spank currently doesn't reduce happiness directly, kept as a no-op hook)
-        kid.mentalHealth -= 2;
-        kid.health -= 2;
+        if (!unharmed) {
+            kid.mentalHealth -= 2;
+            kid.health -= 2;
+        }
         return null;
     }
 
@@ -155,7 +203,7 @@ public class KidsActions {
 
         // DIAGNOSED_AUTISM: socialize costs 2x
         int cost = socializePrice;
-        if (kid.status == KidStatus.DIAGNOSED_AUTISM) {
+        if (kid.suffers(KidStatus.DIAGNOSED_AUTISM)) {
             cost *= 2;
         }
 
@@ -166,7 +214,7 @@ public class KidsActions {
         int socialBoost = (int)(40 + (aliveCount - 2) * 15);
 
         // DIAGNOSED_AUTISM: socialize gives half the social bonus
-        if (kid.status == KidStatus.DIAGNOSED_AUTISM) {
+        if (kid.suffers(KidStatus.DIAGNOSED_AUTISM)) {
             socialBoost /= 2;
         }
 
@@ -234,18 +282,52 @@ public class KidsActions {
         return null;
     }
 
-    /** Apply trait-based time modifiers to an action duration. */
-    public static float applyTimeTraits(float baseTime) {
-        float t = baseTime;
+    /** Final duration of an action done by the player. */
+    public static float playerActionTime(Kid kid, String actionName, float time) {
+        // Shortcuts: half the time (the 20% weaker effect is applied by PlayScreen.weakenGains)
+        if (PlayScreen.player.traitTree.has(Trait.SHORTCUTS)) time *= 0.5f;
         // Quick Hands: all player actions take 20% less time
-        if (PlayScreen.player.traitTree.has(Trait.QUICK_HANDS)) {
-            t *= 0.8f;
+        if (PlayScreen.player.traitTree.has(Trait.QUICK_HANDS)) time *= 0.8f;
+        return time * routineRate(actionName) * obedienceRate(kid);
+    }
+
+    /** Final duration of an action done by a hired babysitter. */
+    public static float hireActionTime(Kid kid, String actionName, float time) {
+        // Double Shift: hired babysitters take 20% less time
+        if (PlayScreen.player.traitTree.has(Trait.DOUBLE_SHIFT)) time *= 0.8f;
+        return time * routineRate(actionName) * obedienceRate(kid);
+    }
+
+    /** Obedience Training: kids with 70+ submission cooperate, so actions take 25% less time. */
+    private static float obedienceRate(Kid kid) {
+        boolean obedient = kid.submission >= 70 && PlayScreen.player.traitTree.has(Trait.OBEDIENCE_TRAINING);
+        return obedient ? 1f - PlayScreen.player.traitTree.schemer(0.25f) : 1f;
+    }
+
+    /** Black market items (UNDERGROUND_NETWORK). Share one cooldown. */
+    public static final int BLACK_MARKET_COOLDOWN = 30;
+    public static final String[][] BLACK_MARKET = {
+        {"Miracle Syrup",     "All kids +50 Health. Don't read the label", "1500"},
+        {"Sugar Rush",        "All kids +50 Happiness. Contains some sugar", "1500"},
+        {"Offshore Transfer", "Moves $3000 to your personal savings. Bank keeps $1000", "4000"},
+    };
+
+    public static void buyBlackMarketItem(int index) {
+        PlayScreen.player.kidsBalance -= Integer.parseInt(BLACK_MARKET[index][2]);
+        PlayScreen.player.blackMarketCd = BLACK_MARKET_COOLDOWN;
+        PlayScreen.runLog.add("Black market: bought " + BLACK_MARKET[index][0] + ".");
+        if (index == 2) { PlayScreen.player.balance += 3000; return; }
+        for (Kid k : PlayScreen.kids) {
+            if (k.dead) continue;
+            if (index == 0) k.health = Math.min(100, k.health + 50);
+            else            k.happiness = Math.min(k.happinessLimit(), k.happiness + 50);
         }
-        // Shortcuts: instant actions (but effects reduced 20% — handled by callers if needed)
-        if (PlayScreen.player.traitTree.has(Trait.SHORTCUTS)) {
-            t = 0.3f;
-        }
-        return t;
+    }
+
+    /** Efficient Routine: Feed and Bath take 30% less time for everyone. */
+    private static float routineRate(String actionName) {
+        boolean routine = "Feed".equals(actionName) || "Bathe".equals(actionName);
+        return routine && PlayScreen.player.traitTree.has(Trait.EFFICIENT_ROUTINE) ? 0.7f : 1f;
     }
 
     /** Apply trait-based cost modifiers to an action price. */
@@ -263,7 +345,7 @@ public class KidsActions {
         return (int) p;
     }
 
-    public static float getModifiedFeedTime()    { return applyTimeTraits(feedTime); }
-    public static float getModifiedSleepTime()   { return applyTimeTraits(sleepTime); }
-    public static float getModifiedExerciseTime(){ return applyTimeTraits(exerciseTime); }
+    public static float getModifiedFeedTime()    { return feedTime; }
+    public static float getModifiedSleepTime()   { return sleepTime; }
+    public static float getModifiedExerciseTime(){ return exerciseTime; }
 }

@@ -194,12 +194,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         // Reset all static state so a new instance starts clean
         hires.clear();
         runLog.clear();
-        for (Babysitter bs : AVAILABLE_BABYSITTERS) { bs.hired = false; bs.actor = null; }
-        KidsActions.feedHungerBonus      = 0;
-        KidsActions.feedHealthBonus      = 0;
-        KidsActions.batheHappinessBonus  = 0;
-        KidsActions.sleepHealthBonus     = 0;
-        KidsActions.spankSubmissionBonus = 0;
+        performanceAssessedKids.clear();
+        for (Babysitter bs : AVAILABLE_BABYSITTERS) bs.resetForNewRun();
+        KidsActions.resetForNewRun();
         speedMultiplier = Gdx.app.getPreferences("KidsManagerSave").getFloat("settings.defaultSpeed", 1f);
         isPaused = false;
         selectedKid = null;
@@ -253,7 +250,12 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                     float clampedY = Math.max(FLOOR_MIN_Y, Math.min(y, FLOOR_MAX_Y));
                     if (babysitterBusy) {
                         // Babysitter is mid-dispatch — walk to floor first, then resume queue
-                        babysitterActor.moveToAndDo(clampedX, clampedY, () -> dispatchNextAction());
+                        // (an interrupted relocate is resumed, otherwise its ghost and kid would be stranded)
+                        final RelocateTask interrupted = activeRelocate;
+                        babysitterActor.moveToAndDo(clampedX, clampedY, () -> {
+                            if (interrupted != null) interrupted.action.run();
+                            else dispatchNextAction();
+                        });
                     } else {
                         babysitterActor.moveTo(clampedX, clampedY);
                     }
@@ -446,11 +448,26 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         stage.addActor(commandBar);
     }
 
+    /** Monthly salary of a babysitter after discounts. */
+    private static int salaryOf(Babysitter bs) {
+        float pay = bs.salary;
+        // Investor T1 — BULK_DISCOUNT: babysitter salaries are 25% lower.
+        if (player.traitTree.has(Trait.BULK_DISCOUNT)) pay *= 0.75f;
+        // Schemer T1 — FAKE_REFERENCES: babysitter salaries are 25% lower.
+        if (player.traitTree.has(Trait.FAKE_REFERENCES)) pay *= 1f - player.traitTree.schemer(0.25f);
+        return (int) pay;
+    }
+
+    /** Monthly kids budget income. Schemer T2 — OVERCHARGE_ELON: +20%. */
+    private static float kidsBudgetIncome() {
+        float bonus = player.traitTree.has(Trait.OVERCHARGE_ELON) ? player.traitTree.schemer(0.2f) : 0f;
+        return player.kidsSalary * (1f + bonus);
+    }
+
     private void updateBudgetTooltip() {
-        int income = (int) player.kidsSalary;
+        int income = (int) kidsBudgetIncome();
         int outcome = 0;
-        boolean bulkDiscount = player.traitTree.has(Trait.BULK_DISCOUNT);
-        for (Babysitter bs : hires) outcome += bulkDiscount ? (int) (bs.salary * 0.75f) : bs.salary;
+        for (Babysitter bs : hires) outcome += salaryOf(bs);
 
         tooltipIncomeLabel.setText("Income   +$" + income + "/mo");
         tooltipOutcomeLabel.setText("Sitters  -$" + outcome + "/mo");
@@ -565,10 +582,38 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     }
 
     private void enqueueAction(Kid kid, String actionName, float actionTime, ActionOnKid action, boolean repeat) {
+        actionTime = KidsActions.playerActionTime(kid, actionName, actionTime);
+        if (player.traitTree.has(Trait.SHORTCUTS)) action = weakenGains(kid, action);
         actionQueue.add(new QueuedAction(kid, actionName, actionTime, action, repeat));
         GameLog.queue("Added " + actionName + " for " + kid.name + " (queue size: " + actionQueue.size() + ")");
         refreshQueueDisplay();
         if (!babysitterBusy) dispatchNextAction();
+    }
+
+    /** SHORTCUTS: whatever the action improves, it improves 20% less. Costs stay the same. */
+    private static ActionOnKid weakenGains(Kid kid, ActionOnKid action) {
+        return () -> {
+            int health = kid.health, hunger = kid.hunger, higiene = kid.higiene, energy = kid.energy;
+            int happiness = kid.happiness, submission = kid.submission, social = kid.social, mental = kid.mentalHealth;
+            int intelligence = kid.intelligence, fitness = kid.fitness, creativity = kid.creativity;
+            String error = action.perform();
+            kid.health       = weaker(health, kid.health);
+            kid.hunger       = weaker(hunger, kid.hunger);
+            kid.higiene      = weaker(higiene, kid.higiene);
+            kid.energy       = weaker(energy, kid.energy);
+            kid.happiness    = weaker(happiness, kid.happiness);
+            kid.submission   = weaker(submission, kid.submission);
+            kid.social       = weaker(social, kid.social);
+            kid.mentalHealth = weaker(mental, kid.mentalHealth);
+            kid.intelligence = weaker(intelligence, kid.intelligence);
+            kid.fitness      = weaker(fitness, kid.fitness);
+            kid.creativity   = weaker(creativity, kid.creativity);
+            return error;
+        };
+    }
+
+    private static int weaker(int before, int after) {
+        return after > before ? before + Math.round((after - before) * 0.8f) : after;
     }
 
     /** Dispatches the next action from the queue to the babysitter. */
@@ -587,6 +632,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             RelocateTask rt = pendingRelocates.remove(qa.kid);
             if (rt != null) {
                 GameLog.action("Dispatching Relocate for " + qa.kid.name);
+                activeRelocate = rt;
                 rt.action.run();
             } else {
                 // Stale relocate entry — skip
@@ -636,24 +682,34 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         // Build the multi-step relocate as a Runnable stored in pendingRelocates
         Runnable relocateAction = () -> {
             babysitterBusy = true;
-            float kidCX = kid.getX() + kid.getWidth() / 2;
-            float kidCY = kid.getY() + kid.getHeight() / 2;
-
-            // Phase 1: walk to the kid
-            babysitterActor.moveToAndDo(kidCX, kidCY, () -> {
-                if (kid.dead) { cleanupGhost(ghost); dispatchNextAction(); return; }
-                // Phase 2: pick up kid — kid attaches above babysitter
-                babysitterActor.pickUpKid(kid);
+            Runnable carryToTarget = () -> {
                 float dropCX = targetX + kid.getWidth() / 2;
                 float dropCY = targetY + kid.getHeight() / 2;
                 babysitterActor.moveToAndDo(dropCX, dropCY, () -> {
                     // Phase 3: put down — 0.25s slide-down animation to final position
                     cleanupGhost(ghost);
+                    activeRelocate = null;
                     babysitterActor.putDownKid(targetX, targetY, () -> dispatchNextAction());
                 });
+            };
+
+            // Resuming after a floor click with the kid already in her arms
+            if (babysitterActor.isCarrying()) { carryToTarget.run(); return; }
+
+            float kidCX = kid.getX() + kid.getWidth() / 2;
+            float kidCY = kid.getY() + kid.getHeight() / 2;
+
+            // Phase 1: walk to the kid
+            babysitterActor.moveToAndDo(kidCX, kidCY, () -> {
+                if (kid.dead) { cleanupGhost(ghost); activeRelocate = null; dispatchNextAction(); return; }
+                // Phase 2: pick up kid — kid attaches above babysitter
+                babysitterActor.pickUpKid(kid);
+                carryToTarget.run();
             });
         };
 
+        // Dragging the same kid again replaces the previous destination
+        cancelPendingRelocate(kid);
         pendingRelocates.put(kid, new RelocateTask(targetX, targetY, ghost, relocateAction));
         actionQueue.add(new QueuedAction(kid, "Relocate", -1f, () -> null));
         GameLog.queue("Added Relocate for " + kid.name);
@@ -662,6 +718,16 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     }
 
     private final java.util.Map<Kid, RelocateTask> pendingRelocates = new java.util.LinkedHashMap<>();
+    /** Relocate being carried out right now, or null. */
+    private RelocateTask activeRelocate = null;
+
+    /** Drops a relocate that has not started yet, along with its ghost. */
+    private void cancelPendingRelocate(Kid kid) {
+        RelocateTask old = pendingRelocates.remove(kid);
+        if (old == null) return;
+        cleanupGhost(old.ghost);
+        actionQueue.removeIf(qa -> qa.kid == kid && "Relocate".equals(qa.actionName));
+    }
 
     private static class RelocateTask {
         final float targetX, targetY;
@@ -774,19 +840,16 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             bs.hired = false;
             if (bs.currentTarget != null) { bs.currentTarget = null; }
             if (bs.actor != null) { bs.actor.remove(); bs.actor = null; }
-            hiringCostPenalty += 500;
+            // THICK_SKIN: no bad reputation
+            if (!player.traitTree.has(Trait.THICK_SKIN)) hiringCostPenalty += 500;
             runLog.add(bs.name + " left — couldn't pay salary. Word is getting around.");
             for (Kid kid : orphanedKids) { assignKidToBabysitter(kid); }
         }
-        isPaused = true;
         showNextLeavingDialog(unpaid, 0);
     }
 
     private void showNextLeavingDialog(List<Babysitter> unpaid, int index) {
-        if (index >= unpaid.size()) {
-            isPaused = false;
-            return;
-        }
+        if (index >= unpaid.size()) return;
         Babysitter bs = unpaid.get(index);
         dialogs.showBabysitterLeavingDialog(stage, bs, () -> showNextLeavingDialog(unpaid, index + 1));
     }
@@ -920,6 +983,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         clearBtn.addListener(new ClickListener() {
             @Override
             public void clicked(InputEvent event, float x, float y) {
+                cancelPendingRelocate(actionPopupKid);
                 actionQueue.removeIf(qa -> qa.kid == actionPopupKid);
                 GameLog.queue("Cleared queue for " + actionPopupKid.name);
                 refreshQueueDisplay();
@@ -1570,7 +1634,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             Table info = new Table();
             info.top().left();
             info.add(new Label(bs.name, nameStyle)).left().padBottom(4).row();
-            info.add(new Label("Salary: $" + bs.salary + "/mo", salaryStyle)).left().padBottom(2).row();
+            info.add(new Label("Salary: $" + salaryOf(bs) + "/mo", salaryStyle)).left().padBottom(2).row();
             info.add(new Label("Efficiency: " + bs.efficiency + "  |  Hours: " + bs.workHours, effStyle)).left().padBottom(2).row();
 
             if (bs.hired) {
@@ -1612,6 +1676,13 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
     /** Dismiss a hired babysitter voluntarily (no penalty). */
     private void dismissBabysitter(Babysitter bs) {
+        // Schemer T2 — BLACKMAIL_MATERIAL: they pay to leave quietly (once each, after a month of work)
+        if (player.traitTree.has(Trait.BLACKMAIL_MATERIAL) && bs.monthsWorked >= 1 && !bs.blackmailed) {
+            bs.blackmailed = true;
+            int hush = (int) player.traitTree.schemer(2000);
+            player.balance += hush;
+            runLog.add(bs.name + " paid you $" + hush + " to leave quietly.");
+        }
         List<Kid> orphanedKids = new ArrayList<>(bs.assignedKids);
         bs.assignedKids.clear();
         hires.remove(bs);
@@ -1780,6 +1851,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
     private void hireBabysitterInternal(Babysitter babysitter) {
         if (babysitter.hired) return;
         babysitter.hired = true;
+        babysitter.monthsWorked = 0;
+        babysitter.unpaidLastMonth = false;
 
         // Investor T1 — INTERN_PROGRAM: first babysitter hired works for free, forever.
         // Investor T3 — HOSTILE_TAKEOVER: next babysitter hired also works for free (one-time).
@@ -1810,6 +1883,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         // Don't tint PixelLab sprites — they have their own intentional colours.
         if (babysitter.spritePaths == null) babysitter.actor.setColor(randomTintColor(random));
         stage.addActor(babysitter.actor);
+        updateWalkSpeeds();
         // Auto-assign unassigned kids to this babysitter
         assignUnassignedKids(babysitter);
         GameLog.hire("Hired " + babysitter.name + " — assigned: " + babysitter.assignedKids.size() + " kids");
@@ -1901,7 +1975,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
             // Baby spawn timer (affected by game speed) - max 10 babies
             babySpawnTimer += delta * speedMultiplier;
-            if (babySpawnTimer >= nextBabySpawnTime && kids.size() < 10) {
+            if (babySpawnTimer >= nextBabySpawnTime && kids.size() < maxKids()) {
                 babySpawnTimer = 0;
                 nextBabySpawnTime = getRandomSpawnInterval();
                 Kid newBaby = spawnBaby();
@@ -2029,8 +2103,8 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
         // Y-sort world actors; push UI overlays (Tables) to the top of the draw order
         stage.getRoot().getChildren().sort((a, b) -> {
-            boolean aWorld = (a instanceof Kid || a instanceof BabysitterActor || a instanceof ActionIndicator || a instanceof NecessityIcon);
-            boolean bWorld = (b instanceof Kid || b instanceof BabysitterActor || b instanceof ActionIndicator || b instanceof NecessityIcon);
+            boolean aWorld = (a instanceof Kid || a instanceof KidGhost || a instanceof BabysitterActor || a instanceof ActionIndicator || a instanceof NecessityIcon);
+            boolean bWorld = (b instanceof Kid || b instanceof KidGhost || b instanceof BabysitterActor || b instanceof ActionIndicator || b instanceof NecessityIcon);
             // UI overlays always draw on top of world actors
             if (aWorld && !bWorld) return -1;
             if (!aWorld && bWorld) return 1;
@@ -2067,16 +2141,20 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             }
 
             // Income first, then pay salaries
-            player.kidsBalance += player.kidsSalary;
+            player.kidsBalance += kidsBudgetIncome();
             player.balance += player.salary;
 
             List<Babysitter> unpaid = new ArrayList<>();
-            boolean bulkDiscount = player.traitTree.has(Trait.BULK_DISCOUNT);
             for (Babysitter hire : hires) {
-                // Investor T1 — BULK_DISCOUNT: babysitter salaries are 25% lower.
-                int pay = bulkDiscount ? (int) (hire.salary * 0.75f) : hire.salary;
+                hire.monthsWorked++;
+                int pay = salaryOf(hire);
                 if (player.kidsBalance >= pay) {
                     player.kidsBalance -= pay;
+                    hire.unpaidLastMonth = false;
+                } else if (player.traitTree.has(Trait.THICK_SKIN) && !hire.unpaidLastMonth) {
+                    // Schemer T1 — THICK_SKIN: they wait one more month
+                    hire.unpaidLastMonth = true;
+                    runLog.add(hire.name + " wasn't paid, but agreed to wait one more month.");
                 } else {
                     unpaid.add(hire);
                 }
@@ -2088,7 +2166,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             // Creative Accounting (Schemer): skim $500/mo from kids budget to personal savings
             // Embezzlement Ring scales this to $2k/mo.
             if (player.traitTree.has(Trait.CREATIVE_ACCOUNTING)) {
-                float skim = player.traitTree.has(Trait.EMBEZZLEMENT_RING) ? 2000f : 500f;
+                float skim = player.traitTree.schemer(player.traitTree.has(Trait.EMBEZZLEMENT_RING) ? 2000f : 500f);
                 float stolen = Math.min(skim, player.kidsBalance);
                 player.kidsBalance -= stolen;
                 player.balance += stolen;
@@ -2108,9 +2186,14 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 player.balance += 500 * living;
             }
 
+            // Crowd Control (Nurturer Tier 3): each living kid adds $200/mo to the kids budget
+            if (player.traitTree.has(Trait.CROWD_CONTROL)) {
+                for (Kid k : kids) if (!k.dead) player.kidsBalance += 200;
+            }
+
             // Phantom Employee: fake payroll pockets $1k/mo
             if (player.traitTree.has(Trait.PHANTOM_EMPLOYEE)) {
-                player.balance += 1000;
+                player.balance += player.traitTree.schemer(1000);
             }
 
             // Investor T2 — PERFORMANCE_REVIEW: each babysitter gains +1 permanent stamina/month.
@@ -2120,7 +2203,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
 
             // Child Labor: kids with >80 submission generate $300/mo
             if (player.traitTree.has(Trait.CHILD_LABOR)) {
-                for (Kid k : kids) if (!k.dead && k.submission > 80) player.balance += 300;
+                for (Kid k : kids) if (!k.dead && k.submission > 80) player.balance += player.traitTree.schemer(300);
             }
 
             // Budget Analyst: unspent kids budget grows +8%/mo
@@ -2145,11 +2228,45 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         return MIN_SPAWN_INTERVAL + random.nextFloat() * (MAX_SPAWN_INTERVAL - MIN_SPAWN_INTERVAL);
     }
 
+    /** CROWD_CONTROL raises the kid limit from 10 to 13. */
+    private int maxKids() {
+        return player.traitTree.has(Trait.CROWD_CONTROL) ? 13 : 10;
+    }
+
+    /** ASSEMBLY_LINE: player and hired babysitters walk 60% faster. */
+    private void updateWalkSpeeds() {
+        float speed = player.traitTree.has(Trait.ASSEMBLY_LINE) ? 1.6f : 1f;
+        babysitterActor.setSpeedMultiplier(speed);
+        for (Babysitter hire : hires) {
+            if (hire.actor != null) hire.actor.setSpeedMultiplier(speed);
+        }
+    }
+
+    /** MIRACLE_WORKER: asks whether to spend the run's only revive on this kid. */
+    private void offerMiracle(Kid kid) {
+        dialogs.showEventDialog(stage, new GameEvent(
+            "Miracle Worker",
+            kid.name + " is gone.\n\n" +
+            "You can bring one kid back per run.\n" +
+            "Is this the one?",
+            new EventChoice("Bring " + kid.name + " back", kid.name + " came back. Nobody asks how.", () -> {
+                player.miracleUsed = true;
+                kid.revive();
+                boolean assigned = false;
+                for (Babysitter bs : hires) if (bs.assignedKids.contains(kid)) assigned = true;
+                if (!assigned) assignKidToBabysitter(kid);
+            }),
+            new EventChoice("Save it for another kid", null, () -> onKidDied(kid))
+        ));
+    }
+
     private void updateDay() {
         // No longer spawn babies monthly - only via timer
 
         // Investor T3 — MARKET_MANIPULATION cooldown ticks down once per in-game day.
         if (player.marketManipulationCd > 0) player.marketManipulationCd--;
+
+        if (player.blackMarketCd > 0) player.blackMarketCd--;
 
         boolean hrExpert = player.traitTree.has(Trait.HR_EXPERT);
         for (Babysitter hire : hires) {
@@ -2157,23 +2274,32 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             // Investor T2 — HR_EXPERT: babysitters start with +3 stamina each day.
             if (hrExpert) hire.stamina += 3;
         }
+        boolean miracleOffered = false; // holds back the game-over checks until the player answers
         for (Kid kid : kids) {
             boolean wasDeadBefore = kid.dead;
+            boolean hadSecondWind = kid.secondWindUsed;
             KidStatus triggered = kid.passDay();
 
             // Fear Factor (Schemer): +3 submission per day passively
             if (!kid.dead && player.traitTree.has(Trait.FEAR_FACTOR)) {
-                kid.submission = Math.min(100, kid.submission + 3);
-            }
-
-            // First Aid (Nurturer): kid health never drops below 10
-            if (!kid.dead && player.traitTree.has(Trait.FIRST_AID) && kid.health < 10) {
-                kid.health = 10;
+                kid.submission = Math.min(100, kid.submission + Math.round(player.traitTree.schemer(3)));
             }
 
             // Show dark comedy events when a new status is triggered
             if (triggered != null) {
                 handleStatusTrigger(kid, triggered);
+            }
+
+            if (kid.secondWindUsed && !hadSecondWind) {
+                showFloatingLabel(kid, kid.name + " got a second wind!");
+                runLog.add(kid.name + " nearly died, but got a second wind.");
+            }
+
+            if (!wasDeadBefore && kid.dead && !miracleOffered && !player.miracleUsed
+                    && player.traitTree.has(Trait.MIRACLE_WORKER)) {
+                miracleOffered = true;
+                offerMiracle(kid);
+                continue;
             }
 
             // Kid just died this day — apply trait-based money effects.
@@ -2189,7 +2315,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             checkOnlyChildDead(kid);
         }
 
-        if (areAllKidsDead()) {
+        if (!miracleOffered && areAllKidsDead()) {
             lastDaysPassed = daysPassed;
             dialogs.showEveryKidDiedDialog(stage,
                     () -> ((Game) Gdx.app.getApplicationListener()).setScreen(new GameOverScreen()));
@@ -2365,7 +2491,17 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             u += (THRESH_ENERGY - kid.energy);
         if (hire.taskSpank && kid.submission <= THRESH_SUBMISSION && kid.submission >= 30)
             u += (THRESH_SUBMISSION - kid.submission);
+        u += playUrgency(kid);
         return u;
+    }
+
+    /** Schemer T2 — PUPPET_MASTER: babysitters also play with kids at 80 happiness or less. */
+    private int playUrgency(Kid kid) {
+        if (!player.traitTree.has(Trait.PUPPET_MASTER)) return 0;
+        if (kid.happiness > 80 || kid.happiness >= kid.happinessLimit()) return 0;
+        if (kid.energy == 0 || kid.submission < 30) return 0; // the kid would refuse
+        if (player.kidsBalance < KidsActions.applyCostTraits(KidsActions.playWithPrice)) return 0;
+        return (100 - kid.happiness) / 2;
     }
 
     /** Picks the most critical enabled action for the kid and performs it. Consumes 1 stamina.
@@ -2403,6 +2539,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             int deficit = THRESH_SUBMISSION - kid.submission;
             if (deficit > worstDeficit) { worstDeficit = deficit; bestAction = "spank"; }
         }
+        if (playUrgency(kid) > worstDeficit) bestAction = "play";
 
         if (bestAction == null) return;
 
@@ -2416,6 +2553,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             case "sleep":
                 doHireAction(hire, kid, "Sleep", KidsActions.sleepTime, () -> KidsActions.putToSleep(kid));
                 break;
+            case "play":
+                doHireAction(hire, kid, "Play", KidsActions.playTime, () -> KidsActions.playWith(kid));
+                break;
             case "spank":
                 doHireAction(hire, kid, "Spank", KidsActions.spankTime, () -> KidsActions.spank(kid));
                 break;
@@ -2428,6 +2568,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         GameLog.ai(hire.name + " → " + iconKey + " on " + kid.name + " (stamina left: " + (hire.stamina - 1) + ")");
         hire.actor.setPerformingAction(true);
         hire.useStamina();
+        duration = KidsActions.hireActionTime(kid, iconKey, duration);
         kid.showActionIndicator(actionIcons.get(iconKey), stage, duration, () -> {
             action.run();
             if (hire.actor != null) hire.actor.setPerformingAction(false);
@@ -2649,6 +2790,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
                 // Retroactively apply the +75% buff if SILVER_TONGUE was already picked.
                 if (player.traitTree.has(Trait.SILVER_TONGUE)) player.kidsSalary += 750;
                 break;
+            case ASSEMBLY_LINE:
+                updateWalkSpeeds();
+                break;
             case INTERN_PROGRAM:
                 // Flag checked in hireBabysitterInternal on first hire.
                 break;
@@ -2697,13 +2841,13 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         if (fulfillmentLabel == null) return;
         TraitTree tree = player.traitTree;
         if (!tree.canPickMore()) {
-            fulfillmentLabel.setText("Traits " + tree.totalPicks() + "/" + TraitTree.MAX_TRAITS + " (MAX)");
+            fulfillmentLabel.setText("Traits " + tree.totalPicks() + "/" + tree.maxTraits() + " (MAX)");
             if (fulfillmentFill != null) fulfillmentFill.setWidth(FULFILLMENT_BAR_WIDTH);
             return;
         }
         int happy = countMaxHappyKids();
         String suffix = happy > 0 ? " (x" + happy + ")" : " (need 100% happy kid)";
-        fulfillmentLabel.setText("Traits " + tree.totalPicks() + "/" + TraitTree.MAX_TRAITS + suffix);
+        fulfillmentLabel.setText("Traits " + tree.totalPicks() + "/" + tree.maxTraits() + suffix);
         if (fulfillmentFill != null) {
             fulfillmentFill.setWidth(FULFILLMENT_BAR_WIDTH * Math.min(1f, tree.fulfillment));
         }
@@ -2713,17 +2857,25 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
      * Called the first time a kid transitions to dead. Applies trait effects:
      *  - Default: Elon's insurance premium takes -$2,000 from kids budget.
      *  - GOLDEN_PARACHUTE (Investor T2): waives that penalty.
+     *  - SCAPEGOAT (Schemer T3): a babysitter is fired instead, and Elon pays +$2,000 to the kids budget.
      *  - INSURANCE_FRAUD (Schemer T2): +$3,000 to personal savings.
      */
     private void onKidDied(Kid kid) {
         autoRepeatAction.remove(kid);
+        cancelPendingRelocate(kid);
         actionQueue.removeIf(qa -> qa.kid == kid);
         runLog.add(kid.name + " died on day " + daysPassed + ".");
-        if (!player.traitTree.has(Trait.GOLDEN_PARACHUTE)) {
+        if (player.traitTree.has(Trait.SCAPEGOAT) && !hires.isEmpty()) {
+            Babysitter blamed = hires.get(0);
+            for (Babysitter bs : hires) if (bs.assignedKids.contains(kid)) blamed = bs;
+            runLog.add(blamed.name + " took the blame for " + kid.name + ".");
+            dismissBabysitter(blamed);
+            player.kidsBalance += player.traitTree.schemer(2000);
+        } else if (!player.traitTree.has(Trait.GOLDEN_PARACHUTE)) {
             player.kidsBalance = Math.max(0, player.kidsBalance - 2000);
         }
         if (player.traitTree.has(Trait.INSURANCE_FRAUD)) {
-            player.balance += 3000;
+            player.balance += player.traitTree.schemer(3000);
         }
     }
 
@@ -2736,6 +2888,19 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             player.traitTree.pick(trait);
             applyInstantTraitEffects(trait);
             runLog.add("Unlocked trait: " + trait.displayName + ".");
+            if (trait == Trait.MASTER_PLAN) openMasterPlanPick(2);
+        });
+    }
+
+    /** Schemer T3 — MASTER_PLAN: extra Tier 1-2 picks, one dialog at a time. */
+    private void openMasterPlanPick(int remaining) {
+        if (remaining <= 0) return;
+        dialogs.showTraitPickerDialog(stage, "Master Plan: " + remaining + " to pick",
+                player.traitTree.masterPlanOptions(), (trait) -> {
+            player.traitTree.pick(trait);
+            applyInstantTraitEffects(trait);
+            runLog.add("Master Plan: picked " + trait.displayName + ".");
+            openMasterPlanPick(remaining - 1);
         });
     }
 
@@ -2895,7 +3060,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         leftCol.add(archetypeCard).expandX().fillX().padBottom(16).row();
 
         leftCol.add(new Label("UNLOCKED TRAITS (" + player.traitTree.totalPicks() + "/" +
-                              TraitTree.MAX_TRAITS + ")", white12))
+                              player.traitTree.maxTraits() + ")", white12))
             .left().expandX().fillX().padBottom(6).row();
         Table traitsCard = new Table();
         traitsCard.setBackground(new TextureRegionDrawable(new TextureRegion(makeColorTexture(rowBg.r, rowBg.g, rowBg.b, 1f))));
@@ -2921,13 +3086,13 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         incomeCard.defaults().padBottom(4);
 
         int totalSalaryCost = 0;
-        for (Babysitter bs : hires) totalSalaryCost += bs.salary;
-        int netKidsBudget = (int) player.kidsSalary - totalSalaryCost;
+        for (Babysitter bs : hires) totalSalaryCost += salaryOf(bs);
+        int netKidsBudget = (int) kidsBudgetIncome() - totalSalaryCost;
 
         incomeCard.add(new Label("Personal salary:", white12)).left().expandX();
         incomeCard.add(new Label("+$" + (int) player.salary, green12)).right().row();
         incomeCard.add(new Label("Kids budget income:", white12)).left().expandX();
-        incomeCard.add(new Label("+$" + (int) player.kidsSalary, green12)).right().row();
+        incomeCard.add(new Label("+$" + (int) kidsBudgetIncome(), green12)).right().row();
         if (totalSalaryCost > 0) {
             incomeCard.add(new Label("Babysitter salaries (" + hires.size() + "):", white12)).left().expandX();
             incomeCard.add(new Label("-$" + totalSalaryCost, red12)).right().row();
@@ -3313,9 +3478,26 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         prefs.putInteger("save.daysPassed", daysPassed);
         prefs.putFloat("save.speedMultiplier", speedMultiplier);
         prefs.putInteger("save.eventPoolIndex", eventPoolIndex);
+        // The pool is shuffled every run, so the index only makes sense with its order
+        StringBuilder eventOrder = new StringBuilder();
+        for (GameEvent e : eventPool) {
+            if (eventOrder.length() > 0) eventOrder.append("|");
+            eventOrder.append(e.title);
+        }
+        prefs.putString("save.eventOrder", eventOrder.toString());
+        prefs.putFloat("save.eventTimer", eventTimer);
+        prefs.putFloat("save.nextEventTime", nextEventTime);
+        prefs.putFloat("save.babySpawnTimer", babySpawnTimer);
+        prefs.putFloat("save.nextBabySpawnTime", nextBabySpawnTime);
+        prefs.putInteger("save.hiringCostPenalty", hiringCostPenalty);
 
         prefs.putFloat("save.player.balance", player.balance);
         prefs.putFloat("save.player.kidsBalance", player.kidsBalance);
+        prefs.putFloat("save.player.salary", player.salary);
+        prefs.putFloat("save.player.kidsSalary", player.kidsSalary);
+        prefs.putBoolean("save.player.luckyBreakUsed", player.luckyBreakUsed);
+        prefs.putBoolean("save.player.friendsVetoUsed", player.friendsVetoUsed);
+        prefs.putInteger("save.player.marketManipulationCd", player.marketManipulationCd);
         prefs.putString("save.player.archetype",
             player.traitTree.archetype != null ? player.traitTree.archetype.name() : "");
         StringBuilder traitsCsv = new StringBuilder();
@@ -3325,6 +3507,11 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         }
         prefs.putString("save.player.traits", traitsCsv.toString());
         prefs.putFloat("save.player.fulfillment", player.traitTree.fulfillment);
+        prefs.putBoolean("save.player.miracleUsed", player.miracleUsed);
+        prefs.putInteger("save.player.blackMarketCd", player.blackMarketCd);
+        prefs.putBoolean("save.player.internUsed", player.internUsed);
+        prefs.putBoolean("save.player.hostileTakeoverUsed", player.hostileTakeoverUsed);
+        for (Babysitter bs : AVAILABLE_BABYSITTERS) prefs.putBoolean("save.blackmailed." + bs.name, bs.blackmailed);
 
         prefs.putInteger("save.kids.count", kids.size());
         for (int i = 0; i < kids.size(); i++) {
@@ -3353,6 +3540,9 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             prefs.putString(pre + "status",            k.status.name());
             prefs.putInteger(pre + "happinessCap",     k.happinessCap);
             prefs.putBoolean(pre + "dead",        k.dead);
+            prefs.putBoolean(pre + "secondWindUsed", k.secondWindUsed);
+            prefs.putBoolean(pre + "assessed", performanceAssessedKids.contains(k));
+            prefs.putInteger(pre + "spawnSlot", k.spawnSlot);
             prefs.putInteger(pre + "textureVariant", k.textureVariant);
             String stage;
             if (k.textureName.contains("baby"))       stage = "baby";
@@ -3367,6 +3557,10 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             Babysitter bs = hires.get(i);
             String hPre = "save.hire." + i + ".";
             prefs.putString(hPre + "name", bs.name);
+            prefs.putInteger(hPre + "monthsWorked", bs.monthsWorked);
+            prefs.putInteger(hPre + "salary", bs.salary);
+            prefs.putInteger(hPre + "staminaBonus", bs.permanentStaminaBonus);
+            prefs.putBoolean(hPre + "unpaidLastMonth", bs.unpaidLastMonth);
             prefs.putBoolean(hPre + "taskFeed",  bs.taskFeed);
             prefs.putBoolean(hPre + "taskBathe", bs.taskBathe);
             prefs.putBoolean(hPre + "taskSleep", bs.taskSleep);
@@ -3405,6 +3599,17 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
         daysPassed  = prefs.getInteger("save.daysPassed", 0);
         speedMultiplier = prefs.getFloat("save.speedMultiplier", 1f);
         eventPoolIndex  = prefs.getInteger("save.eventPoolIndex", 0);
+        // Events missing from the saved order go to the end
+        List<String> eventOrder = java.util.Arrays.asList(prefs.getString("save.eventOrder", "").split("\\|"));
+        eventPool.sort(java.util.Comparator.comparingInt(e -> {
+            int pos = eventOrder.indexOf(e.title);
+            return pos >= 0 ? pos : Integer.MAX_VALUE;
+        }));
+        eventTimer        = prefs.getFloat("save.eventTimer", 0f);
+        nextEventTime     = prefs.getFloat("save.nextEventTime", nextEventTime);
+        babySpawnTimer    = prefs.getFloat("save.babySpawnTimer", 0f);
+        nextBabySpawnTime = prefs.getFloat("save.nextBabySpawnTime", nextBabySpawnTime);
+        hiringCostPenalty = prefs.getInteger("save.hiringCostPenalty", 0);
 
         player.balance      = prefs.getFloat("save.player.balance", 0);
         player.kidsBalance  = prefs.getFloat("save.player.kidsBalance", 4000);
@@ -3425,6 +3630,19 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             }
         }
         player.traitTree.fulfillment = prefs.getFloat("save.player.fulfillment", 0f);
+        player.miracleUsed = prefs.getBoolean("save.player.miracleUsed", false);
+        player.luckyBreakUsed = prefs.getBoolean("save.player.luckyBreakUsed", false);
+        player.friendsVetoUsed = prefs.getBoolean("save.player.friendsVetoUsed", false);
+        player.marketManipulationCd = prefs.getInteger("save.player.marketManipulationCd", 0);
+        player.salary = prefs.getFloat("save.player.salary", player.salary);
+        // Saves from before this field existed: rebuild the income from the traits
+        float incomeFromTraits = player.kidsSalary;
+        if (player.traitTree.has(Trait.SILVER_TONGUE))
+            incomeFromTraits += player.traitTree.has(Trait.CORNER_OFFICE) ? 1750 : 1000;
+        player.kidsSalary = prefs.getFloat("save.player.kidsSalary", incomeFromTraits);
+        player.blackMarketCd = prefs.getInteger("save.player.blackMarketCd", 0);
+        for (Babysitter bs : AVAILABLE_BABYSITTERS) bs.blackmailed = prefs.getBoolean("save.blackmailed." + bs.name, false);
+        updateWalkSpeeds();
 
         int kidCount = prefs.getInteger("save.kids.count", 0);
         for (int i = 0; i < kidCount; i++) {
@@ -3456,7 +3674,11 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             int variant    = prefs.getInteger(pre + "textureVariant", 0);
             String stage   = prefs.getString(pre + "stage", "baby");
             k.restoreTextures(variant, stage);
+            k.secondWindUsed = prefs.getBoolean(pre + "secondWindUsed", false);
             if (prefs.getBoolean(pre + "dead", false)) k.forceDead();
+            if (prefs.getBoolean(pre + "assessed", false)) performanceAssessedKids.add(k);
+            k.spawnSlot = prefs.getInteger(pre + "spawnSlot", -1);
+            if (!k.dead && k.spawnSlot >= 0 && k.spawnSlot < spawnSlotUsed.length) spawnSlotUsed[k.spawnSlot] = true;
 
             kids.add(k);
             if (selectedKid == null && !k.dead) { selectedKid = k; k.selected = true; }
@@ -3470,6 +3692,10 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             for (Babysitter bs : AVAILABLE_BABYSITTERS) {
                 if (bs.name.equals(hireName)) {
                     hireBabysitterInternal(bs);
+                    bs.monthsWorked = prefs.getInteger(hPre + "monthsWorked", 0);
+                    bs.salary = prefs.getInteger(hPre + "salary", bs.salary);
+                    bs.permanentStaminaBonus = prefs.getInteger(hPre + "staminaBonus", 0);
+                    bs.unpaidLastMonth = prefs.getBoolean(hPre + "unpaidLastMonth", false);
                     // Restore task toggles
                     bs.taskFeed  = prefs.getBoolean(hPre + "taskFeed",  true);
                     bs.taskBathe = prefs.getBoolean(hPre + "taskBathe", true);
@@ -3491,6 +3717,10 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             }
         }
 
+        // Re-hiring above may have spent the free hires again: restore the saved state
+        player.internUsed = prefs.getBoolean("save.player.internUsed", player.internUsed);
+        player.hostileTakeoverUsed = prefs.getBoolean("save.player.hostileTakeoverUsed", player.hostileTakeoverUsed);
+
         int upgradeCount = prefs.getInteger("save.upgrades.count", 0);
         for (int i = 0; i < upgradeCount; i++) {
             String upgName = prefs.getString("save.upgrade." + i, "");
@@ -3503,6 +3733,7 @@ public class PlayScreen extends ScreenAdapter implements DialogObserver {
             }
         }
 
+        runLog.clear(); // re-hiring above logs again what the saved log already has
         int logCount = prefs.getInteger("save.log.count", 0);
         for (int i = 0; i < logCount; i++) {
             runLog.add(prefs.getString("save.log." + i, ""));

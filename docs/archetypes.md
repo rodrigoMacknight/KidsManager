@@ -45,31 +45,31 @@ You genuinely care. Your strength is keeping kids alive, healthy, and happy. Thr
 | 4 | Warm Smile | New kids start with +20 happiness | Empath |
 | 5 | Soft Touch | Play action gives +50% happiness | Empath |
 | 6 | Quick Hands | All player actions take 20% less time | Multitasker |
-| 7 | Double Shift | Babysitters get +2 stamina per day | Multitasker |
+| 7 | Double Shift | Hired babysitters take 20% less time per action | Multitasker |
 
 #### Tier 2 — Mid (unlocks after 3 traits)
 
 | # | Trait | Effect | Build |
 |---|---|---|---|
 | 8 | Diagnosis | See hidden stats without doctor exams (mental, fitness, int, creativity) | Healer |
-| 9 | First Aid | Kid health can never drop below 10 (prevents health-based death) | Healer |
+| 9 | First Aid | Kids below 30 HP lose health 50% slower per day | Healer |
 | 10 | Clean Freak | Hygiene degrades 50% slower | Healer |
 | 11 | Safe Space | Self-harm status is completely blocked | Empath |
 | 12 | Group Therapy | Socialize gives +10 extra happiness | Empath |
 | 13 | Emotional Armor | Happiness degrades 30% slower per day | Empath |
-| 14 | Efficient Routine | Feed + Bath combo costs 30% less money | Multitasker |
+| 14 | Efficient Routine | Feed and Bath take 30% less time, for you and babysitters | Multitasker |
 
 #### Tier 3 — Late (unlocks after 6 traits)
 
 | # | Trait | Effect | Build |
 |---|---|---|---|
-| 15 | Guardian Angel | Dark status triggers are delayed by 20 extra days | Empath |
+| 15 | Guardian Angel | Dark statuses take 20 more days of neglect to trigger | Empath |
 | 16 | Miracle Worker | Revive one dead kid per run (one-time use) | Healer |
-| 17 | Crowd Control | Max kids increased from 10 to 13 | Multitasker |
-| 18 | Assembly Line | Action queue holds 3 extra slots | Multitasker |
+| 17 | Crowd Control | Max kids up to 13. Kids budget gets +$200/mo per living kid | Multitasker |
+| 18 | Assembly Line | You and your babysitters walk 60% faster | Multitasker |
 | 19 | Sanctuary | ALL stat degradation reduced by 25% globally | Healer |
-| 20 | Unconditional Love | No action you perform can reduce happiness | Empath |
-| 21 | Second Wind | When a kid would die, they survive at 1 HP (once per kid) | Healer |
+| 20 | Unconditional Love | Kids with 80+ happiness lose no Submission when cared for | Empath |
+| 21 | Second Wind | A dying kid bounces back with 25 HP, fed and calm (once per kid) | Healer |
 
 ---
 
@@ -127,35 +127,35 @@ You bend the system. Morally gray, manipulative, high-risk. Three build paths: c
 |---|---|---|---|
 | 1 | Iron Fist | Spank gives +50% submission boost | Manipulator |
 | 2 | Fear Factor | All kids gain +3 submission per day passively | Manipulator |
-| 3 | Obedience Training | Kids with >70 submission: actions complete 25% faster | Manipulator |
+| 3 | Obedience Training | Kids with 70+ Submission: every action takes 25% less time | Manipulator |
 | 4 | Creative Accounting | Skim $500/mo from kids budget to personal savings | Hustler |
-| 5 | Fake References | Hire babysitters at 30% discount | Hustler |
-| 6 | Thick Skin | Firing a babysitter has no hiring cost penalty | Saboteur |
-| 7 | Shortcuts | Skip action animations for instant results (but 20% less effect) | Saboteur |
+| 5 | Fake References | Babysitters work for 25% less salary | Hustler |
+| 6 | Thick Skin | Unpaid babysitters wait 1 extra month and never add a hiring fee | Saboteur |
+| 7 | Shortcuts | Your actions take half the time, but have 20% less effect | Saboteur |
 
 #### Tier 2 — Mid (unlocks after 3 traits)
 
 | # | Trait | Effect | Build |
 |---|---|---|---|
-| 8 | Stockholm Syndrome | Kids with >70 submission stop losing happiness from spanks | Manipulator |
-| 9 | Broken Spirit | Kids with >90 submission never trigger dark statuses | Manipulator |
+| 8 | Stockholm Syndrome | Spank doesn't hurt Health or Mental Health of kids with 50+ Submission | Manipulator |
+| 9 | Broken Spirit | Kids with 90+ Submission never trigger dark statuses | Manipulator |
 | 10 | Insurance Fraud | Collect $3,000 when a kid dies | Hustler |
 | 11 | Phantom Employee | Add a fake babysitter to payroll — pocket $1k/mo | Hustler |
 | 12 | Overcharge Elon | Kids budget income +20%, but action costs +10% | Hustler |
-| 13 | Blackmail Material | When you fire a babysitter, they pay YOU $2k severance | Saboteur |
-| 14 | Puppet Master | Manually pick a hired babysitter's next 10 actions | Saboteur |
+| 13 | Blackmail Material | Babysitters pay you $2k when fired (once each, after 1 month of work) | Saboteur |
+| 14 | Puppet Master | Babysitters also play with kids whose Happiness is 80 or less | Saboteur |
 
 #### Tier 3 — Late (unlocks after 6 traits)
 
 | # | Trait | Effect | Build |
 |---|---|---|---|
-| 15 | Scapegoat | When a kid dies, blame a babysitter — they leave but no penalty | Saboteur |
+| 15 | Scapegoat | When a kid dies, a babysitter takes the blame and Elon pays you $2k | Saboteur |
 | 16 | Embezzlement Ring | Creative Accounting scales to $2k/mo | Hustler |
 | 17 | Child Labor | Kids with >80 submission generate $300/mo income | Manipulator |
-| 18 | Master Plan | Pick 2 traits on your next unlock instead of 1 | Saboteur |
-| 19 | Plausible Deniability | Dark statuses are hidden from game-over screen | Saboteur |
-| 20 | Underground Network | Unlock black market shop: powerful one-use items | Saboteur |
-| 21 | Kingpin | All Schemer trait effects are +50% stronger | Hustler |
+| 18 | Master Plan | Pick 2 more Tier 1 or 2 traits right now, above the limit | Saboteur |
+| 19 | Plausible Deniability | Dark statuses have no side effects and never reach your record | Saboteur |
+| 20 | Underground Network | Opens a black market in Shop > Services (1 item every 30 days) | Saboteur |
+| 21 | Kingpin | Money and bonuses from your Schemer traits are 50% bigger | Hustler |
 
 ---
 
